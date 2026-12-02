@@ -1,0 +1,12 @@
+title = "Design interview: key-value store with transactions"
+concepts = ["undo log", "nested transactions", "O(1) secondary index", "Counter", "sentinel values", "invariants"]
+
+[predict]
+question = "begin; set a=1; begin; set a=2; commit. What is the state afterwards?"
+choices = ["a=2 and the outer transaction is still open", "a=2 and no transaction is open: commit applies every open transaction", "a=1: commit only applies the innermost transaction"]
+answer = 1
+why = "In this classic spec, commit makes all pending changes permanent and closes every open transaction. A following rollback is an error."
+
+[followup]
+question = "You kept count(value) O(1) with a value->count index. What invariant do you have to protect, and where is it most likely to break?"
+answer = "The index must always equal the multiset of current values. It breaks on overwrites (decrement the old value before incrementing the new one), on deletes of missing keys, and on rollback. Routing every mutation, including the undo replay, through one private write function keeps the index correct by construction."

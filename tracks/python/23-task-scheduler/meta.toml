@@ -1,0 +1,12 @@
+title = "Design interview: task scheduler with retries"
+concepts = ["heapq", "priority queue", "stable ordering with sequence numbers", "exponential backoff", "dead-letter queue", "injected clock"]
+
+[predict]
+question = "You push `(-priority, task)` tuples onto a heap. Two tasks share a priority. What can go wrong?"
+choices = ["Nothing: heapq is stable", "heapq compares the task objects next, which raises TypeError for functions/dataclasses without ordering and loses FIFO order", "The heap silently drops one of them"]
+answer = 1
+why = "Tuples compare element by element. On a tie, heapq compares the next element. A monotonically increasing sequence number in second place gives FIFO order and means the task itself is never compared."
+
+[followup]
+question = "Why send a task to a dead-letter list after max_attempts instead of retrying forever?"
+answer = "A task that always fails (bad input, a bug) would otherwise retry forever, burning capacity and hiding the problem. Capping attempts with backoff protects the system, and the dead-letter list keeps the failure and its error for a human or a separate repair job to inspect and replay."

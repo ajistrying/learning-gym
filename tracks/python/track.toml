@@ -13,3 +13,6 @@ exercises = ["15","16","17"]
 title = "Project: Expense Tracker"
 project = true
 exercises = ["18","19","20"]
+[[module]]
+title = "Design interviews"
+exercises = ["21","22","23","24","25","26"]

@@ -1,0 +1,12 @@
+title = "Design interview: rate limiter"
+concepts = ["token bucket", "sliding-window log", "Protocol", "injected clock", "per-key state", "boundary conditions"]
+
+[predict]
+question = "A token bucket has capacity 5 and refills 1 token/second. A client was idle for an hour, then sends 20 requests at once. How many are allowed?"
+choices = ["20: an hour of refill is 3600 tokens", "5: tokens are capped at the capacity", "1: only one request per second"]
+answer = 1
+why = "Refill is capped at the capacity, so idle time can only buy a burst up to the bucket size. That cap is what makes the burst size a deliberate, configurable limit."
+
+[followup]
+question = "Token bucket stores two numbers per key; the sliding-window log stores up to `limit` timestamps per key. When would you still choose the log?"
+answer = "When you need an exact count over the trailing window (no burst beyond `limit` in any window, e.g. billing or abuse rules) and the limit is small. The bucket is O(1) memory and smooths bursts, but it allows `capacity` requests plus refill inside one window. At large limits a sliding-window counter (two fixed buckets, weighted) approximates the log in O(1)."

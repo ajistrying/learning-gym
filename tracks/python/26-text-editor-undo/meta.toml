@@ -1,0 +1,12 @@
+title = "Design interview: text editor with undo/redo"
+concepts = ["command pattern", "undo and redo stacks", "invertible operations", "coalescing commands", "Protocol"]
+
+[predict]
+question = "You type 'abc', undo twice, then type 'X'. What does redo do now?"
+choices = ["Re-inserts 'b' and 'c'", "Nothing: a new edit clears the redo history", "Re-inserts 'c' only"]
+answer = 1
+why = "Redo only makes sense along the line of history you undid. A new edit starts a new branch, so the old redo stack is discarded (editors that keep it build an undo tree instead)."
+
+[followup]
+question = "Why store commands (insert at pos, delete these chars at pos) rather than a snapshot of the whole text before each edit?"
+answer = "A snapshot per edit costs O(n) memory and time per keystroke on large documents. Commands store only what changed and know how to apply and revert themselves, so history is proportional to the edits. They can also be coalesced (typing runs), serialised, or sent over the network, which is the basis of collaborative editing."

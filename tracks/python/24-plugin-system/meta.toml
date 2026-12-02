@@ -1,0 +1,12 @@
+title = "Design interview: plugin system and command dispatcher"
+concepts = ["registry pattern", "class decorators", "Protocol", "dependency injection by signature", "open/closed principle", "inspect.signature"]
+
+[predict]
+question = "`@registry.register(\"echo\")` sits above `class EchoCommand`. What must `register` return so that `EchoCommand` is still usable afterwards?"
+choices = ["None: registration is a side effect", "A decorator that records the class and returns the class itself unchanged", "An instance of EchoCommand"]
+answer = 1
+why = "`register(\"echo\")` is called first and returns the real decorator. Python rebinds the name to whatever that decorator returns, so returning None would make `EchoCommand` None."
+
+[followup]
+question = "How does this design follow the open/closed principle, and what's the cost of injecting dependencies by matching constructor parameter names?"
+answer = "New behaviour arrives as new classes that register themselves; the dispatcher is never edited. The cost is a stringly-typed contract: a typo in a parameter name only fails at dispatch time, not at import or type-check time. Mitigate with a startup check that every registered command can be constructed from the available services."

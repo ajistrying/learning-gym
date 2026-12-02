@@ -1,0 +1,12 @@
+title = "Design interview: parking lot"
+concepts = ["domain modelling", "IntEnum", "frozen dataclasses", "strategy via Protocol", "injected clock", "avoiding a god class"]
+
+[predict]
+question = "Spot and vehicle sizes are `IntEnum`s (SMALL=1, MEDIUM=2, LARGE=3). Why is that handy for the fitting rule?"
+choices = ["IntEnum members are faster to hash", "The rule becomes `spot.size >= vehicle.size`, and sorting free spots by size finds the smallest fit", "IntEnum stops you from adding new sizes"]
+answer = 1
+why = "IntEnum members compare like ints, so 'fits' is one comparison and 'smallest fitting spot' is a min() or a sort. With a plain Enum you'd need an explicit order table."
+
+[followup]
+question = "The interviewer asks for a weekend rate and an 'early bird' discount next sprint. What changes in ParkingLot?"
+answer = "Nothing. Pricing is a strategy injected into the lot: write WeekendPricing or wrap an existing strategy (a decorator/composite that applies a discount) and pass it in. If the rule needs the entry time rather than just the duration, widen the strategy's input to the Ticket, which is a deliberate, single change to the Protocol."
