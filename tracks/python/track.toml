@@ -1,0 +1,15 @@
+title = "Python Design"
+blurb = "Build small software properly: data, functions, abstractions, refactoring."
+[[module]]
+title = "Language foundations"
+exercises = ["01","02","03","04","05","06","07","08"]
+[[module]]
+title = "Design principles"
+exercises = ["09","10","11","12","13","14"]
+[[module]]
+title = "Refactoring katas"
+exercises = ["15","16","17"]
+[[module]]
+title = "Project: Expense Tracker"
+project = true
+exercises = ["18","19","20"]

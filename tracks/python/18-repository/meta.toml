@@ -1,0 +1,12 @@
+title = "Repository pattern with pluggable storage"
+concepts = ["repository pattern", "Protocol", "persistence ignorance", "contract tests", "pytest parametrized fixtures", "tmp_path"]
+
+[predict]
+question = "TaskService depends on a TaskRepository Protocol. What has to change in TaskService to move from a JSON file to SQLite?"
+choices = ["Every method that reads or writes tasks", "Nothing: you write a SqliteTaskRepository and pass it in", "Only the imports"]
+answer = 1
+why = "The service only knows the protocol. Storage is a detail behind it, chosen where the app is wired together."
+
+[followup]
+question = "What do the parametrized 'contract tests' buy you that separate tests per repository wouldn't?"
+answer = "One set of tests defines what *any* repository must do, and every implementation is held to it. Your fast in-memory fake is then provably interchangeable with the real storage, so service tests using the fake are trustworthy."

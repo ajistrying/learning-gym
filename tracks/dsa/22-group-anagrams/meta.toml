@@ -1,0 +1,13 @@
+title = "Group anagrams"
+concepts = ["canonical key", "hash map of lists", "grouping", "sorted signature vs letter counts"]
+pattern = "prefix sums + hashing"
+
+[predict]
+question = "Which of these is a valid hash-map key that is equal for all anagrams of a word?"
+choices = ["The word itself", "sorted(word) as a list", "''.join(sorted(word))", "len(word)"]
+answer = 2
+why = "The sorted letters are identical for anagrams. A list is unhashable, so join it into a string (or use a tuple). Length alone groups non-anagrams together."
+
+[followup]
+question = "What is the time and space complexity of group_anagrams for n words of length up to L?"
+answer = "O(n * L log L) time with a sorted-letters key (O(n * L) with a 26-count tuple key), plus O(1) average per dict operation. O(n * L) space for keys and groups."

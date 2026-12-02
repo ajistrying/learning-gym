@@ -1,0 +1,8 @@
+title = "Find the big file"
+concepts = ["find", "-size", "-user", "cp"]
+
+[predict]
+question = "Which `find` test matches files strictly larger than 1 MiB?"
+choices = ["-size 1M", "-size +1M", "-size >1M"]
+answer = 1
+why = "+N means 'more than N', -N 'less than N', plain N 'exactly N' (rounded up to units)."

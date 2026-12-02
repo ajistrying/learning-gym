@@ -1,0 +1,8 @@
+title = "Disk full: find the space hog"
+concepts = ["df -h", "du -sh", "du -d1", "sort -h", "find -size", "truncate vs rm"]
+
+[predict]
+question = "You `rm` a 10 GB log that a running process still has open. What happens to free space?"
+choices = ["It's freed immediately", "Nothing until the process closes the file or exits: the inode lives while it's open", "The process crashes"]
+answer = 1
+why = "rm only removes the name. That's why you empty live logs with `truncate -s 0 file` (or `: > file`) instead. `lsof +L1` finds deleted-but-open files."

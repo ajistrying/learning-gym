@@ -1,0 +1,13 @@
+title = "Counting ways up the stairs"
+concepts = ["overlapping subproblems", "recurrence", "memoization", "tabulation", "O(1) rolling state"]
+pattern = "1D dynamic programming"
+
+[predict]
+question = "A plain recursive ways(n) = ways(n-1) + ways(n-2) is called for n = 40. Roughly how many calls does it make?"
+choices = ["About 40", "About 80", "Hundreds of millions", "About 1600"]
+answer = 2
+why = "The call tree branches twice per level and recomputes the same values over and over: it grows like 1.6^n, about 3 * 10^8 calls for n = 40."
+
+[followup]
+question = "What is the time and space complexity of your count_ways and min_cost_to_top?"
+answer = "count_ways: O(n * s) time for s allowed step sizes, O(n) space for the table (O(max step) with a rolling window). min_cost_to_top: O(n) time, O(1) extra space keeping only the last two values."

@@ -1,0 +1,13 @@
+title = "Days until a warmer day"
+concepts = ["monotonic stack", "next greater element", "pending answers", "amortized O(n)"]
+pattern = "stack"
+
+[predict]
+question = "Temperatures are strictly decreasing: [9, 8, 7, 6]. What does the monotonic stack hold after the scan?"
+choices = ["Nothing", "Only the last index", "All four indices, still waiting for a warmer day", "Only the first index"]
+answer = 2
+why = "No day is ever followed by a warmer one, so nothing is ever popped; every index stays pending and its answer is 0."
+
+[followup]
+question = "What is the time and space complexity of days_until_warmer?"
+answer = "O(n) time: each index is pushed once and popped at most once, even though there is a while loop inside the for loop. O(n) space for the stack and the output."

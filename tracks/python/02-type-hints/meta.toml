@@ -1,0 +1,12 @@
+title = "Type hints: Optional, unions and generics"
+concepts = ["type hints", "X | None", "unions", "generics", "def f[T]", "class C[T]"]
+
+[predict]
+question = "What does Python do at runtime with `def f(x: int) -> str` when you call `f('hello')`?"
+choices = ["Raises TypeError", "Nothing: hints are not enforced at runtime; a type checker (mypy/pyright) catches it", "Converts 'hello' to int"]
+answer = 1
+why = "Annotations are metadata. They are checked by tools before running, not by the interpreter."
+
+[followup]
+question = "Why write `first[T](items: Sequence[T]) -> T | None` instead of `first(items: list) -> object`?"
+answer = "The generic version keeps the link between input and output: a list[str] gives str | None, so callers get real type checking and autocompletion, and the `| None` forces them to handle the empty case."

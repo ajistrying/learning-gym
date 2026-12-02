@@ -1,0 +1,12 @@
+title = "Write your own tool node"
+concepts = ["tool_calls", "ToolMessage", "tool_call_id", "error as observation", "routing on tool calls"]
+
+[predict]
+question = "A tool raises ValueError while handling the model's call. In a well-built agent, what should the tool node do?"
+choices = ["Let the exception crash the graph run", "Drop the call and continue silently", "Return a ToolMessage describing the error so the model can correct itself"]
+answer = 2
+why = "Errors are observations. Every tool_call must get a ToolMessage answer (providers reject unanswered calls), and an error text lets the model retry with better arguments."
+
+[followup]
+question = "Why must every tool call get a ToolMessage with its exact tool_call_id, even when the call fails or the tool doesn't exist?"
+answer = "Chat APIs pair each tool_use with a tool_result by id; a missing or mismatched result makes the next model request invalid. The id is also how the model tells parallel results apart."

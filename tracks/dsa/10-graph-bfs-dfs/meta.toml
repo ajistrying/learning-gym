@@ -1,0 +1,13 @@
+title = "Graph: adjacency list, BFS and DFS"
+concepts = ["adjacency list", "visited set", "BFS with a queue", "DFS with recursion/stack", "connected components"]
+pattern = "graph traversal"
+
+[predict]
+question = "Why does graph traversal need a visited set, when tree traversal does not?"
+choices = ["Graphs are bigger than trees", "Graphs can have cycles, so without it you could loop forever", "To return nodes in sorted order", "It is only needed for directed graphs"]
+answer = 1
+why = "A tree has exactly one path to each node. A graph can reach the same node by several paths, including cycles back to where you started."
+
+[followup]
+question = "What is the time and space complexity of bfs, dfs and components?"
+answer = "O(V + E) time: every node is visited once and every edge is looked at a constant number of times (twice for undirected). O(V) extra space for the visited set and the queue/stack/recursion."

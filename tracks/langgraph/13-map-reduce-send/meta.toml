@@ -1,0 +1,12 @@
+title = "Map-reduce with Send"
+concepts = ["Send", "dynamic fan-out", "per-branch input", "reducer as fan-in", "parallel super-step"]
+
+[predict]
+question = "A routing function returns `[Send(\"research\", {\"topic\": t}) for t in topics]` with 3 topics. How many times does `research` run, and with what input?"
+choices = ["Once, with the full graph state", "3 times in the same super-step, each with its own {\"topic\": t} payload", "3 times sequentially, each seeing the previous one's output"]
+answer = 1
+why = "Each Send is a separate task with its own input; they run in parallel in one step and their updates are merged by the reducers."
+
+[followup]
+question = "Why can't you get this fan-out with ordinary add_edge calls?"
+answer = "Static edges are fixed when the graph is built, and every target node receives the same shared state. Send decides the number of branches at runtime from data and gives each branch its own private input."

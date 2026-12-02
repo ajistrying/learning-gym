@@ -1,0 +1,13 @@
+title = "Edit distance and longest common subsequence"
+concepts = ["DP over two strings", "prefix states dp[i][j]", "insert/delete/replace", "table reconstruction"]
+pattern = "2D dynamic programming"
+
+[predict]
+question = "What is the edit distance between 'kitten' and 'sitting' (insert, delete or replace one character per step)?"
+choices = ["2", "3", "4", "7"]
+answer = 1
+why = "kitten -> sitten (replace k) -> sittin (replace e) -> sitting (insert g): 3 edits, and no shorter sequence exists."
+
+[followup]
+question = "What is the time and space complexity of edit_distance and lcs_length for strings of length m and n?"
+answer = "O(m*n) time for both: one table cell per pair of prefixes, each O(1). O(m*n) space for the full table, reducible to O(min(m, n)) by keeping two rows (unless you need to reconstruct the actual edits)."

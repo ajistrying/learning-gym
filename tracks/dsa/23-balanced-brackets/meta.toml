@@ -1,0 +1,13 @@
+title = "Balanced brackets and postfix evaluation"
+concepts = ["stack", "matching pairs", "most recent unclosed item", "reverse Polish notation"]
+pattern = "stack"
+
+[predict]
+question = "Scanning '( [ ) ]' left to right with a stack, where is the first error detected?"
+choices = ["At '(' ", "At ')' because the top of the stack is '['", "At ']'", "Only at the end, because counts are balanced"]
+answer = 1
+why = "A closer must match the most recent unclosed opener. When ')' arrives the top is '[': mismatch. Counting brackets alone would wrongly accept this string."
+
+[followup]
+question = "What is the time and space complexity of is_balanced and eval_rpn?"
+answer = "Both O(n) time (each token pushed and popped at most once) and O(n) space in the worst case (a string of only openers, or many operands before the operators)."

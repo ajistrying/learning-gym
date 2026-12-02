@@ -1,0 +1,12 @@
+title = "Composition over inheritance"
+concepts = ["composition", "inheritance explosion", "has-a vs is-a", "functions as building blocks"]
+
+[predict]
+question = "You have 2 channels (email, sms) and 3 optional message tweaks. With one subclass per combination, how many classes could you need?"
+choices = ["5", "2 * 2**3 = 16", "6"]
+answer = 1
+why = "Each tweak is on or off for each channel: 2 * 8 = 16. Composition needs 2 channels + 3 tweaks = 5 pieces."
+
+[followup]
+question = "When is inheritance still the right tool?"
+answer = "For a genuine is-a relationship with a stable, shallow hierarchy where subclasses truly specialise the base (or to satisfy a framework/ABC contract). Not to share code between things that merely behave similarly."

@@ -1,0 +1,8 @@
+title = "Shell scripts: loops, tests, exit codes"
+concepts = ["shebang", "chmod +x", "for loop", "if [ ]", "-ge", "$(( ))", "basename", "exit"]
+
+[predict]
+question = "Inside `[ ]`, what does `[ \"$a\" > 50 ]` do?"
+choices = ["Numeric comparison", "Redirects to a file named 50", "String comparison"]
+answer = 1
+why = "`>` is still a redirection inside [ ]. Numeric tests are -eq -ne -lt -le -gt -ge, or use (( a > 50 ))."

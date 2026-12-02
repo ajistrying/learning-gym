@@ -1,0 +1,13 @@
+title = "Best non-adjacent picks"
+concepts = ["take or skip", "dp[i] = max(dp[i-1], dp[i-2] + v)", "rolling variables", "circular variant by splitting"]
+pattern = "1D dynamic programming"
+
+[predict]
+question = "Values [2, 7, 9, 3, 1]. You may not pick two neighbors. What is the best total?"
+choices = ["10 (7 + 3)", "12 (2 + 9 + 1)", "11 (2 + 9)", "16 (7 + 9)"]
+answer = 1
+why = "Picking indices 0, 2 and 4 gives 2 + 9 + 1 = 12. Every other non-adjacent choice is smaller: 7 + 3 = 10, 2 + 9 = 11, 7 + 1 = 8."
+
+[followup]
+question = "What is the time and space complexity of max_loot and max_loot_circle?"
+answer = "Both O(n) time and O(1) extra space: one pass with two rolling values. The circular version runs the linear one twice (without the first item, and without the last), still O(n)."

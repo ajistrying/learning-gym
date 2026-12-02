@@ -1,0 +1,12 @@
+title = "Layered app, part 1: a pure domain core"
+concepts = ["domain model", "layered architecture", "money as integer cents", "Decimal parsing", "validation in __post_init__", "pure functions"]
+
+[predict]
+question = "Why store money as integer cents rather than float euros?"
+choices = ["Integers use less memory", "Floats can't represent most decimal fractions exactly: 0.1 + 0.2 != 0.3, so totals drift", "JSON can't store floats"]
+answer = 1
+why = "Binary floating point approximates 0.10. Integer cents (or Decimal) keep money exact."
+
+[followup]
+question = "Next lesson adds a CLI and JSON storage on top of this module. What should this module import from them?"
+answer = "Nothing. Dependencies point inward: the CLI and storage import the domain, never the other way round. That's what lets you test the domain with plain values and swap the outer layers."

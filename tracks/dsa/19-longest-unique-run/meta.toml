@@ -1,0 +1,13 @@
+title = "Longest run without repeats"
+concepts = ["sliding window", "variable-size window", "last-seen index map", "O(n) amortized"]
+pattern = "sliding window"
+
+[predict]
+question = "Window 'abc' is valid and the next char is 'b'. Where should the left edge of the window jump to?"
+choices = ["To the new 'b' itself", "Just past the earlier 'b' (index of old 'b' + 1)", "Back to index 0", "It stays put; just shrink by one"]
+answer = 1
+why = "Any window that still contains the old 'b' would have two b's. The earliest valid start is one past it: the window becomes 'cb'."
+
+[followup]
+question = "What is the time and space complexity of longest_unique?"
+answer = "O(n) time: the right edge moves n times and the left edge only moves forward. O(k) space for the last-seen map, where k is the number of distinct characters (bounded by min(n, alphabet size))."

@@ -1,0 +1,13 @@
+title = "How many meeting rooms?"
+concepts = ["half-open intervals", "sweep line", "min-heap of end times", "maximum overlap"]
+pattern = "intervals"
+
+[predict]
+question = "Meetings [0,30), [5,10), [15,20). How many rooms are needed?"
+choices = ["1", "2", "3", "0"]
+answer = 1
+why = "[0,30) overlaps both others, but [5,10) and [15,20) don't overlap each other, so they can share the second room."
+
+[followup]
+question = "What is the time and space complexity of min_rooms?"
+answer = "O(n log n) time: sorting by start, then each meeting does one heap push and at most one pop, O(log n) each. O(n) space for the heap in the worst case (all meetings overlap)."

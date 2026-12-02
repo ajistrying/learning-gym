@@ -1,0 +1,13 @@
+title = "Cheapest route with the path itself"
+concepts = ["Dijkstra with predecessors", "path reconstruction", "early exit at the target", "named nodes"]
+pattern = "Dijkstra"
+
+[predict]
+question = "Dijkstra stores prev[v] = u whenever it improves v's distance via u. How do you get the route to the goal?"
+choices = ["Sort the nodes by distance", "Follow prev from the goal back to the start, then reverse", "Run BFS again", "prev already holds the full path for each node"]
+answer = 1
+why = "Each node only needs to remember its best predecessor. Walking those links backwards from the goal traces the cheapest route in reverse."
+
+[followup]
+question = "What is the time and space complexity of cheapest_route, and what does stopping at the goal buy you?"
+answer = "O((V + E) log V) time worst case, O(V + E) space, plus O(path length) to rebuild the path. Returning as soon as the goal is popped (it is final then) skips all nodes farther away than the goal, often a big saving in practice but not a better worst case."

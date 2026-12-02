@@ -1,0 +1,12 @@
+title = "Smell kata: primitive obsession and long parameter lists"
+concepts = ["value objects", "primitive obsession", "long parameter list", "parameter object", "validation at construction"]
+
+[predict]
+question = "quote(name, street, city, postcode, country, weight_kg, length_cm, width_cm, height_cm, express, insured). What is the most likely bug at a call site?"
+choices = ["Too slow to call", "Swapping two arguments of the same type (e.g. width and height, or city and street) without any error", "Running out of stack"]
+answer = 1
+why = "Eleven positional primitives give the type checker nothing to catch. Value objects make each group a distinct type."
+
+[followup]
+question = "Where does validation live after the refactor, and why is that better?"
+answer = "In each value object's __post_init__. An invalid Address or Parcel can't exist, so every function receiving one can trust it instead of re-validating (or forgetting to)."

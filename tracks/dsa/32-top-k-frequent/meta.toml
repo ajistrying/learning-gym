@@ -1,0 +1,13 @@
+title = "Top k: frequent words and kth largest"
+concepts = ["heap of size k", "heapq", "O(n log k)", "tie-breaking with tuples"]
+pattern = "heaps / top-k"
+
+[predict]
+question = "To find the k largest of n numbers, you keep a MIN-heap of size k. Why a min-heap and not a max-heap?"
+choices = ["Min-heaps are faster", "The root is the smallest of the current top k, the one to evict when something bigger arrives", "Python only has max-heaps", "To get the results sorted"]
+answer = 1
+why = "The heap holds the best k seen so far; its weakest member sits at the root, so you compare each new item with it and replace it in O(log k)."
+
+[followup]
+question = "What is the time and space complexity of kth_largest and top_k_frequent?"
+answer = "kth_largest: O(n log k) time, O(k) space. top_k_frequent: O(n) to count, then O(m log k) with a size-k heap over m distinct words (or O(m log m) if you sort everything), O(m) space for the counts."

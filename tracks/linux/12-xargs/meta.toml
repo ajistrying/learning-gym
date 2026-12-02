@@ -1,0 +1,8 @@
+title = "Bulk actions with xargs"
+concepts = ["xargs", "-0", "grep -lZ", "find -print0", "mv -t", "-I{}"]
+
+[predict]
+question = "Why does `grep -l URGENT * | xargs mv -t ~/urgent` break on `msg 01.txt`?"
+choices = ["mv can't move files with spaces", "xargs splits its input on whitespace, so it passes `msg` and `01.txt` as two names", "grep -l doesn't print names with spaces"]
+answer = 1
+why = "Use NUL as the separator end to end: `grep -lZ ... | xargs -0 ...` (or `find -print0 | xargs -0`). NUL is the one byte a filename can't contain."

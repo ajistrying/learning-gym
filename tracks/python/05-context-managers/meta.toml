@@ -1,0 +1,12 @@
+title = "Context managers: guaranteed setup and teardown"
+concepts = ["with", "__enter__/__exit__", "contextlib.contextmanager", "try/finally", "exception suppression"]
+
+[predict]
+question = "If `__exit__` returns True while an exception is propagating, what happens?"
+choices = ["The exception is re-raised after __exit__", "The exception is suppressed and execution continues after the with block", "Python raises RuntimeError"]
+answer = 1
+why = "A truthy return from __exit__ swallows the exception. That's why most context managers return None (falsy)."
+
+[followup]
+question = "In a @contextmanager generator, why must the `yield` sit inside try/finally?"
+answer = "If the with-body raises, the exception is thrown into the generator at the yield. Without finally, the cleanup code after yield never runs, which is exactly the leak the context manager was meant to prevent."

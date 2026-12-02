@@ -1,0 +1,13 @@
+title = "Paths through a grid"
+concepts = ["2D DP table", "dp[r][c] from top and left", "obstacles", "row-by-row space saving"]
+pattern = "2D dynamic programming"
+
+[predict]
+question = "On an open 3x3 grid, moving only right or down from top-left to bottom-right, how many paths are there?"
+choices = ["4", "6", "9", "8"]
+answer = 1
+why = "Every path is 2 rights and 2 downs in some order: choose 2 of 4 moves = 6. The DP table computes the same number without needing the formula."
+
+[followup]
+question = "What is the time and space complexity of count_paths and min_path_cost on an R x C grid?"
+answer = "O(R*C) time for both (each cell computed once from two neighbors). O(R*C) space with a full table, or O(C) keeping just one row since each row only depends on the row above."

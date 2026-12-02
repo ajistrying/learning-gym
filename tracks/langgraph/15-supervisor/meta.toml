@@ -1,0 +1,12 @@
+title = "Supervisor: routing between specialists"
+concepts = ["supervisor pattern", "structured routing decision", "Command(goto=...)", "specialist agents", "message name attribution", "turn budget"]
+
+[predict]
+question = "The supervisor node returns `Command(goto=\"reviewer\")`. Which edges must exist from `supervisor` for this to work?"
+choices = ["An add_edge(\"supervisor\", \"reviewer\")", "A conditional edge with a path map", "None: Command(goto=...) routes by itself"]
+answer = 2
+why = "A Command is routing returned from the node. Static edges are only needed from the specialists back to the supervisor."
+
+[followup]
+question = "Why let the supervisor choose from a fixed Literal of names instead of free text?"
+answer = "Routing must hit a real node. A constrained schema makes invalid choices impossible (or a validation error you can catch), keeps the decision testable, and documents the team's members in one place."

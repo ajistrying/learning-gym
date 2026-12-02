@@ -1,0 +1,13 @@
+title = "Triplets that sum to zero"
+concepts = ["sort first", "fix one, two-pointer the rest", "skipping duplicates", "O(n^2)"]
+pattern = "two pointers"
+
+[predict]
+question = "Brute force checks every triplet. Sorting first and using two pointers for the inner pair gives which complexity?"
+choices = ["O(n log n)", "O(n^2)", "O(n^3)", "O(n)"]
+answer = 1
+why = "Sorting is O(n log n). Then for each of n fixed elements, a two-pointer scan of the rest is O(n): O(n^2) total, which dominates."
+
+[followup]
+question = "What is the time and space complexity of three_sum_zero?"
+answer = "O(n^2) time: sort O(n log n) plus an O(n) two-pointer scan for each of n anchors. O(1) extra space beyond the sorted copy and the output (O(n) for the copy if you don't sort in place)."

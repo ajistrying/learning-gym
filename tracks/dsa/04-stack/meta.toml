@@ -1,0 +1,13 @@
+title = "Stack with O(1) minimum"
+concepts = ["LIFO", "push/pop/peek", "auxiliary stack", "invariants"]
+pattern = "build the structure"
+
+[predict]
+question = "You push 5, 3, 7 onto a stack, then pop once. What does peek() return?"
+choices = ["5", "3", "7", "It raises an error"]
+answer = 1
+why = "Last in, first out: pop removes 7, so the top is now 3."
+
+[followup]
+question = "What is the time and extra space cost of min() in your stack?"
+answer = "O(1) time per operation, O(n) extra space: a second stack stores the running minimum at each depth, so the answer is always on top of it."

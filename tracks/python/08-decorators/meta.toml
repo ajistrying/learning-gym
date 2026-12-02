@@ -1,0 +1,12 @@
+title = "Decorators: wrap behaviour without touching it"
+concepts = ["higher-order functions", "closures", "functools.wraps", "decorator factories", "*args/**kwargs"]
+
+[predict]
+question = "`@retry(times=3)` above `def f(): ...` is equivalent to which assignment?"
+choices = ["f = retry(f, times=3)", "f = retry(times=3)(f)", "f = retry(3)"]
+answer = 1
+why = "A parameterized decorator is a factory: retry(times=3) returns the real decorator, which is then applied to f."
+
+[followup]
+question = "Why does retry take `sleep` as a parameter instead of calling time.sleep directly?"
+answer = "So tests can pass a fake and run instantly while recording the requested delays. Same idea as injecting a clock: depend on a callable you were given, not on a global."

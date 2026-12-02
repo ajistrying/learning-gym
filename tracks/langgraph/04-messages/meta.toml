@@ -1,0 +1,12 @@
+title = "Messages and add_messages"
+concepts = ["MessagesState", "add_messages", "message ids", "replace by id", "RemoveMessage", "HumanMessage/AIMessage"]
+
+[predict]
+question = "The state has messages [h1, a1] (ids 'h1', 'a1'). A node returns {\"messages\": [HumanMessage('x', id='h1')]}. Result?"
+choices = ["[h1, a1, x]: add_messages always appends", "[x, a1]: same id means replace in place", "Error: duplicate id"]
+answer = 1
+why = "add_messages upserts by id: a new id appends, an existing id replaces that message where it is."
+
+[followup]
+question = "Why does add_messages need ids at all instead of plain list concatenation like operator.add?"
+answer = "Ids let a node edit or delete history (redact, trim, summarize, rewrite a tool call) without rebuilding the whole list, and let parallel or resumed runs update the same message idempotently instead of duplicating it."

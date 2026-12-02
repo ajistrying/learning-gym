@@ -1,0 +1,8 @@
+title = "Columns and sums with awk"
+concepts = ["awk fields", "$1 $NF", "NR", "conditions", "associative arrays", "END"]
+
+[predict]
+question = "What does `awk '$3 > 50 {print $1}' f` print?"
+choices = ["Lines 3 to 50", "The first field of every line whose third field is numerically greater than 50", "The first 50 characters of column 3"]
+answer = 1
+why = "An awk program is `pattern { action }`. The pattern is evaluated per line; fields are $1, $2, ... split on whitespace."

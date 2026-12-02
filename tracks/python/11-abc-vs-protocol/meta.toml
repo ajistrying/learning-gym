@@ -1,0 +1,12 @@
+title = "ABCs vs Protocols"
+concepts = ["abc.ABC", "@abstractmethod", "template method", "Protocol", "nominal vs structural"]
+
+[predict]
+question = "A subclass of an ABC forgets to implement one @abstractmethod. When do you find out?"
+choices = ["When the missing method is called", "When you try to instantiate the subclass (TypeError)", "Never, it silently inherits a no-op"]
+answer = 1
+why = "ABCMeta refuses to instantiate any class that still has abstract methods."
+
+[followup]
+question = "In one sentence: when do you reach for an ABC instead of a Protocol?"
+answer = "When implementations should share real code (a template method, helpers) and you control them, so explicit inheritance is a feature; use a Protocol when you only need to describe what a caller requires from objects you may not own."

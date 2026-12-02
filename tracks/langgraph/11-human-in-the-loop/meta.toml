@@ -1,0 +1,12 @@
+title = "Human in the loop: approve tool calls"
+concepts = ["interrupt()", "Command(resume=...)", "Command(goto=..., update=...)", "checkpointer required", "editing a tool call by id", "rejection as observation"]
+
+[predict]
+question = "A node calls `interrupt(payload)`. You later resume with `Command(resume=\"ok\")`. What runs?"
+choices = ["The graph continues from the line after interrupt()", "The interrupted node is re-run from its first line, and this time interrupt() returns \"ok\"", "The next node runs; the interrupted node is skipped"]
+answer = 1
+why = "Resuming replays the node from the top; interrupt() returns the resume value instead of pausing. So code before interrupt() must be safe to run twice."
+
+[followup]
+question = "Why does interrupt() require a checkpointer?"
+answer = "Pausing means returning control to the caller and continuing later, possibly in another process. The paused state must be stored somewhere; the checkpointer is that storage and the thread_id is the key to find it again."

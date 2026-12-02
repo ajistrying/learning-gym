@@ -1,0 +1,8 @@
+title = "Grep with precision"
+concepts = ["grep -E", "anchors", "character classes", "{n}", "grep -v", "grep -i"]
+
+[predict]
+question = "Which extended regex matches `code=E1234` but not `code=E12345`?"
+choices = ["code=E[0-9]+", "code=E[0-9]{4}", "code=E[0-9]{4}([^0-9]|$)"]
+answer = 2
+why = "[0-9]{4} happily matches the first four digits of E12345. You must also say what comes after: a non-digit or the end of the line."

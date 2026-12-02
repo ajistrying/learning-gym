@@ -1,0 +1,12 @@
+title = "State, nodes and edges"
+concepts = ["StateGraph", "TypedDict state", "nodes return partial updates", "add_edge", "START/END", "compile"]
+
+[predict]
+question = "A node returns `{\"count\": 2}` but the state also has `text` and `words`. What happens to `text` and `words`?"
+choices = ["They are deleted, because the node's return value becomes the new state", "They keep their current values; only `count` is overwritten", "LangGraph raises an error because the update is incomplete"]
+answer = 1
+why = "A node returns an *update*, not a new state. Keys it doesn't mention are left untouched."
+
+[followup]
+question = "Why does LangGraph make nodes return partial updates instead of mutating the state dict in place?"
+answer = "The runtime owns the state: it applies updates through per-key reducers, can checkpoint between steps, run nodes in parallel and replay history. In-place mutation would bypass all of that and make parallel nodes race on shared data."

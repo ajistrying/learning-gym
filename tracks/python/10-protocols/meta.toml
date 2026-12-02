@@ -1,0 +1,12 @@
+title = "Protocols and structural typing"
+concepts = ["typing.Protocol", "structural typing", "duck typing", "runtime_checkable", "interfaces"]
+
+[predict]
+question = "class Square has an `area()` method but does not inherit from `SupportsArea(Protocol)`. Does a type checker accept Square where SupportsArea is expected?"
+choices = ["No, it must inherit from the protocol", "Yes, protocols match on structure (the methods present), not on inheritance", "Only if you register it"]
+answer = 1
+why = "That's structural typing: if it has the right methods with the right signatures, it fits."
+
+[followup]
+question = "What does @runtime_checkable actually check in isinstance(), and what does it not?"
+answer = "Only that the named methods/attributes exist. It does not check their signatures or return types, so it's a cheap presence check, not a full type check."

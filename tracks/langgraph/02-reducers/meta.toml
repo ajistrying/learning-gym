@@ -1,0 +1,12 @@
+title = "Reducers: how updates are merged"
+concepts = ["Annotated", "reducer", "operator.add", "custom reducer", "parallel branches", "InvalidUpdateError"]
+
+[predict]
+question = "Two nodes run in parallel and both return `{\"log\": [...]}`. `log` is a plain `list[str]` with no reducer. What happens?"
+choices = ["The second update silently wins", "The lists are concatenated", "LangGraph raises InvalidUpdateError"]
+answer = 2
+why = "Without a reducer a key can take only one value per step; two writes in the same step are ambiguous, so LangGraph refuses."
+
+[followup]
+question = "Why must a reducer be safe to call with updates in any order (or at least not depend on timing)?"
+answer = "Parallel branches finish in an unspecified order. If the merged result depended on arrival order, the same graph could produce different state on different runs. Associative/commutative reducers (sum, set union) or ones with a deterministic tie-break keep runs reproducible."

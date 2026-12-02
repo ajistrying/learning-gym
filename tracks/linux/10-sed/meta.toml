@@ -1,0 +1,8 @@
+title = "Edit files with sed"
+concepts = ["sed s///", "sed -i", "addresses", "/re/d", "escaping .", "anchors"]
+
+[predict]
+question = "What does `sed 's/0.0.0.0/127.0.0.1/'` do to the line `id = 0x0y0z0`?"
+choices = ["Nothing, there is no 0.0.0.0", "Turns it into `id = 127.0.0.1`, because . matches any character", "Fails with a syntax error"]
+answer = 1
+why = "In a regex `.` is a wildcard. Escape it: `s/0\\.0\\.0\\.0/127.0.0.1/`."

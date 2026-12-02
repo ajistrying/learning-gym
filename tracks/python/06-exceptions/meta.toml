@@ -1,0 +1,12 @@
+title = "Exceptions done right"
+concepts = ["custom exception hierarchy", "raise ... from", "__cause__", "don't swallow", "atomic operations"]
+
+[predict]
+question = "What does `raise ConfigError('bad config') from err` add compared to a plain raise inside `except`?"
+choices = ["Nothing, they are identical", "It sets __cause__ = err, so the traceback says the original error was the direct cause", "It suppresses the original error entirely"]
+answer = 1
+why = "`from err` records explicit chaining. `from None` would hide the original; a plain raise sets the weaker __context__."
+
+[followup]
+question = "Why give your library a single base exception like BankError?"
+answer = "Callers can catch everything your domain raises with one except clause without also catching unrelated bugs (TypeError, KeyError from typos), while still being able to catch specific subclasses when they care."

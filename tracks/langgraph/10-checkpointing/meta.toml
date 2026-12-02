@@ -1,0 +1,12 @@
+title = "Checkpointing, memory and time travel"
+concepts = ["checkpointer", "InMemorySaver", "thread_id", "get_state", "get_state_history", "StateSnapshot", "forking from a checkpoint"]
+
+[predict]
+question = "A graph compiled with a checkpointer is invoked twice on thread 'a' with one new user message each time. What does the second run's model call see?"
+choices = ["Only the second message", "Both user messages and the first reply, restored from the thread's checkpoint", "An error: you must resend the whole history"]
+answer = 1
+why = "The checkpointer reloads the thread's last state, and your new input is applied through the reducers (add_messages appends it)."
+
+[followup]
+question = "When you invoke from an older checkpoint's config, is the later history deleted?"
+answer = "No. It creates a new branch: new checkpoints whose parent is the old one. The old timeline stays in get_state_history, which is what makes time travel safe for debugging and 'what if' replays."

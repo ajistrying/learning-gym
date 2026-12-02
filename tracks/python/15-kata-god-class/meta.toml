@@ -1,0 +1,12 @@
+title = "Smell kata: break up a god class"
+concepts = ["single responsibility", "god class", "cohesion", "refactoring under tests", "value objects"]
+
+[predict]
+question = "Which question best reveals that a class has too many responsibilities?"
+choices = ["Does it have more than 10 methods?", "How many different reasons could force me to change it?", "Does it use inheritance?"]
+answer = 1
+why = "That's the single responsibility principle: one reason to change. Parsing format, statistics, report layout and file I/O are four."
+
+[followup]
+question = "After the split, a product owner asks for an HTML report. Which pieces change?"
+answer = "Only rendering: add a render_html(sales) next to render_report. Parsing, the statistics and save_report are untouched and their tests keep passing."

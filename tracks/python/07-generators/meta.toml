@@ -1,0 +1,12 @@
+title = "Iterators and generators: lazy pipelines"
+concepts = ["iterator protocol", "yield", "generator expressions", "laziness", "itertools"]
+
+[predict]
+question = "What does calling a generator function `def gen(): print('hi'); yield 1` do?"
+choices = ["Prints 'hi' and returns 1", "Returns a generator object; nothing runs until you iterate it", "Returns [1]"]
+answer = 1
+why = "The body runs only when next() is called on the generator. Calling the function just creates it."
+
+[followup]
+question = "Your pipeline is read_lines -> parse_records -> running_total. How much memory does it use for a 10 GB file, and why?"
+answer = "Roughly one line's worth: each stage pulls one item at a time from the previous one, so nothing is ever materialized as a full list."

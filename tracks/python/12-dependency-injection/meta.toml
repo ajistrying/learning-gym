@@ -1,0 +1,12 @@
+title = "Dependency injection: pass collaborators in"
+concepts = ["dependency injection", "Protocol", "fakes vs mocks", "injecting the clock", "constructor injection"]
+
+[predict]
+question = "SignupService.__init__ does `self.mailer = SmtpMailer()`. What is the main problem?"
+choices = ["It is slower", "The service is welded to SMTP: you can't test it without a mail server or swap the mailer without editing the class", "SmtpMailer can't be stored as an attribute"]
+answer = 1
+why = "Creating your own dependencies hides them and hard-codes them. Accepting them as arguments makes them visible and swappable."
+
+[followup]
+question = "Why is a small hand-written FakeMailer often better than unittest.mock.Mock here?"
+answer = "A fake implements the real protocol, so the type checker verifies it and tests assert on meaningful state (`fake.sent`). A Mock accepts any call, including typos, so tests can pass while the code is wrong."

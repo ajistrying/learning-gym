@@ -1,0 +1,12 @@
+title = "Model data with dataclasses"
+concepts = ["dataclass", "frozen", "field(default_factory)", "type hints"]
+
+[predict]
+question = "What does `@dataclass(frozen=True)` give you that a plain class doesn't?"
+choices = ["Faster attribute access", "Generated __init__/__eq__/__repr__ and an error when an attribute is assigned", "Automatic JSON serialization"]
+answer = 1
+why = "frozen=True makes instances immutable (FrozenInstanceError on assignment) and hashable."
+
+[followup]
+question = "Why prefer an immutable value object here over a mutable class with setters?"
+answer = "Values that can't change can be shared, hashed (dict keys/sets) and reasoned about locally; changes become explicit new values (dataclasses.replace) instead of hidden mutation."

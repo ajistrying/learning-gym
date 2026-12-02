@@ -1,0 +1,12 @@
+title = "Reflection: writer and critic"
+concepts = ["generator-critic loop", "self-reflection", "stop condition", "max iterations", "closures for config"]
+
+[predict]
+question = "A writer/critic loop stops when the critic says APPROVED. The critic never approves. Without any other guard, what happens?"
+choices = ["The model eventually approves its own work", "The loop runs until recursion_limit raises GraphRecursionError", "LangGraph detects the cycle and stops after one pass"]
+answer = 1
+why = "Nothing in the graph forces an exit. An explicit iteration budget turns 'forever' into a clean stop with the best draft so far."
+
+[followup]
+question = "Why use separate writer and critic prompts instead of asking one call to 'write and check your work'?"
+answer = "A dedicated critic has one job and its own instructions, so it reliably looks for problems instead of defending the draft; the structured APPROVED signal also gives the graph a crisp, testable routing condition."

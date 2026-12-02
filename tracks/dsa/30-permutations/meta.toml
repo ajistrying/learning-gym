@@ -1,0 +1,13 @@
+title = "All orderings (permutations)"
+concepts = ["backtracking", "used flags", "n! leaves", "duplicate skipping in permutations"]
+pattern = "DFS / backtracking"
+
+[predict]
+question = "How many orderings do the letters of 'aab' have, counting each distinct string once?"
+choices = ["6", "3", "2", "9"]
+answer = 1
+why = "3! = 6 orderings if the a's were different, but swapping the two a's gives the same string, so 6 / 2! = 3: aab, aba, baa."
+
+[followup]
+question = "What is the time and space complexity of permutations(items) for n distinct items?"
+answer = "O(n * n!) time: n! permutations, each copied in O(n) (the inner loops over unused items add the same order). O(n) extra space for the path, the used flags and the recursion, plus the O(n * n!) output."

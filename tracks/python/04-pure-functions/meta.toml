@@ -1,0 +1,12 @@
+title = "Functions first: pure core, I/O at the edges"
+concepts = ["pure functions", "side effects", "functional core / imperative shell", "testability"]
+
+[predict]
+question = "Which of these is a pure function?"
+choices = ["def now_str(): return datetime.now().isoformat()", "def add_tax(cents, rate): return round(cents * (1 + rate))", "def log(msg): print(msg); return msg"]
+answer = 1
+why = "Its output depends only on its inputs and it changes nothing outside itself. The others read the clock or write to stdout."
+
+[followup]
+question = "After the refactor, which parts would you still need a file or tmp_path to test, and why is that a good thing?"
+answer = "Only the thin `run(path)` shell. All parsing, maths and formatting are pure and tested with plain values, so most tests are fast, need no setup, and failures point at logic rather than I/O."

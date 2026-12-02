@@ -1,0 +1,13 @@
+title = "Trie (prefix tree)"
+concepts = ["prefix tree", "node per character", "end-of-word marker", "prefix queries"]
+pattern = "build the structure"
+
+[predict]
+question = "A trie holds 'car', 'cart' and 'cat'. How many nodes does it have, counting the empty root?"
+choices = ["4", "6", "11", "3"]
+answer = 1
+why = "root -> c -> a, then a branches to r and t, and r continues to t: root, c, a, r, t(after r), t(after a) = 6. Shared prefixes are stored once."
+
+[followup]
+question = "What do insert, search and starts_with cost, and what does words_with_prefix cost?"
+answer = "insert/search/starts_with are O(L) for a word or prefix of length L, independent of how many words are stored. words_with_prefix is O(L + size of the subtree under the prefix) (plus sorting the k results, O(k log k))."

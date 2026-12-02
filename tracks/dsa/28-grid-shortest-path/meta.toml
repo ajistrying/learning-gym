@@ -1,0 +1,13 @@
+title = "Shortest path in a maze (BFS)"
+concepts = ["BFS layers", "unweighted shortest path", "distance map", "multi-source BFS"]
+pattern = "BFS shortest path"
+
+[predict]
+question = "Why does BFS (and not DFS) give shortest paths in an unweighted grid?"
+choices = ["BFS is faster", "BFS visits cells in order of distance: all cells at distance d before any at d+1", "DFS can't handle walls", "BFS uses less memory"]
+answer = 1
+why = "The FIFO queue processes cells layer by layer, so the first time BFS reaches a cell is via a shortest path. DFS reaches cells via whatever path it happens to follow first."
+
+[followup]
+question = "What is the time and space complexity of shortest_steps and distance_to_nearest_exit on an R x C grid?"
+answer = "O(R*C) time and space for both: each cell is enqueued at most once and has 4 neighbors. Multi-source BFS costs the same as a single BFS, not one BFS per exit."

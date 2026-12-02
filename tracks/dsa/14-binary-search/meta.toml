@@ -1,0 +1,13 @@
+title = "Binary search and its variants"
+concepts = ["halving the search space", "loop invariant", "lower bound", "first/last occurrence", "rotated array"]
+pattern = "binary search"
+
+[predict]
+question = "At most how many probes does binary search need on a sorted list of 1,000,000 items?"
+choices = ["About 20", "About 1000", "About 500,000", "1,000,000"]
+answer = 0
+why = "Each probe halves the range: 2^20 is about a million, so ~20 probes."
+
+[followup]
+question = "What is the time and space complexity of each of your functions?"
+answer = "O(log n) time and O(1) space for all four: each loop iteration discards half of the remaining range. first_last is two lower-bound style searches, search_rotated decides per step which half is sorted."

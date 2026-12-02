@@ -1,0 +1,12 @@
+title = "Conditional edges and loops"
+concepts = ["add_conditional_edges", "routing function", "path map", "cycles", "recursion_limit", "GraphRecursionError"]
+
+[predict]
+question = "A graph loops `step -> step` until a condition holds. You invoke it with the default config and the loop needs 111 iterations. What happens?"
+choices = ["It runs all 111 iterations", "It raises GraphRecursionError after the default recursion limit (25 steps)", "It stops silently after 25 iterations and returns the partial state"]
+answer = 1
+why = "recursion_limit caps the number of super-steps per invoke (default 25) and raises rather than returning a half-finished state."
+
+[followup]
+question = "Why keep an explicit `max_steps` check in your routing function when LangGraph already has recursion_limit?"
+answer = "recursion_limit is a crash barrier: it raises and you lose the result. A max_steps check is a business rule: the graph ends cleanly with a usable state (e.g. 'best answer so far') and you choose what 'too long' means per run."

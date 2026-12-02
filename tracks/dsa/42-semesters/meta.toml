@@ -1,0 +1,13 @@
+title = "Fewest semesters (topological levels)"
+concepts = ["Kahn's algorithm by levels", "longest path in a DAG", "parallel scheduling"]
+pattern = "topological sort"
+
+[predict]
+question = "With unlimited courses per semester, the minimum number of semesters equals...?"
+choices = ["The number of courses", "The number of edges", "The number of courses on the longest prerequisite chain", "The largest in-degree"]
+answer = 2
+why = "Courses on a chain must go in different semesters, one after another; everything else can run in parallel alongside. So the longest chain sets the pace."
+
+[followup]
+question = "What is the time and space complexity of min_semesters?"
+answer = "O(V + E): it is Kahn's algorithm processed one queue level at a time; every course and every prerequisite edge is handled once. O(V + E) space."

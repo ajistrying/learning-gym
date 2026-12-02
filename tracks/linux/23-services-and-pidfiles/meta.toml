@@ -1,0 +1,8 @@
+title = "Services without systemd: background, nohup, pidfiles"
+concepts = ["&", "jobs/fg/bg", "nohup", "setsid", "$!", "pidfile", "SIGHUP"]
+
+[predict]
+question = "You start `./server &` over SSH, then close the laptop. Why might the server die?"
+choices = ["Background jobs time out", "The terminal hangs up and the shell forwards SIGHUP to its jobs; the default action of SIGHUP is to terminate", "SSH kills all processes on logout"]
+answer = 1
+why = "nohup makes the program ignore SIGHUP; setsid starts it in a new session with no controlling terminal. Either way it survives the hangup."

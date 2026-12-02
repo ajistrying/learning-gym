@@ -1,0 +1,13 @@
+title = "Singly linked list"
+concepts = ["nodes and pointers", "head/tail", "O(1) insert at ends", "in-place reversal"]
+pattern = "build the structure"
+
+[predict]
+question = "In a singly linked list with head and tail pointers, which operation is NOT O(1)?"
+choices = ["Insert at the front", "Insert at the back", "Remove from the front", "Remove from the back"]
+answer = 3
+why = "Removing the last node means finding the one before it, and nodes only point forward: that is a walk from the head, O(n)."
+
+[followup]
+question = "What are the time and space costs of reverse() and remove(value)?"
+answer = "reverse is O(n) time, O(1) extra space: one pass re-pointing each next. remove is O(n) time (walk to find the value, plus the node before it) and O(1) space."

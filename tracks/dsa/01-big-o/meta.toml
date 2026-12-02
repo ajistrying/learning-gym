@@ -1,0 +1,13 @@
+title = "Big-O by counting operations"
+concepts = ["big-O", "growth rate", "counting operations", "doubling test"]
+pattern = "complexity analysis"
+
+[predict]
+question = "A function does n*n units of work. You double n. How much more work does it do?"
+choices = ["2x", "4x", "n times more", "It depends on the computer"]
+answer = 1
+why = "(2n)^2 = 4n^2. Quadratic work quadruples when the input doubles, on any machine."
+
+[followup]
+question = "What is the time complexity of count_square, count_triangle and count_halving as you wrote them?"
+answer = "O(1) each, if you used closed formulas (n*n, n*(n-1)//2, bit_length) instead of running the loops. The loops they describe are O(n^2), O(n^2) and O(log n); a formula replaces the counting."

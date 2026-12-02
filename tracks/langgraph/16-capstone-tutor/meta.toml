@@ -1,0 +1,12 @@
+title = "Capstone: the gym tutor"
+concepts = ["supervisor over specialists", "subgraph reuse", "guard node", "structural output constraints", "bounded retry", "provider-agnostic model injection"]
+
+[predict]
+question = "The hint prompt says 'never write the solution', yet the model sometimes pastes 30 lines of code. What is the most reliable fix?"
+choices = ["Make the prompt stricter, in capitals", "Add a guard node that checks the output and re-asks (then redacts) when it breaks the rule", "Lower the temperature to 0"]
+answer = 1
+why = "Prompts are requests, not guarantees. A deterministic check in the graph enforces the rule every time and is unit-testable."
+
+[followup]
+question = "Why does the guard re-ask only once and then redact, instead of looping until the model complies?"
+answer = "Each retry costs latency and money and may never succeed. A bounded retry gives the model one chance to fix itself, and the deterministic fallback (redact + append a question) guarantees termination and the invariant either way."

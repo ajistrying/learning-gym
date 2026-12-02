@@ -1,0 +1,8 @@
+title = "Weird filenames"
+concepts = ["quoting", "--", "./-file", "spaces in names", "rm", "mv"]
+
+[predict]
+question = "A directory contains `-rf`, `a.txt` and `b/`. You type `rm *`. What happens?"
+choices = ["Only -rf is deleted", "The glob expands to `rm -rf a.txt b`, so everything is deleted, directories included", "rm refuses because of the dash"]
+answer = 1
+why = "The shell expands * before rm runs; rm sees -rf as an option. Use `rm -- *` or `rm ./*` to make every word a filename."

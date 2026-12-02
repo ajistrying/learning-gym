@@ -1,0 +1,13 @@
+title = "Binary min-heap"
+concepts = ["complete binary tree in an array", "sift up", "sift down", "bottom-up heapify"]
+pattern = "build the structure"
+
+[predict]
+question = "In an array-backed heap, where are the children of the node at index i?"
+choices = ["i+1 and i+2", "2i+1 and 2i+2", "i/2 and i/2+1", "Anywhere; heaps store explicit child pointers"]
+answer = 1
+why = "A complete tree laid out level by level puts node i's children at 2i+1 and 2i+2, and its parent at (i-1)//2."
+
+[followup]
+question = "What do push, pop and from_list cost?"
+answer = "push and pop are O(log n): one sift along a root-to-leaf path of a balanced tree. from_list (bottom-up heapify) is O(n): most nodes sit near the bottom and sift only a level or two, and that sum converges to about 2n."

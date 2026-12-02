@@ -1,0 +1,26 @@
+title = "Data Structures & Algorithms"
+blurb = "Build the structures from scratch, then master the patterns."
+[[module]]
+title = "Build the structures"
+exercises = ["01","02","03","04","05","06","07","08","09","10","11","12"]
+[[module]]
+title = "Core algorithms"
+exercises = ["13","14","15","16"]
+[[module]]
+title = "Arrays & strings"
+exercises = ["17","18","19","20","21","22"]
+[[module]]
+title = "Stacks & search"
+exercises = ["23","24","25","26"]
+[[module]]
+title = "Grids & backtracking"
+exercises = ["27","28","29","30","31"]
+[[module]]
+title = "Heaps & intervals"
+exercises = ["32","33","34","35"]
+[[module]]
+title = "Dynamic programming"
+exercises = ["36","37","38","39","40"]
+[[module]]
+title = "Graph algorithms"
+exercises = ["41","42","43","44"]

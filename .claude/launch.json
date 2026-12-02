@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "gym-ui", "runtimeExecutable": "uv", "runtimeArgs": ["run", "gym", "ui", "--no-open-browser"], "port": 8765 }
+  ]
+}

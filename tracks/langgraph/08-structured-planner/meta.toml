@@ -1,0 +1,12 @@
+title = "Structured output: a planner node"
+concepts = ["with_structured_output", "Pydantic schema", "structured output via tool calling", "validating model output", "plan state"]
+
+[predict]
+question = "How does `model.with_structured_output(Plan)` usually get a Plan object out of a chat model?"
+choices = ["It parses JSON out of the model's free text with a regex", "It binds Plan as a tool the model must call, then validates the call's args into a Plan", "It fine-tunes the model on the schema"]
+answer = 1
+why = "The default implementation binds the schema as a forced tool and parses the tool call args with Pydantic. Your fake can drive it by returning a tool call named 'Plan'."
+
+[followup]
+question = "The schema already says steps is a list of strings. Why still clean and cap the steps in your own code?"
+answer = "A schema constrains shape, not quality: models can return blank steps, duplicates or twenty steps. Code at the boundary enforces the invariants the rest of the graph relies on (non-empty, bounded cost)."

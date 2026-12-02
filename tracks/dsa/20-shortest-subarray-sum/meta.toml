@@ -1,0 +1,13 @@
+title = "Shortest stretch reaching a target sum"
+concepts = ["sliding window", "shrink while valid", "positive numbers", "minimum window"]
+pattern = "sliding window"
+
+[predict]
+question = "Why does this sliding window need all numbers to be positive?"
+choices = ["Negative numbers can't be summed", "So that growing the window always raises the sum and shrinking always lowers it", "To avoid integer overflow", "It doesn't; it works the same with negatives"]
+answer = 1
+why = "The window logic relies on monotonicity. With negatives, dropping the left element could *increase* the sum, so shrinking is no longer safe."
+
+[followup]
+question = "What is the time and space complexity of shortest_at_least?"
+answer = "O(n) time: right advances n times and left only moves forward, at most n times in total. O(1) extra space: just the running sum and two indices."

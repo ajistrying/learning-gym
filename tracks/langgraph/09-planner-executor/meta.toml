@@ -1,0 +1,12 @@
+title = "Planner-executor"
+concepts = ["plan-and-execute", "per-step loop", "accumulating results", "progress derived from state", "synthesis node"]
+
+[predict]
+question = "The executor needs to know which plan step to run next. Where should that come from?"
+choices = ["A global counter variable in the module", "Derived from state: len(past_steps) is the index of the next step", "The model decides which step is next"]
+answer = 1
+why = "Progress lives in state, so it is checkpointed, inspectable and correct after a resume; module globals break as soon as two runs overlap."
+
+[followup]
+question = "What does plan-and-execute buy you over a pure ReAct loop, and what does it cost?"
+answer = "It buys predictability (a visible, bounded list of steps; cheap executor calls; easy progress reporting and approval per step). It costs adaptability: a fixed plan can't react to surprises unless you add a replan step."

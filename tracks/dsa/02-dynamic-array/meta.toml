@@ -1,0 +1,13 @@
+title = "Dynamic array with amortized growth"
+concepts = ["contiguous memory", "resize by doubling", "amortized O(1)", "capacity vs size"]
+pattern = "build the structure"
+
+[predict]
+question = "An array doubles its capacity whenever it is full. Roughly how many element copies happen in total while appending n items?"
+choices = ["About n (less than 2n)", "About n log n", "About n^2 / 2", "Zero, appending never copies"]
+answer = 0
+why = "Copies happen at sizes 1, 2, 4, ..., n/2; that geometric series sums to under n. Spread over n appends it is O(1) each, amortized."
+
+[followup]
+question = "What is the worst-case and the amortized time of append, and the time of indexing?"
+answer = "Append is O(n) in the worst case (the call that resizes copies everything) but O(1) amortized, because doubling makes total copies < 2n. Indexing is O(1): the slot is base + i, no scanning."

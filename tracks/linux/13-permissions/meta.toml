@@ -1,0 +1,12 @@
+title = "Permissions: chmod"
+concepts = ["rwx", "user/group/other", "octal modes", "chmod u+x,go-w", "directory x bit", "stat -c %a"]
+
+[predict]
+question = "A directory has mode 744 and you are 'other'. You know a file inside is world-readable. Can you `cat dir/file`?"
+choices = ["Yes, r on the directory is enough", "No: without x on the directory you cannot traverse into it", "Only with ls -l first"]
+answer = 1
+why = "On directories r = list names, w = create/delete entries, x = enter/traverse. Reaching a file needs x on every directory on the path."
+
+[followup]
+question = "Why is 777 almost never the right fix for 'permission denied'?"
+answer = "It lets every user (and every compromised service) modify or replace the file. Find who actually needs access and grant only that, usually via the owner or a group."

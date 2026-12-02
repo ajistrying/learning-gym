@@ -1,0 +1,12 @@
+title = "Observer: a tiny event system"
+concepts = ["observer pattern", "publish/subscribe", "callables as handlers", "decoupling", "decorator registration"]
+
+[predict]
+question = "register_user publishes 'user_registered' and three handlers (email, log, analytics) are subscribed. What does register_user need to know about them?"
+choices = ["Their names, so it can call each one", "Nothing: it only knows the event name and the payload", "Which module each handler lives in"]
+answer = 1
+why = "That's the point of pub/sub: publishers and subscribers only share the event name and payload shape."
+
+[followup]
+question = "What is the main downside of an event bus, and how do you limit it?"
+answer = "Control flow becomes implicit: reading register_user no longer tells you what happens next, and handler errors can surface far away. Keep event names and payloads few and well documented, wire subscriptions in one place, and test handlers directly."

@@ -1,0 +1,12 @@
+title = "Streams and redirection"
+concepts = ["stdout", "stderr", ">", "2>", "2>&1", "$?", "tee", "PIPESTATUS"]
+
+[predict]
+question = "Which command puts BOTH stdout and stderr of `cmd` into all.txt?"
+choices = ["cmd 2>&1 > all.txt", "cmd > all.txt 2>&1", "cmd 2> all.txt > all.txt"]
+answer = 1
+why = "Redirections apply left to right. `2>&1` means 'stderr goes where stdout points *right now*'. Do `> all.txt` first, then copy it."
+
+[followup]
+question = "After `noisy | tee log`, `$?` is tee's exit code, not noisy's. How do you get noisy's?"
+answer = "${PIPESTATUS[0]} right after the pipeline (bash), or `set -o pipefail` so the pipeline fails if any stage fails."

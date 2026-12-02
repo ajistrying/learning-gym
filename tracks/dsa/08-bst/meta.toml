@@ -1,0 +1,13 @@
+title = "Binary search tree"
+concepts = ["BST invariant", "recursive insert/search", "deletion cases", "in-order traversal", "height"]
+pattern = "build the structure"
+
+[predict]
+question = "You insert 1, 2, 3, 4, 5 (in that order) into an empty, unbalanced BST. What is its height?"
+choices = ["3", "5", "log2(5)", "1"]
+answer = 1
+why = "Each key is bigger than the last, so every node becomes the right child of the previous one: a linked list of height 5."
+
+[followup]
+question = "What do search, insert and delete cost in your BST?"
+answer = "O(h) where h is the height: O(log n) when the tree is balanced, O(n) in the worst case (sorted inserts make a chain). In-order traversal is O(n). Self-balancing trees (AVL, red-black) guarantee h = O(log n)."

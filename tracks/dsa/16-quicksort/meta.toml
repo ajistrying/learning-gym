@@ -1,0 +1,13 @@
+title = "Quicksort"
+concepts = ["partitioning", "pivot choice", "in-place sorting", "expected vs worst case", "randomization"]
+pattern = "sorting"
+
+[predict]
+question = "Quicksort always picks the LAST element as the pivot. What happens on an already-sorted list?"
+choices = ["Best case: O(n)", "Average case: O(n log n)", "Worst case: O(n^2), each partition peels off just one item", "It fails to terminate"]
+answer = 2
+why = "The pivot is the maximum every time, so one side is empty and the other has n-1 items: n + (n-1) + ... = O(n^2), with recursion depth n."
+
+[followup]
+question = "What are the expected and worst-case time and space of your quicksort?"
+answer = "Expected O(n log n) time with a random pivot (worst case O(n^2) is still possible but astronomically unlikely). Sorting is in place: O(log n) expected extra space for recursion (O(n) worst case). Not stable."

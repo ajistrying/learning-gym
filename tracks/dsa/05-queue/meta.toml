@@ -1,0 +1,13 @@
+title = "Queues: two stacks and a ring buffer"
+concepts = ["FIFO", "amortized analysis", "circular buffer", "modular arithmetic"]
+pattern = "build the structure"
+
+[predict]
+question = "Why is list.pop(0) a poor way to dequeue from a Python list?"
+choices = ["It returns the wrong element", "It shifts every remaining element left: O(n)", "It is not allowed on lists", "It copies the whole list to a new block"]
+answer = 1
+why = "A list is a contiguous array; removing slot 0 moves every other element down one slot."
+
+[followup]
+question = "What is the cost of dequeue in each of your queues?"
+answer = "Two-stack queue: O(1) amortized (O(n) worst case on the call that pours inbox into outbox; each item is moved at most once). Ring buffer: O(1) worst case, just advance the head index modulo capacity. Both use O(n) space."

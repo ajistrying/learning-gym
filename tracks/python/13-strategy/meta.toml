@@ -1,0 +1,12 @@
+title = "Strategy pattern, the functional way"
+concepts = ["strategy pattern", "callables", "closures as configuration", "dispatch table", "open/closed principle"]
+
+[predict]
+question = "In Python, what is the lightest way to represent a strategy that has no state of its own?"
+choices = ["An abstract base class with one subclass per strategy", "A plain function (or a closure when it needs configuration)", "A string flag checked with if/elif"]
+answer = 1
+why = "A one-method class is just a function with extra steps. Functions are first-class, so you can pass and store them directly."
+
+[followup]
+question = "How does a dict of strategies help with the open/closed principle compared to the if/elif chain?"
+answer = "Adding a strategy means registering one new function; the checkout code that uses strategies doesn't change. With if/elif every new kind edits the same function and risks breaking the others."

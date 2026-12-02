@@ -1,0 +1,13 @@
+title = "Making change"
+concepts = ["unbounded knapsack", "min over choices", "counting combinations vs permutations", "loop order"]
+pattern = "1D dynamic programming"
+
+[predict]
+question = "Coins [1, 3, 4], amount 6. Greedy takes the biggest coin first. How many coins does greedy use, and what is optimal?"
+choices = ["Greedy 2, optimal 2", "Greedy 3 (4+1+1), optimal 2 (3+3)", "Greedy 2, optimal 3", "Both 6"]
+answer = 1
+why = "Greedy grabs 4, then needs 1 + 1. Taking 3 + 3 is better. Greedy only works for special coin systems; DP works for all."
+
+[followup]
+question = "What is the time and space complexity of min_coins and count_combinations?"
+answer = "Both O(amount * len(coins)) time and O(amount) space: one table entry per amount, each considering every coin."

@@ -1,0 +1,13 @@
+title = "Combinations that hit a target"
+concepts = ["backtracking with reuse", "start index to avoid reorderings", "pruning on sorted input"]
+pattern = "DFS / backtracking"
+
+[predict]
+question = "Why pass a start index into the recursive call instead of always looping over every candidate?"
+choices = ["To use less memory", "So [2,3] and [3,2] are not both produced: you only pick candidates at or after the last one used", "Because candidates can't be reused", "It is required for the base case"]
+answer = 1
+why = "Restricting choices to index >= start makes every combination appear in exactly one (non-decreasing) order."
+
+[followup]
+question = "What is the time complexity of combination_sum, roughly?"
+answer = "Exponential: O(k^(T/m)) in the worst case, where k is the number of candidates, T the target and m the smallest candidate (the depth of the tree), times the copy cost of each answer. Sorting plus pruning (break once a candidate exceeds the remainder) cuts large parts of the tree in practice."

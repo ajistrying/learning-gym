@@ -1,0 +1,8 @@
+title = "Hidden in plain sight"
+concepts = ["ls -a", "dotfiles", "cd", "pwd", "find -path"]
+
+[predict]
+question = "You run `ls` in a directory and see nothing. `ls -a` shows `.  ..  .env`. Why didn't plain `ls` show `.env`?"
+choices = ["It has no read permission", "Names starting with a dot are hidden by convention", "It is a symlink"]
+answer = 1
+why = "There is no 'hidden' attribute in Linux: ls (and shell globs like *) just skip names that begin with '.'."

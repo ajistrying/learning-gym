@@ -1,0 +1,13 @@
+title = "Search the answer: integer square root"
+concepts = ["binary search on a monotone predicate", "answer space", "last true / first true", "overflow-free integers"]
+pattern = "binary search on answer"
+
+[predict]
+question = "To compute the floor of sqrt(n), what are you binary searching over?"
+choices = ["The digits of n", "Candidate answers x in [0, n], testing x*x <= n", "A sorted list of all perfect squares", "The bits of x*x"]
+answer = 1
+why = "x*x <= n is true for small x and false beyond the answer: a monotone predicate over candidate answers. Find the last x where it holds."
+
+[followup]
+question = "What is the time complexity of isqrt(n) and of first_true(lo, hi, pred)?"
+answer = "isqrt: O(log n) iterations (each halves [0, n]), so ~100 steps even for n = 10**30; each step multiplies big ints. first_true: O(log(hi - lo)) calls to pred. Both use O(1) extra space."

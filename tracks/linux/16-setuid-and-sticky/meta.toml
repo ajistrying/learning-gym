@@ -1,0 +1,12 @@
+title = "Special bits: setuid and sticky"
+concepts = ["setuid", "setgid", "sticky bit", "find -perm", "ls -l s/t", "chmod 1777"]
+
+[predict]
+question = "In `ls -l`, `/usr/bin/passwd` shows `-rwsr-xr-x`. What does the `s` mean?"
+choices = ["The file is a socket", "It runs with the file owner's privileges (root), whoever starts it", "It is shared between users"]
+answer = 1
+why = "setuid: the process gets the owner's effective UID. That's how passwd can write /etc/shadow. Every setuid-root binary is attack surface."
+
+[followup]
+question = "Why does /tmp have the sticky bit (drwxrwxrwt)?"
+answer = "Everyone may create files there (w), but without the sticky bit anyone could also delete or rename anyone else's files. Sticky restricts delete/rename to the file's owner (or the dir owner/root)."

@@ -1,0 +1,12 @@
+title = "Capstone: an expense tracker CLI, wired properly"
+concepts = ["argparse subcommands", "composition root", "dependency injection", "repository Protocol", "testing through the public interface", "capsys", "tmp_path"]
+
+[predict]
+question = "Your tests call `main(['add', '12.50', 'food'], repo=InMemoryExpenseRepository(), today=lambda: date(2026, 3, 5))`. What makes that possible?"
+choices = ["Monkeypatching argparse", "main() takes argv, the repository and the clock as parameters instead of reading sys.argv, opening a fixed file and calling date.today() itself", "Running the script in a subprocess"]
+answer = 1
+why = "main is the composition root: it wires defaults for production but accepts every dependency, so tests drive the real CLI in-process."
+
+[followup]
+question = "Look at your finished app. Which module would change if you replaced the CLI with a small web API, and which wouldn't?"
+answer = "Only the interface layer (argument parsing and printing in exercise.py) changes. domain.py and the repositories stay as they are; the web handlers would call the same domain functions and repository protocol."

@@ -1,0 +1,13 @@
+title = "Course order (topological sort)"
+concepts = ["DAG", "in-degree", "Kahn's algorithm", "cycle detection"]
+pattern = "topological sort"
+
+[predict]
+question = "Kahn's algorithm stops with some courses never added to the order. What does that tell you?"
+choices = ["The input had duplicate edges", "There is a cycle: those courses each wait on another course that never becomes available", "The graph is disconnected", "Nothing; append them at the end"]
+answer = 1
+why = "A course is emitted once its in-degree hits 0. Courses on a cycle keep in-degree >= 1 forever, so they are never emitted."
+
+[followup]
+question = "What is the time and space complexity of course_order?"
+answer = "O(V + E): building the adjacency list and in-degrees touches every edge once, and each course is enqueued and dequeued once while each edge is relaxed once. O(V + E) space for the graph, in-degrees and queue."

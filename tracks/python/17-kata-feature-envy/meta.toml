@@ -1,0 +1,12 @@
+title = "Smell kata: feature envy and the Law of Demeter"
+concepts = ["tell, don't ask", "Law of Demeter", "feature envy", "encapsulation", "moving behaviour to data"]
+
+[predict]
+question = "`customer.wallet.balance -= amount` inside Paperboy. Which statement is true?"
+choices = ["It's fine: attributes are public in Python", "Paperboy now depends on how Customer stores money; changing Wallet breaks Paperboy", "It's only a problem for performance"]
+answer = 1
+why = "Reaching through a chain of objects couples you to every link. 'Talk to your friends, not to strangers.'"
+
+[followup]
+question = "Is `order.lines[0].product.price` always a Demeter violation? When is a dot-chain fine?"
+answer = "Chains over plain data structures or fluent APIs that return the same kind of object (str.strip().lower()) are fine. The smell is reaching into another object's collaborators to make decisions or mutate state that object should own."

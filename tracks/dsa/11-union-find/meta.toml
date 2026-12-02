@@ -1,0 +1,13 @@
+title = "Union-find (disjoint set union)"
+concepts = ["disjoint sets", "representative/root", "path compression", "union by rank", "inverse Ackermann"]
+pattern = "build the structure"
+
+[predict]
+question = "Without union by rank or path compression, you call union(0,1), union(1,2), ..., union(n-2,n-1), always hanging the first root under the second. What does find(0) cost afterwards?"
+choices = ["O(1)", "O(log n)", "O(n)", "O(n^2)"]
+answer = 2
+why = "Each union hangs a root under the next, building one long chain 0 -> 1 -> ... -> n-1, and find walks it."
+
+[followup]
+question = "What do find and union cost with both optimizations, and what does each optimization buy?"
+answer = "O(alpha(n)) amortized, effectively constant. Union by rank alone keeps trees O(log n) tall; path compression alone also gives O(log n) amortized; together they give the inverse-Ackermann bound. Space is O(n)."

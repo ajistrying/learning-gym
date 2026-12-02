@@ -1,0 +1,13 @@
+title = "Merge and insert intervals"
+concepts = ["sort by start", "sweep", "overlap test", "touching endpoints"]
+pattern = "intervals"
+
+[predict]
+question = "After sorting by start, when does interval [s, e] overlap the last merged interval [ms, me]?"
+choices = ["When s < ms", "When s <= me", "When e <= me", "When e >= ms"]
+answer = 1
+why = "Sorted by start means s >= ms already. They overlap (or touch) exactly when the new one starts before the current merged one ends."
+
+[followup]
+question = "What is the time and space complexity of merge_intervals and insert_interval?"
+answer = "merge_intervals: O(n log n) for the sort, then an O(n) sweep; O(n) space for the output. insert_interval: O(n), because the input is already sorted and non-overlapping, so one pass suffices."

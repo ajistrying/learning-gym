@@ -1,0 +1,13 @@
+title = "Count islands in a grid"
+concepts = ["grid as implicit graph", "flood fill", "visited set", "iterative DFS/BFS", "4-directional neighbors"]
+pattern = "graph traversal on a grid"
+
+[predict]
+question = "A 300x300 grid is all land. Why might a recursive flood fill crash in Python?"
+choices = ["The grid is too big to fit in memory", "The recursion can go ~90,000 calls deep, far past the ~1000 frame limit", "Python can't index 2D lists", "It visits cells twice"]
+answer = 1
+why = "A snake-like DFS path can cover the whole island before returning. Use an explicit stack or a queue instead."
+
+[followup]
+question = "What is the time and space complexity of count_islands and largest_island for an R x C grid?"
+answer = "O(R*C) time: each cell is visited once and checks 4 neighbors. O(R*C) space in the worst case for the visited set and the stack/queue."

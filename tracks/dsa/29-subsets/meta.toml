@@ -1,0 +1,13 @@
+title = "All subsets (backtracking)"
+concepts = ["decision tree", "choose / explore / un-choose", "copying the partial answer", "skipping duplicates"]
+pattern = "DFS / backtracking"
+
+[predict]
+question = "How many subsets does a set of n distinct items have?"
+choices = ["n", "n^2", "2^n", "n!"]
+answer = 2
+why = "Each item is independently in or out: two choices, n times, so 2^n subsets (including the empty set and the full set)."
+
+[followup]
+question = "What is the time and space complexity of subsets(nums)?"
+answer = "O(n * 2^n) time: there are 2^n subsets and copying each costs up to O(n). O(n) extra space for the recursion and the partial subset, plus O(n * 2^n) for the output itself."

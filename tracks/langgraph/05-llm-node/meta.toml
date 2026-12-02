@@ -1,0 +1,12 @@
+title = "A single LLM node"
+concepts = ["chat model as a node", "dependency injection", "SystemMessage", "fake models for tests", "message.text"]
+
+[predict]
+question = "Your chatbot node prepends a SystemMessage before calling the model and returns only the model's reply. After two turns, how many SystemMessages are in the graph's state?"
+choices = ["Two, one per turn", "One", "Zero: the system prompt is built per call and never stored"]
+answer = 2
+why = "The node builds the prompt on the fly; only the returned update (the AI reply) goes through add_messages into state."
+
+[followup]
+question = "Why pass the model into build_chatbot instead of creating ChatAnthropic inside the module?"
+answer = "Dependency injection: tests pass a deterministic fake (no network, no key, no cost), production passes the real model, and you can swap providers or settings without touching the graph."

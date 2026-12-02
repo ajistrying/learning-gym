@@ -1,0 +1,12 @@
+title = "Subgraphs"
+concepts = ["compiled graph as a node", "shared state keys", "different schemas + wrapper node", "encapsulation", "get_graph(xray=True)"]
+
+[predict]
+question = "You add a compiled subgraph directly as a node. The parent state has keys {lesson, test_output, error_kind, summary}; the child's has {test_output, error_kind, summary}. What does the child see and write?"
+choices = ["The entire parent state, and it can write `lesson`", "Only the keys in its own schema; its updates to shared keys flow back to the parent", "Nothing: subgraphs need an explicit wrapper function"]
+answer = 1
+why = "A subgraph node reads and writes through its own schema; overlapping keys are the channel between parent and child."
+
+[followup]
+question = "When would you wrap the subgraph in a function instead of adding it directly as a node?"
+answer = "When the schemas don't line up (different key names or shapes), or you want to hide the child's internals from the parent state: the wrapper translates parent state -> child input and child output -> parent update."

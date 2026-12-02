@@ -1,0 +1,12 @@
+title = "Tools and the ReAct loop"
+concepts = ["@tool", "bind_tools", "tool_calls", "ToolNode", "ToolMessage", "tools_condition", "ReAct loop"]
+
+[predict]
+question = "The model replies with an AIMessage that has two entries in `tool_calls`. What does ToolNode add to the state?"
+choices = ["One ToolMessage with both results joined", "Two ToolMessages, each with the matching tool_call_id", "Nothing; it only runs the first call"]
+answer = 1
+why = "ToolNode runs every call (in parallel) and returns one ToolMessage per call, linked by tool_call_id so the model knows which result is which."
+
+[followup]
+question = "Who actually decides which tool runs and with which arguments: the model or your code?"
+answer = "The model only *proposes* a call (name + JSON args) in its AIMessage. Your graph decides whether to execute it, with what permissions, and what to send back. That split is what makes approval, sandboxing and error handling possible."

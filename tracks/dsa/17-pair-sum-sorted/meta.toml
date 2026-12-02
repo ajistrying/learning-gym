@@ -1,0 +1,13 @@
+title = "Pair with a target sum (sorted input)"
+concepts = ["two pointers", "sorted input", "eliminating candidates", "O(n) scan"]
+pattern = "two pointers"
+
+[predict]
+question = "nums is sorted. nums[lo] + nums[hi] is SMALLER than the target. Which move can never lose the answer?"
+choices = ["hi -= 1", "lo += 1", "Restart with lo = 0", "Move both pointers inward"]
+answer = 1
+why = "nums[lo] plus the largest remaining value is still too small, so nums[lo] cannot be in any valid pair: discard it."
+
+[followup]
+question = "What is the time and space complexity of pair_with_sum?"
+answer = "O(n) time, O(1) space: each step discards one index from one end, so there are at most n-1 steps and only two indices are stored."

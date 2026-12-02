@@ -1,0 +1,8 @@
+title = "Users and sudo rules"
+concepts = ["useradd", "/etc/passwd", "sudoers.d", "visudo", "NOPASSWD", "sudo -l", "least privilege"]
+
+[predict]
+question = "Why edit sudo rules with `visudo -f` instead of a plain editor?"
+choices = ["visudo is faster", "It syntax-checks before saving; a broken sudoers file can lock everyone out of sudo", "Only visudo can write to /etc"]
+answer = 1
+why = "sudo refuses to run at all if its config doesn't parse. On a box with no root password, that's a lockout. `visudo -c` checks existing files."

@@ -1,0 +1,13 @@
+title = "LangGraph Agents"
+blurb = "Agentic systems from first principles: graphs, tools, memory, humans, multi-agent."
+[[module]]
+title = "Graph foundations"
+exercises = ["01","02","03","04"]
+[[module]]
+title = "Project: Research Agent"
+project = true
+exercises = ["05","06","07","08","09","10","11","12","13"]
+[[module]]
+title = "Project: The Gym Tutor"
+project = true
+exercises = ["14","15","16"]

@@ -1,0 +1,13 @@
+title = "Dijkstra: how long until everyone hears?"
+concepts = ["weighted shortest paths", "min-heap of (distance, node)", "lazy deletion of stale entries", "non-negative weights"]
+pattern = "Dijkstra"
+
+[predict]
+question = "Why can't plain BFS find shortest paths when edges have different weights?"
+choices = ["BFS can't handle directed edges", "BFS minimizes the number of edges, not the total weight; a 3-edge path can be cheaper than a 1-edge one", "BFS is too slow", "BFS needs a heap"]
+answer = 1
+why = "BFS treats every edge as cost 1. With weights, the first time you reach a node is not necessarily the cheapest way to reach it; Dijkstra orders by total distance instead."
+
+[followup]
+question = "What is the time and space complexity of your dijkstra?"
+answer = "O((V + E) log V) time with a binary heap and lazy deletion: each edge may push one entry, and each push/pop is O(log E) = O(log V). O(V + E) space for the graph, distances and heap."

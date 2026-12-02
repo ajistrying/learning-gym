@@ -1,0 +1,13 @@
+title = "Smallest truck that ships on time"
+concepts = ["binary search on answer", "greedy feasibility check", "search bounds", "monotonicity"]
+pattern = "binary search on answer"
+
+[predict]
+question = "What are sensible lower and upper bounds for the truck capacity?"
+choices = ["0 and max(weights)", "max(weights) and sum(weights)", "1 and len(weights)", "min(weights) and max(weights)"]
+answer = 1
+why = "Capacity below the heaviest package can never work; capacity equal to the total ships everything in one day. The answer lies in between."
+
+[followup]
+question = "What is the time and space complexity of min_capacity?"
+answer = "O(n log S) time where S = sum(weights) - max(weights): log S binary-search steps, each an O(n) greedy feasibility pass. O(1) extra space."

@@ -1,0 +1,8 @@
+title = "Decode: tr, base64, line endings"
+concepts = ["tr", "rot13", "base64 -d", "tr -d", "CRLF", "cat -A"]
+
+[predict]
+question = "A script edited on Windows fails with `/bin/bash^M: bad interpreter`. What is ^M?"
+choices = ["A corrupted byte", "A carriage return (\\r) from Windows CRLF line endings", "A Unicode BOM"]
+answer = 1
+why = "Windows ends lines with \\r\\n. Linux sees the \\r as part of the text. `tr -d '\\r'` (or dos2unix) strips it."

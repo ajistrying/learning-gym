@@ -1,0 +1,13 @@
+title = "Hash map with chaining and resize"
+concepts = ["hash function", "buckets", "separate chaining", "load factor", "rehashing"]
+pattern = "build the structure"
+
+[predict]
+question = "A hash map never resizes: 8 buckets, 80,000 keys. What does a lookup cost on average?"
+choices = ["O(1), hashing is always constant time", "About 10,000 comparisons: each chain holds n/8 keys", "O(log n)", "It raises an error once buckets are full"]
+answer = 1
+why = "With chaining, a lookup scans one bucket. Fixed buckets means chains grow as n/8, so lookups degrade to O(n)."
+
+[followup]
+question = "What are the average and worst-case costs of get/put in your map, and why does resizing keep the average low?"
+answer = "Average O(1), worst case O(n) (every key in one bucket). Doubling the buckets when size/buckets > 0.75 keeps the average chain length under a constant; the rehash is O(n) but happens geometrically rarely, so it is O(1) amortized."

@@ -1,0 +1,13 @@
+title = "Merge sort"
+concepts = ["divide and conquer", "merging sorted lists", "stability", "O(n log n) recurrence"]
+pattern = "sorting"
+
+[predict]
+question = "Merge sort splits a list of n items in half recursively. How many levels of splitting are there?"
+choices = ["n", "log2(n)", "n/2", "sqrt(n)"]
+answer = 1
+why = "Each level halves the size, so you reach size 1 after log2(n) levels. Each level does O(n) merging work: O(n log n) total."
+
+[followup]
+question = "What is the time and space complexity of your merge_sort?"
+answer = "O(n log n) time in every case (log n levels, O(n) merge work per level) and O(n) extra space for the merged lists (plus O(log n) recursion depth). It is stable because ties take from the left half first."

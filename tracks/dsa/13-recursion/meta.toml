@@ -1,0 +1,13 @@
+title = "Recursion basics"
+concepts = ["base case", "smaller subproblem", "call stack", "divide and conquer", "recursion depth"]
+pattern = "recursion"
+
+[predict]
+question = "power(x, n) computes x**n as x * power(x, n-1). How deep does the call stack get for n = 5000?"
+choices = ["About 13 frames", "About 5000 frames, past Python's default limit of 1000", "One frame; Python optimizes tail calls", "About 70 frames"]
+answer = 1
+why = "One frame per decrement of n. Python has no tail-call optimization, so the default recursion limit (1000) raises RecursionError."
+
+[followup]
+question = "What are the time complexity and recursion depth of your power(x, n)?"
+answer = "O(log n) time and O(log n) depth: each call halves n (x**n = (x**(n//2))**2, times x when n is odd), so there are about log2(n) calls, each doing O(1) multiplications."

@@ -1,0 +1,13 @@
+title = "Count subarrays with sum k"
+concepts = ["prefix sums", "hash map of counts", "sum(i..j) = P[j+1] - P[i]", "works with negatives"]
+pattern = "prefix sums + hashing"
+
+[predict]
+question = "P is the prefix-sum array (P[0] = 0, P[i+1] = P[i] + nums[i]). Which expression is the sum of nums[i..j] inclusive?"
+choices = ["P[j] - P[i]", "P[j+1] - P[i]", "P[j+1] - P[i+1]", "P[j] + P[i]"]
+answer = 1
+why = "P[j+1] is the sum of nums[0..j] and P[i] is the sum of nums[0..i-1]; subtracting leaves exactly nums[i..j]."
+
+[followup]
+question = "What is the time and space complexity of count_subarrays?"
+answer = "O(n) time: one pass, each step an O(1) average dict lookup and update. O(n) space for the map of prefix-sum counts."

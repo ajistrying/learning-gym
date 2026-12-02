@@ -1,0 +1,13 @@
+title = "Merge k sorted lists"
+concepts = ["k-way merge", "heap of list heads", "(value, list index, position) tuples", "streaming merge"]
+pattern = "heaps / top-k"
+
+[predict]
+question = "You merge k sorted lists with n items in total by scanning all k heads to pick the smallest each time. What does that cost?"
+choices = ["O(n)", "O(n log k)", "O(n * k)", "O(k log n)"]
+answer = 2
+why = "Each of the n output items costs a scan of k heads. A heap of the k heads drops that to O(log k) per item."
+
+[followup]
+question = "What is the time and space complexity of merge_k_sorted?"
+answer = "O(n log k) time: each of the n items is pushed and popped once on a heap of at most k entries. O(k) extra space for the heap, plus O(n) for the output."
