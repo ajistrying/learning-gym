@@ -67,6 +67,17 @@ def next_exercise(track: str | None = None):
     return {"id": pick and pick["id"], "review": bool(due)}
 
 
+@app.get("/api/exercise/{ex_id:path}/solution")
+def solution(ex_id: str):
+    """The reference answer, unlocked only once you've solved it and while no review is due (reviews are from memory)."""
+    ex = _ex(ex_id)
+    s = _status(ex["id"], gym.progress(), dt.date.today().isoformat())
+    if not s["solved"] or s["review_due"]:
+        raise HTTPException(403, "Solve it first (or finish the due review) to unlock the reference solution.")
+    name = "solution.sh" if ex["kind"] == "linux" else "solution.py"
+    return {"name": name, "content": (ex["src"] / name).read_text()}
+
+
 @app.get("/api/exercise/{ex_id:path}")
 async def exercise(ex_id: str):
     ex = _ex(ex_id)

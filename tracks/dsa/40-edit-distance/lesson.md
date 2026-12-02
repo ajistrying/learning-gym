@@ -43,4 +43,5 @@ for the number alone.
    `edit_distance("kitten", "sitting") == 3`, `edit_distance("", "abc") == 3`,
    `edit_distance("flaw", "lawn") == 2`.
 
-The tests compare strings of 600 characters, so exponential recursion will time out.
+The tests compare strings of 600 characters within 2 seconds: exponential recursion times out, and
+even memoized recursion goes up to 1,200 calls deep, past Python's recursion limit. Fill the table.

@@ -3,7 +3,9 @@ pkill -9 -x hog || true; pkill -9 -x stubborn || true; pkill -9 -x reloader || t
 rm -f /tmp/reloader.log
 cat > /usr/local/bin/hog <<'X'
 #!/bin/bash
-while :; do for i in $(seq 1 30000); do :; done; sleep 0.1; done
+# burns ~10-20% of one core for 10 minutes, then idles (still named hog) so an abandoned mission can't run away
+while [ $SECONDS -lt 600 ]; do for i in $(seq 1 20000); do :; done; sleep 0.1; done
+while :; do sleep 60; done
 X
 cat > /usr/local/bin/stubborn <<'X'
 #!/bin/bash

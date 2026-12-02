@@ -26,9 +26,10 @@ all n items once.
 when sorting records by one field after another. In `merge`, when the two fronts are equal, take from
 the **left** list first, and merge sort is stable.
 
-**The rule for this exercise.** No `sorted`, `.sort` or `heapq`; compare items only with `<` or `<=`.
-The tests use items that count comparisons and fail if you exceed about `n log2 n`, which rules out
-O(n^2) sorts.
+**The rule for this exercise.** No `sorted(`, `.sort(` or `heapq` in your code (the tests scan for
+them; comments and docstrings are ignored). Compare items only with `<` or `<=`. The tests use items
+that count comparisons and fail if a sort of `n` items uses more than `1.1 * n * log2(n)`, which rules
+out O(n^2) sorts. A plain merge sort that compares once per item taken stays well under that.
 
 ## Your task (`exercise.py`)
 - `merge(a, b) -> list`: merge two sorted lists into a new sorted list; on ties take from `a` first.

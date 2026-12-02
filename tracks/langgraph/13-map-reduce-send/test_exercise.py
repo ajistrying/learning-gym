@@ -11,7 +11,7 @@ def responder(msgs):
         return AIMessage("", tool_calls=[{"name": "Topics", "id": "t", "type": "tool_call",
                                           "args": {"topics": ["history", "features", "users"]}}])
     if system.startswith("Research"):
-        topic = human.split("Sub-topic: ")[1]
+        topic = next(t for t in ["history", "features", "users"] if t in human)  # any prompt wording works
         return f"facts about {topic}"
     return "REPORT:\n" + human
 

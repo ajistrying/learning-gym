@@ -21,7 +21,7 @@ lean on this for dependency injection and repositories later in the track.
 ## Your task (`exercise.py`)
 1. `SupportsArea(Protocol)` with `area(self) -> float`.
 2. `Circle(radius)` and `Square(side)` as dataclasses with `area()`. They must **not** inherit
-   from `SupportsArea`.
+   from anything: not `SupportsArea`, and not the old `Shape` base class (delete `Shape`).
 3. `total_area(shapes: Iterable[SupportsArea]) -> float`.
 4. `largest(shapes: Iterable[SupportsArea]) -> SupportsArea | None` (None when empty).
 5. `Closeable`: a `@runtime_checkable` Protocol with `close(self) -> None`.

@@ -1,7 +1,9 @@
 import inspect
+import io
 import random
 import re
 import signal
+import tokenize
 from contextlib import contextmanager
 
 import exercise
@@ -21,9 +23,15 @@ def time_limit(seconds):
         signal.signal(signal.SIGALRM, old)
 
 
+def code_only(src):
+    # drop comments and strings so "# no sorted() here" or a docstring doesn't trip the check
+    toks = tokenize.generate_tokens(io.StringIO(src).readline)
+    return " ".join(t.string for t in toks if t.type not in (tokenize.COMMENT, tokenize.STRING))
+
+
 def test_no_shortcuts():
-    src = inspect.getsource(exercise)
-    for banned in [r"\bsorted\(", r"\.sort\(", r"heapq\.merge"]:
+    src = code_only(inspect.getsource(exercise))
+    for banned in [r"\bsorted\s*\(", r"\.\s*sort\s*\(", r"heapq\s*\.\s*merge\b", r"from\s+heapq\s+import[^\n]*\bmerge\b"]:
         assert not re.search(banned, src), f"merge with a heap, not {banned!r}"
 
 

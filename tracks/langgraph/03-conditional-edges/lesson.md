@@ -23,12 +23,14 @@ START --?--> step --?-------------------+
 **Every loop needs a way out.** Two layers protect you:
 1. *Business rule*: your router returns `"done"` when the work is finished **or** a budget
    (`max_steps`) is spent. The graph ends normally with a usable state.
-2. *Crash barrier*: `recursion_limit` (default **25** super-steps per `invoke`) makes LangGraph raise
-   `langgraph.errors.GraphRecursionError` if the graph never stops. Raise it per call with
-   `graph.invoke(inp, {"recursion_limit": 200})`.
+2. *Crash barrier*: `recursion_limit` (max super-steps per `invoke`) makes LangGraph raise
+   `langgraph.errors.GraphRecursionError` if the graph never stops. Set it per call with
+   `graph.invoke(inp, {"recursion_limit": 25})`. The default was 25 for years, but LangGraph 1.2
+   raised it to about 10,000, so a runaway loop can burn a lot of model calls before it trips:
+   set a tight limit yourself.
 
 We use the Collatz sequence as a toy loop: if `n` is even, `n // 2`, else `3n + 1`, until `n == 1`.
-Starting at 27 takes 111 steps, more than the default limit.
+Starting at 27 takes 111 steps, more than a limit of 25.
 
 ## Your task (`exercise.py`)
 State: `n: int`, `steps: int`, `path: list[int]` (concatenating reducer), `max_steps: int | None`.

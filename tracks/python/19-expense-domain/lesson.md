@@ -26,7 +26,9 @@ the CLI, web API or GUI is then a thin shell you can replace.
    `description: str = ""`. `amount <= 0` or a blank category -> `ValueError`. Normalise category
    to stripped lowercase and strip the description.
 2. `parse_amount(text: str) -> int`: `"12.5"` -> `1250`, `" 3 "` -> `300`. Non-numbers, `<= 0`,
-   or more than 2 decimals -> `ValueError`.
+   or more than 2 decimals -> `ValueError`. Careful: `Decimal` happily parses `"nan"` and
+   `"inf"` (and comparing a NaN raises `InvalidOperation`, not `ValueError`); reject them too
+   (`Decimal.is_finite()`).
 3. `format_amount(cents: int) -> str`: `1250` -> `"12.50"`, `5` -> `"0.05"`.
 4. `parse_month(text: str) -> tuple[int, int]`: `"2026-03"` -> `(2026, 3)`; invalid -> `ValueError`.
 5. `total(expenses) -> int`; `by_category(expenses) -> dict[str, int]` (keys sorted);

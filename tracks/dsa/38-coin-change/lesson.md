@@ -43,3 +43,5 @@ the stairs problem from two exercises ago. Same table, different meaning; always
 
 Examples: `min_coins([1, 3, 4], 6) == 2`, `min_coins([2], 3) == -1`,
 `count_combinations([1, 2, 5], 5) == 4` (5, 2+2+1, 2+1+1+1, 1+1+1+1+1).
+The tests use amounts up to 10,000 with a time limit: fill a table bottom-up (a memoized recursion
+that deep hits Python's recursion limit).

@@ -22,11 +22,12 @@ Two pointers shows up whenever order lets you reason about many pairs at once: m
 duplicates in place, palindromes, partitioning, and (next exercise) 3-sum.
 
 **The rule for this exercise.** The tests pass a sequence that counts element reads; the budget is
-linear, so a nested loop fails.
+linear (about 3 reads per element), so a nested loop fails.
 
 ## Your task (`exercise.py`)
 `pair_with_sum(nums, target) -> tuple[int, int] | None`
-- `nums` is sorted ascending (may contain duplicates and negatives) and supports `len` and indexing.
+- `nums` is sorted ascending (may contain duplicates and negatives) and supports `len` and integer indexing
+  only (no slicing).
 - Return indices `(i, j)` with `i < j` and `nums[i] + nums[j] == target`, or `None` if no pair exists.
   If several pairs work, any one is accepted.
 

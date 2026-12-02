@@ -38,7 +38,7 @@ well-defined.
    mutate either argument.
 2. Fill in `State` with reducers: `text: str` (replace), `log: list[str]` (concatenate),
    `total: int` (sum), `tags: list[str]` (`merge_unique`).
-3. Nodes (already wired for you to read the spec, bodies are TODO):
+3. Nodes (stubs are in `exercise.py`; you write the bodies):
    - `spell_check`: `{"log": ["spell_check"], "total": 1, "tags": ["checked"]}` plus the tag `"typo"`
      if the text contains `"teh"`.
    - `word_stats`: `{"log": ["word_stats"], "total": <number of words>, "tags": ["checked", "stats"]}`.

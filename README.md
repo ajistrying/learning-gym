@@ -31,7 +31,8 @@ uv run gym ui                                     # opens http://localhost:8765
   (the editor from VS Code) with your `exercise.py` editable and tests and support files as read-only tabs.
   Linux missions get a real terminal (xterm.js) into the sandbox instead.
 - Below the editor: test results and the AI tutor. ⌘S saves (it also autosaves), ⌘↵ runs the tests.
-  Passing shows the follow-up question and a "Next exercise" button.
+  Passing shows the follow-up question and a "Next exercise" button. Once solved, a **Reference** tab
+  shows one model answer (hidden again while a review is due, so reviews stay from memory).
 
 Built with React, shadcn/ui (Base UI and Tailwind), Monaco, xterm.js and FastAPI. The UI and the CLI share the
 same `workspace/` and `.gym/progress.db`, so you can switch between them freely.

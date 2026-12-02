@@ -1,7 +1,9 @@
 import inspect
+import io
 import math
 import random
 import re
+import tokenize
 
 import exercise
 from exercise import partition, quicksort
@@ -36,9 +38,15 @@ class Key:
         return self.v >= o.v
 
 
+def code_only(src):
+    """The source without comments and strings, so a mention like '# unlike sorted()' is fine."""
+    skip = (tokenize.COMMENT, tokenize.STRING, getattr(tokenize, "FSTRING_MIDDLE", tokenize.STRING))
+    return " ".join(t.string for t in tokenize.generate_tokens(io.StringIO(src).readline) if t.type not in skip)
+
+
 def test_no_builtin_sorting():
-    src = inspect.getsource(exercise)
-    for banned in [r"\bsorted\(", r"\.sort\(", r"heapq"]:
+    src = code_only(inspect.getsource(exercise))
+    for banned in [r"\bsorted\b", r"\.\s*sort\b", r"\bheapq\b"]:
         assert not re.search(banned, src), f"implement it yourself: no {banned!r}"
 
 

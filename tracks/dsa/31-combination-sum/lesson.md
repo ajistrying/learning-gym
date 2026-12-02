@@ -36,3 +36,4 @@ rule as in subsets.
 Examples: `combination_sum([2, 3, 6, 7], 7) -> [[2, 2, 3], [7]]`;
 `combination_sum_once([10, 1, 2, 7, 6, 1, 5], 8) -> [[1, 1, 6], [1, 2, 5], [1, 7], [2, 6]]`.
 A target of 0 has exactly one combination: `[[]]`.
+The tests time a large target (under 1.5 seconds), so sort and prune with `break`.

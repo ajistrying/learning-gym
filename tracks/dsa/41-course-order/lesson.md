@@ -36,3 +36,5 @@ on the stack" marker.)
 
 Examples: `course_order(2, [(1, 0)]) -> [0, 1]`; `course_order(2, [(1, 0), (0, 1)]) -> None`;
 `course_order(3, [])` -> any ordering of 0, 1, 2.
+The tests include a prerequisite chain 100,000 courses long, which a recursive DFS cannot follow
+(Python's recursion limit is about 1,000): use Kahn's algorithm.

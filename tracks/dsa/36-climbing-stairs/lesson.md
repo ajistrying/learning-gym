@@ -34,8 +34,9 @@ ways(5)
 
 ## Your task (`exercise.py`)
 1. `count_ways(n, steps=(1, 2)) -> int`: number of ordered step sequences, using sizes from `steps`,
-   that sum to exactly `n`. `count_ways(0) == 1`. Must handle `n = 1000` (big integers are fine).
+   that sum to exactly `n`. `count_ways(0) == 1`. Must handle `n = 1000` (big integers are fine) in
+   under a second. Recursion 1000 deep exceeds Python's default recursion limit, so tabulate here.
 2. `min_cost_to_top(cost) -> int`: as described above. `min_cost_to_top([10, 15, 20]) == 15`,
-   `min_cost_to_top([]) == 0`.
+   `min_cost_to_top([]) == 0`. The tests pass lists of 100,000 costs, so this one must be iterative too.
 
 Examples: `count_ways(4) == 5`, `count_ways(4, (1, 3)) == 3`, `count_ways(3, (2,)) == 0`.

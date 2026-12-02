@@ -5,7 +5,7 @@
 looks ahead from every position: O(n^2). A **monotonic stack** answers all positions in one pass.
 
 **Idea.** Walk left to right. Keep a stack of indices whose answer is still unknown. Their
-temperatures are **decreasing** from bottom to top (that is the "monotonic" part: anything warmer
+temperatures are **decreasing** (equal is allowed) from bottom to top (that is the "monotonic" part: anything warmer
 would already have resolved them). When today's temperature arrives:
 - while today is warmer than the day on top of the stack, today is that day's answer: pop it and
   record `today - that_day`;

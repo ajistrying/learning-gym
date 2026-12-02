@@ -23,8 +23,11 @@ for integers, or a mirror-image search.
 **Rotated sorted array** (`[15, 18, 2, 3, 6, 12]`): at any `mid`, at least one half is sorted.
 Check whether the target lies inside that sorted half's range; go there, otherwise go to the other half.
 
-**The rule for this exercise.** No `bisect`, no `in`/`.index`/`for` scans. The tests pass a special
-sequence that counts element reads and fails if you read more than about `3*log2(n)`.
+**The rule for this exercise.** No `bisect` (the tests scan your code for the word; comments are
+fine), no `in`/`.index`/`for` scans. The tests pass a special sequence that counts element reads and
+fails a call that reads more than `3 * ceil(log2(n + 1)) + 6` elements. **Every `nums[i]` counts, even
+re-reading the same index**, so read each probed element once into a local variable. In the rotated
+search that means at most three reads per step (`nums[mid]`, `nums[lo]`, `nums[hi]`).
 
 ## Your task (`exercise.py`)
 `nums` supports only `len(nums)` and `nums[i]`.

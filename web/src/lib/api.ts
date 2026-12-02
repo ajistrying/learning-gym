@@ -24,6 +24,7 @@ export const api = {
   save: (id: string, content: string) => call(`/exercise/${id}/file`, { method: "PUT", body: JSON.stringify({ content }) }),
   check: (id: string) => call<CheckResult>(`/exercise/${id}/check`, { method: "POST" }),
   reset: (id: string) => call(`/exercise/${id}/reset`, { method: "POST" }),
+  solution: (id: string) => call<{ name: string; content: string }>(`/exercise/${id}/solution`),
   tutor: (id: string, mode: "hint" | "review") => call<{ text: string }>(`/exercise/${id}/tutor/${mode}`, { method: "POST" }),
 }
 

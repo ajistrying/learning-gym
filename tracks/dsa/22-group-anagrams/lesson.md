@@ -7,7 +7,9 @@ items that belong together and different otherwise. Then grouping is just
 
 For anagrams ("listen", "silent", "enlist") the canonical key can be:
 - the **sorted letters**: `"eilnst"` for all three. Simple, costs O(L log L) per word;
-- or a **letter-count signature**, such as a tuple of 26 counts. O(L) per word.
+- or a **letter-count signature**, such as a tuple of 26 counts. O(L) per word, but only for
+  lowercase `a`-`z`. This exercise is case-sensitive and the tests include uppercase letters, so a
+  26-slot count breaks on them; use the sorted letters (or a count over every character).
 
 ```
 "eat" -> "aet"  \

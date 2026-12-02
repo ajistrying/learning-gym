@@ -1,10 +1,26 @@
 import inspect
+import io
 import math
 import random
 import re
+import tokenize
 
 import exercise
 from exercise import merge, merge_sort
+
+
+def code_only(src):
+    """src with comments and string literals blanked, so the ban scan ignores prose and docstrings."""
+    starts = [0]
+    for line in src.splitlines(keepends=True):
+        starts.append(starts[-1] + len(line))
+    chars = list(src)
+    for t in tokenize.generate_tokens(io.StringIO(src).readline):
+        if t.type in (tokenize.COMMENT, tokenize.STRING, tokenize.FSTRING_MIDDLE):
+            for i in range(starts[t.start[0] - 1] + t.start[1], starts[t.end[0] - 1] + t.end[1]):
+                if chars[i] != "\n":
+                    chars[i] = " "
+    return "".join(chars)
 
 
 class Key:
@@ -38,7 +54,7 @@ class Key:
 
 
 def test_no_builtin_sorting():
-    src = inspect.getsource(exercise)
+    src = code_only(inspect.getsource(exercise))
     for banned in [r"\bsorted\(", r"\.sort\(", r"heapq"]:
         assert not re.search(banned, src), f"implement it yourself: no {banned!r}"
 

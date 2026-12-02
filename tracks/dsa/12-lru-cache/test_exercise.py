@@ -1,10 +1,26 @@
 import inspect
+import io
 import random
 import signal
+import tokenize
 from contextlib import contextmanager
 
 import exercise
 from exercise import LRUCache
+
+
+def code_only(src):
+    """src with comments and string literals blanked, so the ban scan ignores prose and docstrings."""
+    starts = [0]
+    for line in src.splitlines(keepends=True):
+        starts.append(starts[-1] + len(line))
+    chars = list(src)
+    for t in tokenize.generate_tokens(io.StringIO(src).readline):
+        if t.type in (tokenize.COMMENT, tokenize.STRING, tokenize.FSTRING_MIDDLE):
+            for i in range(starts[t.start[0] - 1] + t.start[1], starts[t.end[0] - 1] + t.end[1]):
+                if chars[i] != "\n":
+                    chars[i] = " "
+    return "".join(chars)
 
 
 @contextmanager
@@ -21,7 +37,7 @@ def time_limit(seconds):
 
 
 def test_no_library_shortcuts():
-    src = inspect.getsource(exercise)
+    src = code_only(inspect.getsource(exercise))
     assert "OrderedDict" not in src and "lru_cache" not in src
 
 

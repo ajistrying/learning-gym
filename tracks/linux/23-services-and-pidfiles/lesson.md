@@ -13,6 +13,9 @@ can build that by hand.
   gets **SIGHUP** and usually dies. Two ways to detach:
   - `nohup cmd > log 2>&1 &` makes it ignore SIGHUP;
   - `setsid cmd > log 2>&1 < /dev/null &` puts it in a brand new session with no terminal.
+  - Careful: in an interactive shell `setsid` **forks** (a background job is already a process
+    group leader), so `$!` is setsid's own short-lived PID, not the command's. With setsid, find
+    the real PID afterwards (`pgrep -x name`); with nohup, `$!` is correct.
 - Redirect output to a log file, or it is lost (or lands in `nohup.out`).
 - A **pidfile** stores the PID so other tools can find the service:
   `echo $! > ~/app.pid`, then later `kill "$(cat ~/app.pid)"`. Check it's really alive with

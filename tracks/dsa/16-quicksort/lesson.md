@@ -24,7 +24,8 @@ index and swap it to `hi` before partitioning. Then no particular input is bad.
 
 (Many equal keys are another weak spot of Lomuto: three-way partitioning fixes it. Not required here.)
 
-**The rule for this exercise.** No `sorted`, `.sort` or `heapq`; use the `random` module for the pivot.
+**The rule for this exercise.** No `sorted`, `.sort` or `heapq` in your code (comments are fine); use the
+`random` module for the pivot.
 The tests seed `random`, count comparisons, and include sorted and reverse-sorted inputs.
 
 ## Your task (`exercise.py`)

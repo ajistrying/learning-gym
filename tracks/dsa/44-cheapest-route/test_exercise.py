@@ -63,9 +63,10 @@ def test_random_against_floyd_warshall():
 
 
 def test_early_exit_on_big_graph():
-    n = 200_000
-    g = {f"v{i}": [(f"v{i + 1}", 1)] for i in range(n)}
-    g["v0"].append(("goal", 1))
+    # Everything past "gate" is farther than the goal. Exploring it costs 200k heap pushes and pops
+    # (~0.2s+); a one-off O(V + E) setup pass over the graph (~0.03s) is still allowed.
+    rng = random.Random(39)
+    g = {"v0": [("goal", 1), ("gate", 5)], "gate": [(f"x{i}", rng.randint(1, 1000)) for i in range(200_000)]}
     start = time.perf_counter()
     assert cheapest_route(g, "v0", "goal") == (1, ["v0", "goal"])
-    assert time.perf_counter() - start < 0.05, "stop as soon as the goal is popped"
+    assert time.perf_counter() - start < 0.1, "stop as soon as the goal is popped"

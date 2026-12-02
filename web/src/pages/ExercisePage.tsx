@@ -1,4 +1,4 @@
-import { ArrowRight, CheckCircle2, FolderKanban, Loader2, MessageSquareText, Play, RotateCcw, Sparkles, XCircle } from "lucide-react"
+import { ArrowRight, BookOpenCheck, CheckCircle2, FolderKanban, Loader2, MessageSquareText, Play, RotateCcw, Sparkles, XCircle } from "lucide-react"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { Link, useNavigate, useParams } from "react-router"
 import { toast } from "sonner"
@@ -31,11 +31,12 @@ export function ExercisePage() {
   const [tab, setTab] = useState("results")
   const [passed, setPassed] = useState<CheckResult | null>(null)
   const [revealed, setRevealed] = useState(false)
+  const [reference, setReference] = useState<{ name: string; content: string } | null>(null)
   const dirty = useRef(false)
   const stacked = !useMedia("(min-width: 768px)") // phones: lesson above the editor instead of beside it
 
   const load = useCallback(async () => {
-    setEx(null), setLoadError(null), setResult(null), setTutorText(""), setTab("results")
+    setEx(null), setLoadError(null), setResult(null), setTutorText(""), setTab("results"), setReference(null)
     try {
       const e = await api.exercise(id)
       setEx(e)
@@ -93,6 +94,11 @@ export function ExercisePage() {
     }
   }
 
+  const showReference = async () => {
+    setTab("reference")
+    if (!reference) setReference(await api.solution(id).catch((e) => ({ name: "", content: String(e) })))
+  }
+
   const reset = async () => {
     if (!confirm(ex?.kind === "linux" ? "Re-run the mission setup? (Fresh, re-randomised state.)" : "Throw away your code and start from the stub?")) return
     setBusy("reset")
@@ -115,6 +121,11 @@ export function ExercisePage() {
           <TabsTrigger value="tutor">
             <Sparkles /> Tutor
           </TabsTrigger>
+          {live?.solved && !live.review_due && (
+            <TabsTrigger value="reference" onClick={showReference}>
+              <BookOpenCheck /> Reference
+            </TabsTrigger>
+          )}
         </TabsList>
       </div>
       <TabsContent value="results" className="min-h-0 flex-1 overflow-auto p-3">
@@ -127,6 +138,18 @@ export function ExercisePage() {
           <p className="text-sm text-muted-foreground">
             {ex.kind === "linux" ? "Do the mission in the terminal, then press Check." : "Run the tests to see results here."}
           </p>
+        )}
+      </TabsContent>
+      <TabsContent value="reference" className="min-h-0 flex-1 overflow-auto p-3">
+        {reference ? (
+          <>
+            <p className="mb-2 text-xs text-muted-foreground">
+              One reasonable answer ({reference.name}), not the only one. Compare the design, not just the result.
+            </p>
+            <pre className="whitespace-pre-wrap rounded-md bg-muted p-3 font-mono text-xs">{reference.content}</pre>
+          </>
+        ) : (
+          <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" /> Loading…</p>
         )}
       </TabsContent>
       <TabsContent value="tutor" className="min-h-0 flex-1 overflow-auto p-4">
@@ -246,11 +269,14 @@ export function ExercisePage() {
               {revealed ? (
                 <p className="rounded-md bg-muted p-3 text-muted-foreground"><span className="font-medium text-foreground">Reference: </span>{ex.followup.answer}</p>
               ) : (
-                <Button variant="outline" size="sm" onClick={() => setRevealed(true)}>Compare with reference</Button>
+                <Button variant="outline" size="sm" onClick={() => setRevealed(true)}>Show model answer</Button>
               )}
             </div>
           )}
           <DialogFooter>
+            <Button variant="outline" onClick={() => (setPassed(null), showReference())}>
+              <BookOpenCheck /> Reference solution
+            </Button>
             <Button variant="outline" onClick={() => (setPassed(null), tutor("review"))}>
               <Sparkles /> Get a review
             </Button>

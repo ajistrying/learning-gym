@@ -1,14 +1,23 @@
 import inspect
+import io
 import math
 import re
+import tokenize
 
 import exercise
 from exercise import first_true, isqrt
 
 
+def code_only(src):
+    """The source without comments and strings, so a mention like '# not math.isqrt' is fine."""
+    skip = (tokenize.COMMENT, tokenize.STRING, getattr(tokenize, "FSTRING_MIDDLE", tokenize.STRING))
+    return " ".join(t.string for t in tokenize.generate_tokens(io.StringIO(src).readline) if t.type not in skip)
+
+
 def test_no_shortcuts():
-    src = inspect.getsource(exercise)
-    for banned in [r"\bmath\b", r"\*\*", r"\bpow\(", r"\bsqrt\("]:
+    src = code_only(inspect.getsource(exercise))
+    # x ** 2 is fine; fractional powers like ** 0.5 or ** (1 / 2) are the float shortcut
+    for banned in [r"\bmath\b", r"\bpow\b", r"\bsqrt\b", r"\*\*\s*\(?\s*(\d*\.|1\s*/)"]:
         assert not re.search(banned, src), f"binary search for it instead of {banned!r}"
 
 

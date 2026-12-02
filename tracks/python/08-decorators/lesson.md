@@ -14,6 +14,8 @@ every body buries the real logic. A decorator adds the behaviour once, from the 
 - A decorator with arguments is a **factory**: `@retry(times=3)` calls `retry(times=3)` first, which
   returns the actual decorator. That is three levels of nested functions.
 - State can live on the wrapper itself (`wrapper.calls = 0`) or in the closure.
+- Optional, for type checkers: `def deco[**P, R](func: Callable[P, R]) -> Callable[P, R]` keeps the
+  wrapped function's parameter and return types (`**P` is a ParamSpec). The tests don't require it.
 
 **Arjan's angle:** decorators are great for genuinely cross-cutting concerns, but they hide control
 flow. Keep them small, preserve metadata, and inject their dependencies (clock, sleep, logger) so

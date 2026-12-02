@@ -26,8 +26,10 @@ recursion has depth log2(n) and is safe for anything.
 **Fast power** shows the difference: `x**n = (x**(n//2))**2`, times one extra `x` if `n` is odd.
 Compute the half once and square it; calling it twice would throw away the gain.
 
-**The rule for this exercise.** No `for`/`while` loops and no built-ins that do the job (`sum`,
-`reversed`, `**`, `pow`, `[::-1]`). Every function must recurse. The tests read your source.
+**The rule for this exercise.** No `for`/`while` loops (comprehensions and generator expressions
+count, they contain `for`) and no built-ins that do the job (`sum`, `reversed`, `**`, `pow`, `[::-1]`).
+Every function must recurse. The tests scan your code for those words and symbols; comments and
+docstrings are ignored, so feel free to mention them there.
 
 ## Your task (`exercise.py`)
 - `total(nums) -> int`: sum of a list (lists will have at most 500 items).

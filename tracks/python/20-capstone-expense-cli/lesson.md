@@ -23,12 +23,12 @@ obvious; push every decision into the domain where it is tested with plain value
 1. `ExpenseRepository(Protocol)`: `add(expense) -> None`, `all() -> list[Expense]`, `next_id() -> int`
    (1 for an empty store, else max id + 1).
 2. `InMemoryExpenseRepository()` and `JsonExpenseRepository(path)` (missing file = empty; store a
-   list of objects with the date as ISO text; new instances on the same path see the data).
+   list of objects keyed by the `Expense` field names (`asdict`), with `spent_on` as ISO text; new instances on the same path see the data).
 3. `main(argv=None, *, repo=None, today=date.today) -> int`. Global option `--db PATH` (default
    `expenses.json`) picks a `JsonExpenseRepository` when `repo` is not injected. Commands:
    - `add AMOUNT CATEGORY [DESCRIPTION] [--date YYYY-MM-DD]` (default date `today()`). Prints
      `Added #1: 12.50 food (lunch)`, or `Added #1: 12.50 food` without a description.
-   - `list [--category C]`: one line per expense `#1 2026-03-05 food 12.50 lunch` (no trailing
+   - `list [--category C]` (`C` matched case-insensitively, like stored categories): one line per expense `#1 2026-03-05 food 12.50 lunch` (no trailing
      space without description), in id order; `No expenses.` when nothing matches.
    - `summary [--month YYYY-MM]`: one `category: amount` line per category (sorted), then
      `total: amount`; `No expenses.` when nothing matches.

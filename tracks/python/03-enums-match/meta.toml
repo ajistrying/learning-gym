@@ -5,7 +5,7 @@ concepts = ["Enum", "StrEnum", "match", "class patterns", "sequence patterns", "
 question = "In `match cmd: case quit: ...`, what does a bare name like `quit` do?"
 choices = ["Compares cmd to a variable called quit", "Captures cmd into a new variable named quit and always matches", "Raises SyntaxError"]
 answer = 1
-why = "A bare name is a capture pattern. To compare against a constant, use a dotted name (Status.PAID) or a literal."
+why = "A bare name is a capture pattern. To compare against a constant, use a dotted name (Status.PAID) or a literal. If more cases follow it, Python refuses to compile (SyntaxError: makes remaining patterns unreachable)."
 
 [followup]
 question = "Why model order status as an Enum instead of plain strings like 'paid'?"

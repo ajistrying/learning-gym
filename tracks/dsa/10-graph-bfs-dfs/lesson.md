@@ -32,4 +32,7 @@ Implement an **undirected** `Graph` with `self.adj: dict[node, list[node]]`:
   neighbors in insertion order.
 - `has_path(a, b) -> bool`, and `components() -> int`: number of connected components.
 
-For `dfs`, the order must match the recursive version even if you write it with a stack.
+For `dfs`, the order must match the recursive version, but the tests run it on a 50,000-node path, far
+past Python's recursion limit (about 1000 frames). So write it with an **explicit stack**: pop a node,
+skip it if already visited, otherwise mark and record it, then push its neighbors in *reverse* so the
+first neighbor is popped next. Everything must stay O(V + E) (the same test has a time limit).

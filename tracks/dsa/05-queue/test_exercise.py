@@ -1,12 +1,28 @@
 import inspect
+import io
 import random
 import re
 import time
+import tokenize
 
 import pytest
 
 import exercise
 from exercise import RingBuffer, TwoStackQueue
+
+
+def code_only(src):
+    """src with comments and string literals blanked, so the ban scan ignores prose and docstrings."""
+    starts = [0]
+    for line in src.splitlines(keepends=True):
+        starts.append(starts[-1] + len(line))
+    chars = list(src)
+    for t in tokenize.generate_tokens(io.StringIO(src).readline):
+        if t.type in (tokenize.COMMENT, tokenize.STRING, tokenize.FSTRING_MIDDLE):
+            for i in range(starts[t.start[0] - 1] + t.start[1], starts[t.end[0] - 1] + t.end[1]):
+                if chars[i] != "\n":
+                    chars[i] = " "
+    return "".join(chars)
 
 
 def test_two_stack_fifo():
@@ -23,7 +39,7 @@ def test_two_stack_fifo():
 
 
 def test_two_stack_uses_only_stack_operations():
-    src = inspect.getsource(exercise.TwoStackQueue)
+    src = code_only(inspect.getsource(exercise.TwoStackQueue))
     for banned in (r"pop\(0\)", r"insert\(", r"\bdeque\b"):
         assert not re.search(banned, src), f"don't use {banned}: build FIFO from two stacks"
 
