@@ -11,7 +11,7 @@ import { CodeEditor } from "@/components/CodeEditor"
 import { Markdown } from "@/components/Markdown"
 import { PredictCard } from "@/components/PredictCard"
 import { StatusIcon } from "@/components/StatusIcon"
-import { Terminal } from "@/components/Terminal"
+import { HintsCard, ResourcesCard } from "@/components/LearningAids"
 import { api, type CheckResult, type Exercise } from "@/lib/api"
 import { useProgress } from "@/lib/store"
 import { useMedia } from "@/lib/theme"
@@ -49,13 +49,13 @@ export function ExercisePage() {
 
   // Autosave shortly after you stop typing.
   useEffect(() => {
-    if (!dirty.current || !ex || ex.kind !== "pytest") return
+    if (!dirty.current || !ex) return
     const t = setTimeout(() => api.save(id, code).then(() => (dirty.current = false)), 600)
     return () => clearTimeout(t)
   }, [code, id, ex])
 
   const save = async () => {
-    if (ex?.kind === "pytest") await api.save(id, code)
+    if (ex) await api.save(id, code)
     dirty.current = false
   }
 
@@ -100,7 +100,7 @@ export function ExercisePage() {
   }
 
   const reset = async () => {
-    if (!confirm(ex?.kind === "linux" ? "Re-run the mission setup? (Fresh, re-randomised state.)" : "Throw away your code and start from the stub?")) return
+    if (!confirm("Throw away your code and start from the stub?")) return
     setBusy("reset")
     await api.reset(id).catch((e) => toast.error(String(e)))
     setBusy(null)
@@ -116,7 +116,7 @@ export function ExercisePage() {
         <TabsList variant="line">
           <TabsTrigger value="results">
             {result ? (result.ok ? <CheckCircle2 className="text-emerald-500" /> : <XCircle className="text-rose-500" />) : null}
-            {ex.kind === "linux" ? "Mission check" : "Test results"}
+            Test results
           </TabsTrigger>
           <TabsTrigger value="tutor">
             <Sparkles /> Tutor
@@ -135,9 +135,7 @@ export function ExercisePage() {
             {result.output}
           </pre>
         ) : (
-          <p className="text-sm text-muted-foreground">
-            {ex.kind === "linux" ? "Do the mission in the terminal, then press Check." : "Run the tests to see results here."}
-          </p>
+          <p className="text-sm text-muted-foreground">Run the tests to see results here.</p>
         )}
       </TabsContent>
       <TabsContent value="reference" className="min-h-0 flex-1 overflow-auto p-3">
@@ -158,7 +156,7 @@ export function ExercisePage() {
         ) : tutorText ? (
           <Markdown>{tutorText}</Markdown>
         ) : (
-          <p className="text-sm text-muted-foreground">Stuck? Ask for a hint (a nudge, never the answer). Passed? Ask for a design review.</p>
+          <p className="text-sm text-muted-foreground">Stuck? The written hints under the lesson come first. Ask the tutor for a nudge about your actual code, or, once it passes, for a design review.</p>
         )}
       </TabsContent>
     </Tabs>
@@ -185,14 +183,14 @@ export function ExercisePage() {
             <Button variant="ghost" size="sm" onClick={reset} disabled={!!busy} title="Reset">
               <RotateCcw /> <span className="hidden xl:inline">Reset</span>
             </Button>
-            <Button variant="outline" size="sm" onClick={() => tutor("hint")} disabled={!!busy} title="Hint (a nudge, not the answer)">
-              <MessageSquareText /> <span className="hidden xl:inline">Hint</span>
+            <Button variant="outline" size="sm" onClick={() => tutor("hint")} disabled={!!busy} title="Ask the AI tutor for a nudge about your code">
+              <MessageSquareText /> <span className="hidden xl:inline">Ask tutor</span>
             </Button>
             <Button variant="outline" size="sm" onClick={() => tutor("review")} disabled={!!busy} title="Design review">
               <Sparkles /> <span className="hidden xl:inline">Review</span>
             </Button>
             <Button size="sm" onClick={check} disabled={!!busy}>
-              {busy === "check" ? <Loader2 className="animate-spin" /> : <Play />} {ex.kind === "linux" ? "Check" : "Run tests"}
+              {busy === "check" ? <Loader2 className="animate-spin" /> : <Play />} Run tests
             </Button>
             {nextId && (
               <Button variant="ghost" size="sm" onClick={() => navigate(`/ex/${nextId}`)}>
@@ -231,19 +229,17 @@ export function ExercisePage() {
             )}
             {ex.predict && <PredictCard id={id} p={ex.predict} />}
             <Markdown>{ex.lesson}</Markdown>
+            <HintsCard id={id} hints={ex.hints} />
+            <ResourcesCard resources={ex.resources} />
           </div>
         </ResizablePanel>
         <ResizableHandle withHandle />
         <ResizablePanel defaultSize={stacked ? "65" : "60"} minSize="30">
           <ResizablePanelGroup orientation="vertical">
             <ResizablePanel defaultSize="65" minSize="20">
-              {ex.kind === "linux" ? (
-                <Terminal key={id} />
-              ) : (
-                <CodeEditor exerciseId={id} files={ex.files} value={code}
-                  onChange={(v) => ((dirty.current = true), setCode(v))} onRun={check}
-                  onSave={() => save().then(() => toast.success("Saved"))} />
-              )}
+              <CodeEditor exerciseId={id} files={ex.files} value={code}
+                onChange={(v) => ((dirty.current = true), setCode(v))} onRun={check}
+                onSave={() => save().then(() => toast.success("Saved"))} />
             </ResizablePanel>
             <ResizableHandle withHandle />
             <ResizablePanel defaultSize="35" minSize="10">{output}</ResizablePanel>

@@ -1,0 +1,35 @@
+title = "Kata: callbacks to async/await"
+concepts = ["promises", "async/await", "Promise.all", "promisify", "variadic tuple types", "concurrency limiting"]
+hints = [
+  "Do `promisify` first: `return (...args) => new Promise((resolve, reject) => fn(...args, (err, value) => ...))`. The callback's `value` is optional, so you'll need one `as T` when resolving; that's the weakness of callback types the promise is fixing.",
+  "In `loadDashboard`, await the user first (you need its id and segment), then start both other calls before awaiting either: `const [orders, recs] = await Promise.all([api.getOrders(user.id), api.getRecommendations(user.segment)])`.",
+  "For `mapLimit`, keep a shared `let next = 0` and a `results` array. Write `async function worker() { while (next < items.length) { const i = next++; results[i] = await fn(items[i] as T, i) } }`, start `Math.min(limit, items.length)` of them, and `await Promise.all(workers)`. Validate `limit` first (`throw new RangeError(...)` inside an async function rejects).",
+]
+
+[[resources]]
+title = "MDN: Using promises"
+url = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises"
+note = "Chaining, error handling, and the composition tools (Promise.all)."
+
+[[resources]]
+title = "MDN: async function"
+url = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/async_function"
+
+[[resources]]
+title = "MDN: Promise.all()"
+url = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all"
+
+[[resources]]
+title = "TypeScript 4.0 release notes: variadic tuple types"
+url = "https://www.typescriptlang.org/docs/handbook/release-notes/typescript-4-0.html#variadic-tuple-types"
+note = "How `[...A, Callback<T>]` lets promisify infer the leading arguments."
+
+[predict]
+question = "`const a = fetchA(); const b = fetchB(); const x = await a; const y = await b` where both return promises. Do fetchA and fetchB run concurrently?"
+choices = ["No, `await a` blocks before fetchB starts", "Yes, both started when called; the awaits only wait for results", "Only if wrapped in Promise.all"]
+answer = 1
+why = "Unlike a Python coroutine, a JS promise-returning function starts its work immediately. Both calls happen before the first await. Promise.all is still better: it rejects as soon as either fails, instead of leaving a rejection from `b` unhandled while you wait on `a`."
+
+[followup]
+question = "Why does `mapLimit` not need a lock around `const i = next++`, when the same pattern with threads in Python would?"
+answer = "JavaScript runs one piece of code at a time on a single thread; a worker can only be interrupted at an `await`. Reading and incrementing `next` happens between awaits, so no other worker can see a half-done update. Python threads can be preempted between any bytecodes, so they need a lock (asyncio tasks, like JS, don't)."

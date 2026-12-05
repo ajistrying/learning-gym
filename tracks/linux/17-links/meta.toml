@@ -1,8 +1,0 @@
-title = "Hard links and symlinks"
-concepts = ["inode", "ln", "ln -s", "readlink -f", "ls -i", "sort -V"]
-
-[predict]
-question = "You hard-link b to a, then `rm a`. What happens to b?"
-choices = ["b becomes a dangling link", "b still has the full content: the data lives until its last name is removed", "b is deleted too"]
-answer = 1
-why = "A hard link is just another name for the same inode. A symlink, by contrast, stores a path and dangles if the target goes away."

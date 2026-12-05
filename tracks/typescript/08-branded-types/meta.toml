@@ -1,0 +1,31 @@
+title = "Branded types against primitive obsession"
+concepts = ["structural vs nominal typing", "branded (opaque) types", "smart constructors", "primitive obsession"]
+hints = [
+  "A type alias is just another name for `string`. You need something a plain string doesn't have: intersect `string` with an object type holding a property only your type has.",
+  "`type Brand<T, B extends string> = T & { readonly __brand: B }`, then `type UserId = Brand<string, \"UserId\">`. Different `B` means incompatible brands.",
+  "Each constructor checks with a regex (`/^u_\\w+$/`, `/^[^@\\s]+@[^@\\s]+$/`) and only then returns `raw as UserId`. `findOrdersFor` is a one-line `filter`.",
+]
+
+[[resources]]
+title = "TypeScript Deep Dive: Nominal Typing"
+url = "https://basarat.gitbook.io/typescript/main-1/nominaltyping"
+note = "Covers brands via intersection types and why they're needed."
+
+[[resources]]
+title = "Total TypeScript: Four Essential TypeScript Patterns"
+url = "https://www.totaltypescript.com/four-essential-typescript-patterns"
+note = "The first section is branded types (and assertion functions, from TS 06)."
+
+[[resources]]
+title = "Refactoring.Guru: Primitive Obsession"
+url = "https://refactoring.guru/smells/primitive-obsession"
+
+[predict]
+question = "`type UserId = string; type OrderId = string; const f = (id: UserId) => id`. Does `f(\"x\" as OrderId)` compile?"
+choices = ["No, OrderId and UserId are different types", "Yes, both aliases are just string", "Only with strict mode off"]
+answer = 1
+why = "Type aliases don't create new types; they're names for `string`. TypeScript compares shapes, not names, which is why you need a brand to tell them apart."
+
+[followup]
+question = "A brand is only enforced if casts stay inside smart constructors. How would you keep it that way in a real codebase?"
+answer = "Export the type and the constructor but never the raw cast: keep the `as UserId` in one module, and lint against `as` elsewhere (typescript-eslint's consistent-type-assertions). Parse at the boundary (HTTP handler, DB row mapper) so the rest of the code only ever receives already-branded values."

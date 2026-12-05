@@ -1,0 +1,35 @@
+title = "as const, satisfies and readonly"
+concepts = ["literal widening", "as const", "satisfies vs type annotations", "readonly properties and ReadonlyArray", "immutable updates"]
+hints = [
+  "Each fix is small: one keyword on `ROLES`, a different operator on `ROUTES`, and `readonly` in the right places on `Cart` and `Item`.",
+  "`(typeof ROLES)[number]` reads the element type of the tuple. For ROUTES, drop the annotation and put `satisfies Record<string, Route>` after the object literal.",
+  "`ROLES.includes(value)` won't accept a plain `string`; widen the array first: `(ROLES as readonly string[]).includes(value)`. For `addItem`, `find` the sku, then either spread-append or `map` to a new item with the summed qty.",
+]
+
+[[resources]]
+title = "TypeScript 4.9 release notes: The satisfies operator"
+url = "https://www.typescriptlang.org/docs/handbook/release-notes/typescript-4-9.html#the-satisfies-operator"
+
+[[resources]]
+title = "Total TypeScript: Clarifying the satisfies operator"
+url = "https://www.totaltypescript.com/clarifying-the-satisfies-operator"
+note = "When to use an annotation, `as`, or `satisfies`."
+
+[[resources]]
+title = "TypeScript 3.4 release notes: const assertions"
+url = "https://www.typescriptlang.org/docs/handbook/release-notes/typescript-3-4.html#const-assertions"
+
+[[resources]]
+title = "TypeScript Handbook: readonly properties"
+url = "https://www.typescriptlang.org/docs/handbook/2/objects.html#readonly-properties"
+note = "Read 'The ReadonlyArray Type' a bit further down too."
+
+[predict]
+question = "`type Theme = { mode: \"dark\" | \"light\" }`. Compare `const a: Theme = { mode: \"dark\" }` with `const b = { mode: \"dark\" } satisfies Theme`. What are the types of `a.mode` and `b.mode`?"
+choices = ["both \"dark\" | \"light\"", "a.mode is \"dark\" | \"light\", b.mode is \"dark\"", "both \"dark\""]
+answer = 1
+why = "The annotation replaces the inferred type with Theme, so `a.mode` is the whole union. `satisfies` only checks against Theme and keeps the inferred type, so `b.mode` stays the literal \"dark\" it was written with."
+
+[followup]
+question = "`readonly` disappears at runtime. So what does it buy you?"
+answer = "A compiler-checked promise at the boundary: a function taking `readonly Item[]` provably doesn't push, splice or reassign. Callers can share data without defensive copies, and any accidental mutation becomes a compile error at the exact line. If you also need runtime protection, `Object.freeze` adds it."

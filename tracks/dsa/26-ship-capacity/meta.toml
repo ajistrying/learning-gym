@@ -1,6 +1,21 @@
 title = "Smallest truck that ships on time"
 concepts = ["binary search on answer", "greedy feasibility check", "search bounds", "monotonicity"]
 pattern = "binary search on answer"
+hints = [
+  "Checking a capacity is easy and monotone: if capacity c ships in time, so does c + 1. Binary search the smallest capacity that works.",
+  "days_needed: greedy pass with days = 1 and load = 0; if load + w > capacity, start a new day (days += 1, load = 0); then load += w.",
+  "min_capacity = first_true over [max(weights), sum(weights)] with pred(c) = days_needed(weights, c) <= days. lo must be max(weights) (a package can't be split) and hi = sum always works. Large weights make a linear scan of capacities time out.",
+]
+
+[[resources]]
+title = "cp-algorithms: Binary Search"
+url = "https://cp-algorithms.com/num_methods/binary_search.html"
+note = "'Search on arbitrary predicate': the guess-and-check pattern used here."
+
+[[resources]]
+title = "NeetCode roadmap (Binary Search)"
+url = "https://neetcode.io/roadmap"
+note = "'Koko Eating Bananas' in the Binary Search node is the same pattern, with a free video."
 
 [predict]
 question = "What are sensible lower and upper bounds for the truck capacity?"

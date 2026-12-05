@@ -1,0 +1,32 @@
+title = "Order pipeline, part 2: a pricing rules engine"
+concepts = ["strategy pattern", "closures as configuration", "open/closed principle", "composite rules", "fail fast on config", "Decimal percentages"]
+hints = [
+    "Each factory is two steps: validate and normalise its arguments, then define and return an inner `def rule(order): ...`. A shared `_check_pct(pct)` that returns Decimal(pct) / 100 keeps the validation in one place.",
+    "Rules find their line with `order.line_for(sku)` and compute with Money: `line.total * rate`, `line.unit_price * free`. Return None when the rule doesn't apply. For best_of, collect the non-None results and use max(..., key=lambda d: d.amount.amount, default=None); max keeps the first of equal items.",
+    "Quote.total_discount = min(sum(amounts, Money.zero(currency)), subtotal) and total = subtotal - total_discount. PricingEngine stores tuple(rules); quote() calls each rule on the same order and keeps results that are not None and whose amount > Money.zero(order.currency).",
+]
+
+[[resources]]
+title = "Refactoring.Guru: Strategy"
+url = "https://refactoring.guru/design-patterns/strategy"
+note = "Each promotion is a strategy; the engine is the context"
+
+[[resources]]
+title = "Refactoring.Guru: Composite"
+url = "https://refactoring.guru/design-patterns/composite"
+note = "Why best_of(...) can be used wherever a single rule can"
+
+[[resources]]
+title = "Real Python: SOLID principles in Python"
+url = "https://realpython.com/solid-principles-python/"
+note = "The open/closed section, with a Python example"
+
+[predict]
+question = "The engine gets rules [percent_off(10), bulk_discount('pen', 10, 20)]. Marketing adds 'buy 2 get 1 free mugs'. What changes?"
+choices = ["PricingEngine.quote gets a new branch", "Nothing existing: you pass buy_n_get_one_free('mug', 2) in the rules list where the engine is built", "percent_off and bulk_discount must learn about mugs"]
+answer = 1
+why = "The engine only knows the rule shape (Order -> Discount | None). New behaviour is a new rule in the list: open for extension, closed for modification."
+
+[followup]
+question = "Why does every rule see the original order rather than the price left after earlier rules?"
+answer = "Independent rules can be added, removed and reordered without changing each other's result, and each is testable alone. Chaining (each rule on the reduced price) makes results depend on rule order. If the business really wants 'best one only' or stacking limits, express that as a composite rule (best_of) or a cap in Quote, not as hidden ordering."

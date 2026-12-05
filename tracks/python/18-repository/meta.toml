@@ -1,5 +1,24 @@
 title = "Repository pattern with pluggable storage"
 concepts = ["repository pattern", "Protocol", "persistence ignorance", "contract tests", "pytest parametrized fixtures", "tmp_path"]
+hints = [
+  "Write the four-method Protocol first, then make the in-memory version pass the parametrized contract tests; the JSON version must pass the very same tests. The service only ever talks to the Protocol.",
+  "A plain `dict[str, Task]` gives you 'replace by id' and 'first-insertion order' for free (re-assigning an existing key keeps its position), and `del d[key]` / `d[key]` already raise `KeyError`. For JSON, read the whole file into that same dict on every call and write it back after changes; a missing file means `{}`.",
+  "JSON helpers: load with `{d[\"id\"]: Task(**d) for d in json.loads(path.read_text())}` and save with `json.dumps([asdict(t) for t in tasks.values()])` (the test reads the file as a list of objects). `TaskService.complete` is `replace(self.repo.get(task_id), done=True)` then save; the default `new_id` must be a fresh uuid per call, not one computed at import.",
+]
+
+[[resources]]
+title = "Cosmic Python, chapter 2: Repository Pattern"
+url = "https://www.cosmicpython.com/book/chapter_02_repository"
+note = "Repository as a collection-like abstraction, plus a fake repository for tests."
+
+[[resources]]
+title = "Martin Fowler: Repository (P of EAA catalog)"
+url = "https://martinfowler.com/eaaCatalog/repository.html"
+
+[[resources]]
+title = "pytest docs: parametrizing fixtures"
+url = "https://docs.pytest.org/en/stable/how-to/fixtures.html#parametrizing-fixtures"
+note = "How the `repo` fixture runs every contract test against both implementations."
 
 [predict]
 question = "TaskService depends on a TaskRepository Protocol. What has to change in TaskService to move from a JSON file to SQLite?"

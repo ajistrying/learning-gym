@@ -1,6 +1,26 @@
 title = "Combinations that hit a target"
 concepts = ["backtracking with reuse", "start index to avoid reorderings", "pruning on sorted input"]
 pattern = "DFS / backtracking"
+hints = [
+  "To list each combination once, build it in non-decreasing order: after choosing candidate i, later picks may only come from i onward.",
+  "Sort candidates. backtrack(start, remaining, path): if remaining == 0 record path[:]; for i from start: if candidates[i] > remaining, break (everything after is bigger); else append, recurse with (i, remaining - c), pop.",
+  "combination_sum_once: same but recurse with i + 1, and skip `i > start and c[i] == c[i-1]` to avoid duplicate combos. Target 0 gives [[]]. Since candidates are sorted and you loop in order, the output is already sorted. The `break` is what keeps the big-target test under 1.5 s.",
+]
+
+[[resources]]
+title = "Backtracking (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Backtracking"
+note = "Pruning: abandon a partial candidate as soon as it cannot succeed."
+
+[[resources]]
+title = "NeetCode roadmap (Backtracking)"
+url = "https://neetcode.io/roadmap"
+note = "'Combination Sum' and 'Combination Sum II' have free videos in the Backtracking node."
+
+[[resources]]
+title = "Subset sum problem (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Subset_sum_problem"
+note = "The underlying problem and why exhaustive search is exponential."
 
 [predict]
 question = "Why pass a start index into the recursive call instead of always looping over every candidate?"

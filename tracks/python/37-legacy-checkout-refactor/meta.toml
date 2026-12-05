@@ -1,0 +1,37 @@
+title = "Order pipeline, part 4: refactor the legacy checkout, then extend it"
+concepts = ["characterization tests", "refactor vs extend", "replace conditional with table", "separate calculation from presentation", "open/closed principle", "float to Decimal at the boundary"]
+hints = [
+    "Read legacy.checkout and list its steps: subtotal, bulk discount, coupon, cap, shipping, tax, print. Each step becomes one small function or one table; price_cart just calls them in that order.",
+    "Pricing: PricingEngine(rules_for(code)).quote(order) gives you subtotal, total_discount (already capped) and total (the discounted goods). Shipping is shipping_for(quote.total); tax is (quote.total + shipping) * tax_rate(region). Call tax_rate first so a bad region fails before any work.",
+    "format_receipt: build (label, Money) rows, add the Discount row only when the discount is above zero (as zero minus the discount), and format each as f\"{label}{money.amount:>8}\". The tax label is f\"Tax {f'({region})':<5} \". Join with \"\\n\".",
+]
+
+[[resources]]
+title = "Martin Fowler: Workflows of Refactoring"
+url = "https://martinfowler.com/articles/workflowsOfRefactoring/"
+note = "The two hats: refactoring vs adding function, and small safe steps"
+
+[[resources]]
+title = "Refactoring.Guru: Long Method"
+url = "https://refactoring.guru/smells/long-method"
+note = "Extract Method and friends, applied to a function like legacy.checkout"
+
+[[resources]]
+title = "Refactoring.Guru: Replace Conditional with Polymorphism"
+url = "https://refactoring.guru/replace-conditional-with-polymorphism"
+note = "The class-based version of turning coupon if/elif into rules looked up by code"
+
+[[resources]]
+title = "Python docs: decimal (floating-point notes)"
+url = "https://docs.python.org/3/library/decimal.html#decimal-faq"
+note = "Why Decimal(str(x)) and not Decimal(x) when a float arrives at the boundary"
+
+[predict]
+question = "A characterization test shows legacy prints a total 1 cent off the sum of its lines. During the refactor, what should you do?"
+choices = ["Silently fix it: the new code is correct", "Copy the bug exactly forever", "Keep the refactor behaviour-preserving, then fix the bug as a deliberate, separate change with its own test (and tell whoever owns the numbers)"]
+answer = 2
+why = "Refactoring and changing behaviour are different hats. Pinning the fix with a named test turns an accident into a documented decision that reviewers can see."
+
+[followup]
+question = "Finance now wants tax for Canadian provinces, with rates that change on given dates. Where does that change land in your design, and what stays untouched?"
+answer = "Only the tax step changes: TAX_RATES/tax_rate becomes a small tax policy (a function or Protocol taking region and date, maybe backed by a table or repository), injected into price_cart. The domain model, pricing engine, coupon rules, shipping and receipt formatting don't change, and the characterization tests keep guarding them."

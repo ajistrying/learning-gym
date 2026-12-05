@@ -1,0 +1,32 @@
+title = "Refactoring kata: replace conditional with polymorphism"
+concepts = ["replace conditional with polymorphism", "type code", "strategy", "registry", "open/closed principle", "Protocol"]
+hints = [
+    "Read the three functions column by column instead of row by row: everything under `plan == \"pro\"` belongs to one class.",
+    "Each plan class gets `price`, `allows`, `sla_hours`. Then `PLANS = {\"free\": FreePlan(), ...}` and `get_plan` does a dict lookup, converting `KeyError` into `ValueError`.",
+    "With `get_plan` in place, each public function is a single `return get_plan(plan).<method>(...)`. The unknown-plan error now lives in exactly one place.",
+]
+
+[[resources]]
+title = "Refactoring.Guru: Replace Conditional with Polymorphism"
+url = "https://refactoring.guru/replace-conditional-with-polymorphism"
+note = "The mechanics of this exact kata."
+
+[[resources]]
+title = "Refactoring.Guru: Switch Statements smell"
+url = "https://refactoring.guru/smells/switch-statements"
+note = "When a switch is a smell and when it is fine."
+
+[[resources]]
+title = "Refactoring.Guru: Replace Type Code with State/Strategy"
+url = "https://refactoring.guru/replace-type-code-with-state-strategy"
+note = "The closely related move when the type code is stored on an object."
+
+[predict]
+question = "Product adds a 'team' plan. After this refactor, what must change?"
+choices = ["Every function that mentions plans", "A new TeamPlan class and one register_plan call; nothing existing is edited", "Only monthly_bill"]
+answer = 1
+why = "Each plan's rules live in its own class and the lookup is data. Adding a case is additive, which is the whole point of the refactoring."
+
+[followup]
+question = "When would you keep a `match` statement instead of classes?"
+answer = "When the set of cases is closed and owned by you (e.g. an Enum of order states), the behaviour per case is tiny, and you'd rather see all cases side by side. With an Enum, a type checker can then flag a missing case (exhaustiveness via assert_never). Classes win when cases have several behaviours or others need to add cases."

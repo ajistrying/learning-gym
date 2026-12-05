@@ -1,6 +1,31 @@
 title = "Dijkstra: how long until everyone hears?"
 concepts = ["weighted shortest paths", "min-heap of (distance, node)", "lazy deletion of stale entries", "non-negative weights"]
 pattern = "Dijkstra"
+hints = [
+  "With non-negative weights, the closest unsettled node's distance can't improve later. Settle nodes in order of distance.",
+  "Dijkstra with a heap of (dist, node): build adj[u].append((v, w)), dist = [inf] * n, dist[src] = 0, heap = [(0, src)]. Pop; skip if d > dist[u] (stale); relax each edge and push improved (d + w, v).",
+  "time_to_reach_all = max(dist), or -1 if any is math.inf. Parallel edges and zero weights need no special handling; lazy deletion (pushing duplicates) is fine with heapq.",
+]
+
+[[resources]]
+title = "cp-algorithms: Dijkstra on sparse graphs"
+url = "https://cp-algorithms.com/graph/dijkstra_sparse.html"
+note = "The priority-queue version with lazy deletion, exactly as here."
+
+[[resources]]
+title = "VisuAlgo: Single-Source Shortest Paths"
+url = "https://visualgo.net/en/sssp"
+note = "Animate Dijkstra and see when a node's distance becomes final."
+
+[[resources]]
+title = "MIT 6.006 Lecture 13: Dijkstra"
+url = "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-13-dijkstra/"
+note = "Correctness proof and why negative weights break it."
+
+[[resources]]
+title = "Python docs: heapq"
+url = "https://docs.python.org/3/library/heapq.html"
+note = "heappush/heappop on (distance, node) tuples."
 
 [predict]
 question = "Why can't plain BFS find shortest paths when edges have different weights?"

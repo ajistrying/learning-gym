@@ -1,0 +1,35 @@
+title = "Inventory, part 4: command router"
+concepts = ["parsing unknown input", "command objects", "exhaustive dispatch", "middleware / decorator", "open-closed principle", "composition"]
+hints = [
+  "Parse in layers: first prove `input` is a non-null, non-array object (then one `as Record<string, unknown>` is fine), then check `type` against the five known names, then the `sku`. Small helpers like `text(o, key): Result<string, CommandError>` and `quantity(o, key): Result<Quantity, CommandError>` keep the per-command cases short.",
+  "A failed `Result<X, DomainError>` is already a valid `Result<Command, CommandError>`, so `if (!sku.ok) return sku` passes domain errors through. `createDispatcher` returns `async (command) => { switch (command.type) { case \"receive\": return service.receive(command.sku, command.qty) ... } }`.",
+  "`compose` is `middleware.reduceRight((next, mw) => mw(next), dispatch)`. `lowStockAlerts` is `(next) => async (command) => { const outcome = await next(command); ...; return outcome }`: check `outcome.ok`, `typeof outcome.value === \"number\"` and the command type, then `repo.findProduct(command.sku)` and compare to `reorderLevel`.",
+]
+
+[[resources]]
+title = "Refactoring.Guru: Command"
+url = "https://refactoring.guru/design-patterns/command"
+
+[[resources]]
+title = "Refactoring.Guru: Decorator"
+url = "https://refactoring.guru/design-patterns/decorator"
+note = "Middleware is a decorator around a function instead of an object."
+
+[[resources]]
+title = "Refactoring.Guru: Chain of Responsibility"
+url = "https://refactoring.guru/design-patterns/chain-of-responsibility"
+note = "A middleware stack is a chain of handlers, each deciding what to do before and after passing on."
+
+[[resources]]
+title = "TypeScript Handbook: Narrowing (unknown, in, typeof)"
+url = "https://www.typescriptlang.org/docs/handbook/2/narrowing.html"
+
+[predict]
+question = "`compose(dispatch, logging, alerts)` builds `logging(alerts(dispatch))`. In what order do the middlewares see the *outcome* of a command?"
+choices = ["logging, then alerts", "alerts, then logging", "Both at the same time"]
+answer = 1
+why = "Each middleware wraps the next. `logging` calls into `alerts`, which calls `dispatch`; results unwind outward, so `alerts` sees the outcome first and `logging` sees it last, like nested function calls (or stacked Python decorators)."
+
+[followup]
+question = "Why add low-stock alerts as middleware instead of adding a few lines to `InventoryService.ship`?"
+answer = "The alert is a policy layered on top of stock changes, not part of what shipping means. As middleware it lives in one place, applies to both ship and adjust, can be tested against a fake Dispatch with no service at all, and can be turned off or reordered at the composition root. Editing the service would grow it with every cross-cutting wish and risk breaking tested behaviour."

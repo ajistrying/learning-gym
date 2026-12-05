@@ -1,8 +1,0 @@
-title = "JSON on the command line: jq"
-concepts = ["jq .", ".[]", "select()", "-r", "group_by", "map", "from_entries"]
-
-[predict]
-question = "What's the difference between `jq '.[].email'` and `jq -r '.[].email'`?"
-choices = ["None", "Without -r strings are printed as JSON, with quotes; -r prints raw text", "-r reverses the order"]
-answer = 1
-why = "Use -r whenever the output feeds another shell command or a file of plain lines."

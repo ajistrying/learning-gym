@@ -1,6 +1,26 @@
 title = "Balanced brackets and postfix evaluation"
 concepts = ["stack", "matching pairs", "most recent unclosed item", "reverse Polish notation"]
 pattern = "stack"
+hints = [
+  "A closer must match the most recent unmatched opener, not just any opener. 'Most recent unfinished thing' means a stack.",
+  "Brackets: map each closer to its opener, e.g. {')': '(', ']': '[', '}': '{'}. Push openers; on a closer, fail if the stack is empty or the top is not its opener, else pop. Ignore other characters; balanced means the stack is empty at the end.",
+  "RPN: push ints; on an operator pop b first, then a, and push a op b. For '/', truncate toward zero: q = abs(a) // abs(b), negated when exactly one of a, b is negative (int(a / b) goes through a float and breaks on huge numbers). Python's // floors, so 7 // -2 is -4, not -3. Tokens like '-3' are numbers, not operators.",
+]
+
+[[resources]]
+title = "Reverse Polish notation (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Reverse_Polish_notation"
+note = "The stack-based evaluation algorithm with a worked example."
+
+[[resources]]
+title = "Python docs: numeric operations"
+url = "https://docs.python.org/3/library/stdtypes.html#numeric-types-int-float-complex"
+note = "How // floors and int() truncates toward zero."
+
+[[resources]]
+title = "NeetCode roadmap (Stack)"
+url = "https://neetcode.io/roadmap"
+note = "'Valid Parentheses' and 'Evaluate Reverse Polish Notation' with free videos, in the Stack node."
 
 [predict]
 question = "Scanning '( [ ) ]' left to right with a stack, where is the first error detected?"

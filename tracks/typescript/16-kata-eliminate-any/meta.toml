@@ -1,0 +1,35 @@
+title = "Kata: eliminate any"
+concepts = ["any vs unknown", "generics", "keyof and Pick", "mapped types", "typing legacy code", "contained casts"]
+hints = [
+  "Work one function at a time and start from the signature in the lesson. Hover the test's `byTeam`, `picked`, `mapped` in your editor: when the hover shows the expected type instead of `any`, that function is done.",
+  "Inside generic functions, start the accumulator with the precise type: `const out: Partial<Record<K, T[]>> = {}`; for `pick` and `mapValues`, `const out = {} as Pick<T, K>` is the one acceptable cast, because the loop fills every key. `Object.keys(obj)` gives `string[]`; cast it once to `(keyof T)[]`.",
+  "For `parseUser`, do `const data: unknown = JSON.parse(json)`, check `typeof data === \"object\" && data !== null`, then destructure from `data as Record<string, unknown>` with defaults (`email = null, tags = []`) and check each field's `typeof`. For tags: `Array.isArray(tags) && tags.every((t) => typeof t === \"string\")`.",
+]
+
+[[resources]]
+title = "TypeScript Handbook: Generics"
+url = "https://www.typescriptlang.org/docs/handbook/2/generics.html"
+note = "Especially 'Using Type Parameters in Generic Constraints' (the `K extends keyof T` pattern)."
+
+[[resources]]
+title = "TypeScript Handbook: Mapped Types"
+url = "https://www.typescriptlang.org/docs/handbook/2/mapped-types.html"
+
+[[resources]]
+title = "TypeScript Deep Dive: Migrating from JavaScript"
+url = "https://basarat.gitbook.io/typescript/type-system/migrating"
+note = "The incremental `any` -> real types path this kata walks."
+
+[[resources]]
+title = "TypeScript Handbook: unknown"
+url = "https://www.typescriptlang.org/docs/handbook/2/functions.html#unknown"
+
+[predict]
+question = "`const g: any = groupBy(people, (p) => p.team); const n = g.red.lenght` (typo). What does tsc report?"
+choices = ["Property 'lenght' does not exist", "Nothing: `n` is `any` and the typo compiles", "Object is possibly undefined"]
+answer = 1
+why = "Any property access on `any` is allowed and produces another `any`. The typo becomes `undefined` at runtime and `n` silently spreads `any` further. That's why one `any` in a utility module weakens every caller."
+
+[followup]
+question = "`pick` uses `{} as Pick<T, K>`. Why is that acceptable when `any` is not?"
+answer = "The cast is contained: it lives inside one small function, its claim is made true by the loop right below it, and the function's signature is precise, so callers get exact types and still get errors for wrong keys. `any` in a signature does the opposite: it removes checking for every caller, everywhere the value flows."

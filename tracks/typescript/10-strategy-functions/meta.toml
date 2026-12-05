@@ -1,0 +1,35 @@
+title = "Strategy: records of functions"
+concepts = ["strategy pattern", "function types as interfaces", "dispatch tables (Record of functions)", "closures for configured strategies", "deriving a union from object keys"]
+hints = [
+  "Move each `case` body into its own function inside an object literal, keyed by method name. Then the type of the method name can come from that object.",
+  "`export const shipping = { ... } satisfies Record<string, ShippingStrategy>` and `type ShippingMethod = keyof typeof shipping`. `shippingCost` becomes `shipping[method](order)`.",
+  "For `cheapestMethod`, iterate `Object.keys(shipping) as ShippingMethod[]` and keep the best so far, replacing only on a strictly lower cost. `freeOver` returns `(order) => order.subtotal >= threshold ? 0 : strategy(order)`.",
+]
+
+[[resources]]
+title = "Refactoring.Guru: Strategy"
+url = "https://refactoring.guru/design-patterns/strategy"
+note = "The classic class-based pattern; compare its structure diagram with a Record of functions."
+
+[[resources]]
+title = "Refactoring.Guru: Replace Conditional with Polymorphism"
+url = "https://refactoring.guru/replace-conditional-with-polymorphism"
+
+[[resources]]
+title = "TypeScript Handbook: Function Type Expressions"
+url = "https://www.typescriptlang.org/docs/handbook/2/functions.html#function-type-expressions"
+
+[[resources]]
+title = "TypeScript Handbook: typeof type operator"
+url = "https://www.typescriptlang.org/docs/handbook/2/typeof-types.html"
+note = "Why `keyof typeof shipping` works: `typeof` turns a value into its type."
+
+[predict]
+question = "`const shipping = { standard: f, pickup: g }` and `type M = keyof typeof shipping`. You add `drone: h` to the object. What happens to `M`?"
+choices = ["Nothing until you also edit M", "M becomes \"standard\" | \"pickup\" | \"drone\" automatically", "M becomes string"]
+answer = 1
+why = "M is derived from the object's type, so the new key flows into every signature that uses M. That's the point of deriving instead of declaring the union by hand."
+
+[followup]
+question = "When would you still write strategies as classes instead of functions?"
+answer = "When a strategy holds mutable state across calls (a round-robin carrier picker, a rate limiter, a cache) or exposes several related operations (cost plus estimated delivery plus label format). Stateless single-operation strategies are clearer as functions; configuration alone is handled by closures."

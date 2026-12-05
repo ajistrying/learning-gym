@@ -1,8 +1,0 @@
-title = "Archives: tar, gzip, zip"
-concepts = ["tar -czf/-xzf/-tzf", "--exclude", "gunzip", "unzip", "file"]
-
-[predict]
-question = "What's the difference between tar and gzip?"
-choices = ["None, they're aliases", "tar bundles many files into one stream; gzip compresses one stream. .tar.gz is both", "gzip bundles, tar compresses"]
-answer = 1
-why = "That's why `tar -z` exists: it pipes the tar stream through gzip. zip does both jobs in one format."

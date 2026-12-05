@@ -1,6 +1,26 @@
 title = "Fewest semesters (topological levels)"
 concepts = ["Kahn's algorithm by levels", "longest path in a DAG", "parallel scheduling"]
 pattern = "topological sort"
+hints = [
+  "Same in-degree setup as course order, but count rounds: everything available at the start of a round can be taken together in one semester.",
+  "Level-by-level Kahn: current = all indeg-0 courses; while current is non-empty, semesters += 1, and build `next` from neighbors whose indeg drops to 0 while you process current; then current = next.",
+  "Count courses taken; if fewer than n, return -1 (cycle or self-loop). n == 0 returns 0. The number of rounds equals the longest prerequisite chain, which is what the random tests compare against.",
+]
+
+[[resources]]
+title = "Topological sorting: Kahn's algorithm (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Topological_sorting#Kahn's_algorithm"
+note = "The base algorithm; this exercise processes its queue one level at a time."
+
+[[resources]]
+title = "Critical path method (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Critical_path_method"
+note = "Why the minimum number of rounds is the length of the longest dependency chain."
+
+[[resources]]
+title = "Longest path problem (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Longest_path_problem"
+note = "Longest paths are easy on DAGs via topological order."
 
 [predict]
 question = "With unlimited courses per semester, the minimum number of semesters equals...?"

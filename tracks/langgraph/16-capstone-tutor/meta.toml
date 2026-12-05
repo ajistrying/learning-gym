@@ -1,5 +1,29 @@
 title = "Capstone: the gym tutor"
 concepts = ["supervisor over specialists", "subgraph reuse", "guard node", "structural output constraints", "bounded retry", "provider-agnostic model injection"]
+hints = [
+  "Most of the graph is given; what's left is pure-Python logic: two text checks (`find_violations`, `redact`) and two routing nodes (`guard`, `supervisor`) that return `Command`s. Test the text functions alone first; they are where the edge cases are.",
+  "`find_violations`: for each body from `code_blocks(text)`, count `len(body.strip(\"\\n\").splitlines())` and flag it if > `MAX_CODE_LINES`; add one more message if `\"?\" not in text`. `redact`: `FENCE.sub` with a function that returns `REDACTED` for an over-long match (`m.group(1)`) and `m.group(0)` otherwise, then append `\"\\n\\n\" + FALLBACK_QUESTION` only if no `?` survives.",
+  "`guard`: no problems -> `Command(goto=\"supervisor\", update={\"final\": draft})`; problems and `attempts < MAX_HINT_ATTEMPTS` -> `goto=\"hint\"` with `feedback`; else `final = redact(draft)`. `supervisor`: if `final` is set -> END; hint mode -> `diagnose` until `diagnosis` exists, then `hint`; review mode -> `reviewer`; anything else raises `ValueError`. Static edges only for `START -> supervisor`, `diagnose -> supervisor`, `hint -> guard`, `reviewer -> supervisor`; `run_tutor` returns the final state's `final`.",
+]
+
+[[resources]]
+title = "LangGraph docs: Thinking in the Graph API"
+url = "https://docs.langchain.com/oss/python/langgraph/thinking-in-graph-api"
+note = "Designing a multi-node agent from the process: what belongs in state, which steps are deterministic, where to retry."
+
+[[resources]]
+title = "LangGraph docs: Combine control flow and state updates with Command"
+url = "https://docs.langchain.com/oss/python/langgraph/graph-api-send-command#combine-control-flow-and-state-updates-with-command"
+
+[[resources]]
+title = "Anthropic: Building effective agents"
+url = "https://www.anthropic.com/research/building-effective-agents#combining-and-customizing-these-patterns"
+note = "The capstone combines routing, a specialist call and an evaluator loop; this section is about mixing patterns deliberately."
+
+[[resources]]
+title = "Python docs: re.sub with a function as replacement"
+url = "https://docs.python.org/3/library/re.html#re.sub"
+note = "How `redact` replaces only the over-long fenced blocks."
 
 [predict]
 question = "The hint prompt says 'never write the solution', yet the model sometimes pastes 30 lines of code. What is the most reliable fix?"

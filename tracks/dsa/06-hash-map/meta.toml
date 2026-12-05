@@ -1,6 +1,31 @@
 title = "Hash map with chaining and resize"
 concepts = ["hash function", "buckets", "separate chaining", "load factor", "rehashing"]
 pattern = "build the structure"
+hints = [
+  "Everything goes through one helper: `bucket = self._buckets[hash(key) % len(self._buckets)]`. Lookups only ever scan that one bucket and compare keys with `==` (hashes can collide on purpose in the tests).",
+  "Store each entry as a small mutable pair `[key, value]` in the bucket list so `put` can overwrite in place. Only a *new* key increases size, and only then check `size / len(buckets) > 0.75` (strictly greater: 3 keys in 4 buckets must not resize).",
+  "Resize: build `[[] for _ in range(2 * n)]` (not `[[]] * n`, which shares one list) and re-insert every pair, because the modulus changed. No dict or set anywhere. `remove` raises KeyError when the key is missing.",
+]
+
+[[resources]]
+title = "Open Data Structures 5.1: ChainedHashTable"
+url = "https://opendatastructures.org/ods-python/5_1_ChainedHashTable_Hashin.html"
+note = "Hashing with chaining, resize on load factor, and the expected-cost analysis."
+
+[[resources]]
+title = "VisuAlgo: Hash Table"
+url = "https://visualgo.net/en/hashtable"
+note = "Choose 'Separate Chaining' to watch collisions land in the same bucket."
+
+[[resources]]
+title = "MIT 6.006 Lecture 4: Hashing"
+url = "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-4-hashing/"
+note = "Why chains stay short on average and why resizing is amortized O(1)."
+
+[[resources]]
+title = "Python docs: object.__hash__"
+url = "https://docs.python.org/3/reference/datamodel.html#object.__hash__"
+note = "The contract between __hash__ and __eq__ that your map relies on."
 
 [predict]
 question = "A hash map never resizes: 8 buckets, 80,000 keys. What does a lookup cost on average?"

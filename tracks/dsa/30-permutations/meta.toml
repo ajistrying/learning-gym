@@ -1,6 +1,26 @@
 title = "All orderings (permutations)"
 concepts = ["backtracking", "used flags", "n! leaves", "duplicate skipping in permutations"]
 pattern = "DFS / backtracking"
+hints = [
+  "At each depth the question is 'which unused item goes in this position?' Track 'used' by index with a boolean list, not by value (values can repeat).",
+  "permutations: backtrack(path); when len(path) == n append path[:]; else for i in range(n) if not used[i]: mark, append, recurse, then pop and unmark. Looping i from 0 gives the required position order.",
+  "unique_permutations: sort the items first, then also skip i when `i > 0 and items[i] == items[i-1] and not used[i-1]`. Output is then distinct and already sorted, with no set and no wasted work (8 equal items must yield 1 result fast). No itertools.",
+]
+
+[[resources]]
+title = "Permutation: lexicographic generation (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Permutation#Generation_in_lexicographic_order"
+note = "What lexicographic order of permutations looks like."
+
+[[resources]]
+title = "Backtracking (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Backtracking"
+note = "The general search-tree template behind this exercise."
+
+[[resources]]
+title = "NeetCode roadmap (Backtracking)"
+url = "https://neetcode.io/roadmap"
+note = "'Permutations' with a free video in the Backtracking node."
 
 [predict]
 question = "How many orderings do the letters of 'aab' have, counting each distinct string once?"

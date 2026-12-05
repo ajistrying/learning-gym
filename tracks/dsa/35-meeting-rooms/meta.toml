@@ -1,6 +1,26 @@
 title = "How many meeting rooms?"
 concepts = ["half-open intervals", "sweep line", "min-heap of end times", "maximum overlap"]
 pattern = "intervals"
+hints = [
+  "The answer is the largest number of meetings in progress at any single moment. Intervals are half-open, so a meeting ending at 10 frees its room for one starting at 10.",
+  "can_attend_all: sort by start and check each meeting starts at or after the previous one ends (`start < prev_end` is a clash). min_rooms: sort by start and keep a min-heap of end times of rooms in use.",
+  "For each meeting: if heap and heap[0] <= start, heappop (reuse that room); then heappush(end). Each meeting pops at most one and pushes one, so the heap never shrinks: its final size is the answer. Empty input is 0 rooms.",
+]
+
+[[resources]]
+title = "Python docs: heapq"
+url = "https://docs.python.org/3/library/heapq.html"
+note = "The min-heap of end times."
+
+[[resources]]
+title = "Interval graph (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Interval_graph"
+note = "Why the rooms needed equals the largest set of mutually overlapping intervals."
+
+[[resources]]
+title = "Sweep line algorithm (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Sweep_line_algorithm"
+note = "The event-sorting alternative: +1 at start, -1 at end."
 
 [predict]
 question = "Meetings [0,30), [5,10), [15,20). How many rooms are needed?"

@@ -1,5 +1,23 @@
 title = "Strategy pattern, the functional way"
 concepts = ["strategy pattern", "callables", "closures as configuration", "dispatch table", "open/closed principle"]
+hints = [
+  "Every branch of the `if/elif` computes 'a discount from a subtotal'. Make that a function type, write one small function per variant, and let `checkout` just call whatever function it is given.",
+  "`percentage(pct)` and `fixed(amount)` are factories that return closures (a `lambda subtotal: ...` remembering `pct`/`amount`). Validate `pct` inside the factory, before returning, so `percentage(101)` raises immediately. `checkout` must clamp with `max(..., 0)` because any callable, even one returning 5000, is allowed.",
+  "`from_code`: return `no_discount` itself for `\"\"` (the test uses `is`). Otherwise split `code[:3]` / `code[3:]`, look the prefix up in a dict like `{\"PCT\": percentage, \"OFF\": fixed}`, require `number.isdigit()`, and call the factory with `int(number)`; `PCT150` then fails through `percentage`'s own check.",
+]
+
+[[resources]]
+title = "Refactoring Guru: Strategy"
+url = "https://refactoring.guru/design-patterns/strategy"
+note = "The classic class-based version; this exercise collapses each strategy class into a function."
+
+[[resources]]
+title = "ArjanCodes: How to Implement the Strategy Design Pattern in Python (YouTube)"
+url = "https://www.youtube.com/watch?v=n2b_Cxh20Fw"
+
+[[resources]]
+title = "Refactoring Guru: Replace Conditional with Polymorphism"
+url = "https://refactoring.guru/replace-conditional-with-polymorphism"
 
 [predict]
 question = "In Python, what is the lightest way to represent a strategy that has no state of its own?"

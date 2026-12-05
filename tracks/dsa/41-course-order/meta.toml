@@ -1,6 +1,26 @@
 title = "Course order (topological sort)"
 concepts = ["DAG", "in-degree", "Kahn's algorithm", "cycle detection"]
 pattern = "topological sort"
+hints = [
+  "A course can be taken once all its prerequisites are done. Courses with no remaining prerequisites can go now; finishing them may unlock others. A cycle means some courses never unlock.",
+  "Kahn's algorithm: build `adj[needs].append(course)` and `indeg[course] += 1` (edge goes FROM needs TO course). Queue every course with indeg 0, pop, append to order, decrement indeg of each neighbor, enqueue those that hit 0.",
+  "Return the order if it has n courses, else None. Duplicate pairs are fine as long as each copy adds to indeg and to adj (they cancel). A self-loop (c, c) gives indeg that never reaches 0. Iterative, so the 100,000-long chain works.",
+]
+
+[[resources]]
+title = "Topological sorting: Kahn's algorithm (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Topological_sorting#Kahn's_algorithm"
+note = "The in-degree queue algorithm and why leftover nodes mean a cycle."
+
+[[resources]]
+title = "cp-algorithms: Topological Sorting"
+url = "https://cp-algorithms.com/graph/topological-sort.html"
+note = "The DFS-based alternative, to compare with Kahn."
+
+[[resources]]
+title = "Python docs: graphlib"
+url = "https://docs.python.org/3/library/graphlib.html"
+note = "The standard library's TopologicalSorter, to check your answers (not in exercise.py)."
 
 [predict]
 question = "Kahn's algorithm stops with some courses never added to the order. What does that tell you?"

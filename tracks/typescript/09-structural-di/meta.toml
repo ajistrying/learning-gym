@@ -1,0 +1,31 @@
+title = "Structural typing and dependency injection"
+concepts = ["structural typing", "interfaces owned by the consumer", "constructor injection", "fakes instead of mocks", "injecting time and randomness"]
+hints = [
+  "Store `deps` in a private field in the constructor. Every call that reaches outside the class (time, token, lookup, mail) goes through `this.#deps`, never `new Date()` or `Math.random()`.",
+  "Keep issued tokens in a `Map<string, { accountId: string; expiresAt: number }>`. Use `clock.now().getTime()` to get milliseconds you can add `TOKEN_TTL_MS` to.",
+  "In `redeem`, get the entry, then `delete` it right away so it can't be reused. Return `undefined` if there was no entry or `now >= expiresAt`, else the account id.",
+]
+
+[[resources]]
+title = "TypeScript Handbook: Type Compatibility"
+url = "https://www.typescriptlang.org/docs/handbook/type-compatibility.html"
+note = "The first section explains structural typing and why `implements` is optional."
+
+[[resources]]
+title = "TypeScript Handbook: implements clauses"
+url = "https://www.typescriptlang.org/docs/handbook/2/classes.html#implements-clauses"
+note = "What `implements` does and, more importantly, what it doesn't."
+
+[[resources]]
+title = "TypeScript Deep Dive: Type Compatibility"
+url = "https://basarat.gitbook.io/typescript/type-system/type-compatibility"
+
+[predict]
+question = "`interface Clock { now(): Date }` and `class SystemClock { now() { return new Date() } }` (no `implements`). Can you pass `new SystemClock()` where a `Clock` is expected?"
+choices = ["No, it must say `implements Clock`", "Yes, it has the right shape", "Only if you cast it with `as Clock`"]
+answer = 1
+why = "TypeScript compares structure, not declarations. `implements` only asks the compiler to check the class against the interface early; it isn't needed for compatibility."
+
+[followup]
+question = "Why should `PasswordReset` depend on a one-method `AccountLookup` instead of the app's full `UserRepository`?"
+answer = "It only needs lookups. A narrow interface documents that, keeps the fake in tests to one line, and means changes to the repository's other methods (save, delete, pagination) can't break this class. It's the interface segregation principle, and structural typing lets the real repository satisfy it without knowing it exists."

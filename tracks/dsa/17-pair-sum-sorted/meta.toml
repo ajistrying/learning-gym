@@ -1,6 +1,21 @@
 title = "Pair with a target sum (sorted input)"
 concepts = ["two pointers", "sorted input", "eliminating candidates", "O(n) scan"]
 pattern = "two pointers"
+hints = [
+  "Because the list is sorted, one sum tells you about a whole group of pairs: if a[lo] + a[hi] is too small, a[lo] cannot pair with anything left, so drop it.",
+  "Two pointers moving inward: lo = 0, hi = n - 1. Too small -> lo += 1; too big -> hi -= 1; equal -> return (lo, hi).",
+  "Loop `while lo < hi`, reading each of nums[lo] and nums[hi] into locals once per step (the input counts reads, about 3 per element). Return None after the loop; a list of 0 or 1 items never enters it.",
+]
+
+[[resources]]
+title = "NeetCode roadmap (Two Pointers)"
+url = "https://neetcode.io/roadmap"
+note = "The 'Two Pointers' node: 'Two Sum II (sorted input)' is this exact problem, with a free video."
+
+[[resources]]
+title = "3SUM (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/3SUM"
+note = "Its quadratic algorithm uses this same inward two-pointer scan on a sorted array."
 
 [predict]
 question = "nums is sorted. nums[lo] + nums[hi] is SMALLER than the target. Which move can never lose the answer?"

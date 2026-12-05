@@ -1,8 +1,0 @@
-title = "Processes and signals"
-concepts = ["ps", "pgrep", "top", "kill", "SIGTERM", "SIGKILL", "SIGHUP", "trap"]
-
-[predict]
-question = "`kill 1234` doesn't stop a process. Why might `kill -9 1234` still work?"
-choices = ["-9 retries nine times", "SIGTERM (default) can be caught or ignored by the program; SIGKILL can't", "-9 also kills the parent"]
-answer = 1
-why = "SIGTERM asks politely, so the program can clean up (or ignore it). SIGKILL is handled by the kernel: no cleanup, no choice. Use it last."

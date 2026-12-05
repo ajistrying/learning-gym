@@ -1,6 +1,7 @@
 import Editor, { loader } from "@monaco-editor/react"
 import * as monaco from "monaco-editor"
 import EditorWorker from "monaco-editor/editor/editor.worker?worker"
+import TsWorker from "monaco-editor/language/typescript/ts.worker?worker"
 import { Lock } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import type { FileEntry } from "@/lib/api"
@@ -8,8 +9,11 @@ import { useDark } from "@/lib/theme"
 import { cn } from "@/lib/utils"
 
 // Bundle Monaco locally instead of the default CDN, so the editor works offline.
-self.MonacoEnvironment = { getWorker: () => new EditorWorker() }
+self.MonacoEnvironment = { getWorker: (_, label) => (label === "typescript" || label === "javascript" ? new TsWorker() : new EditorWorker()) }
 loader.config({ monaco })
+// The real type-check runs on the server (tsc --strict); in the browser, imports like "./exercise.ts" and
+// "node:test" can't resolve, so keep syntax errors but skip semantic diagnostics to avoid false red squiggles.
+monaco.typescript.typescriptDefaults.setDiagnosticsOptions({ noSemanticValidation: true })
 
 type Props = {
   exerciseId: string
@@ -49,12 +53,12 @@ export function CodeEditor({ exerciseId, files, value, onChange, onRun, onSave }
       <div className="min-h-0 flex-1">
         <Editor
           path={`${exerciseId}/${file.name}`}
-          language="python"
+          language={file.name.endsWith(".ts") ? "typescript" : "python"}
           theme={dark ? "vs-dark" : "light"}
           value={file.editable ? value : file.content}
           onChange={(v) => file.editable && onChange(v ?? "")}
           options={{
-            readOnly: !file.editable, minimap: { enabled: false }, fontSize: 13, tabSize: 4,
+            readOnly: !file.editable, minimap: { enabled: false }, fontSize: 13, tabSize: file.name.endsWith(".ts") ? 2 : 4,
             scrollBeyondLastLine: false, automaticLayout: true, padding: { top: 12 },
             renderLineHighlight: "line", fontLigatures: true,
           }}

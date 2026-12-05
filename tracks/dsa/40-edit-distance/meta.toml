@@ -1,6 +1,26 @@
 title = "Edit distance and longest common subsequence"
 concepts = ["DP over two strings", "prefix states dp[i][j]", "insert/delete/replace", "table reconstruction"]
 pattern = "2D dynamic programming"
+hints = [
+  "State dp[i][j] = the answer for the first i characters of a and the first j of b. Each cell only needs its left, up and up-left neighbors.",
+  "LCS: match -> dp[i-1][j-1] + 1, else max(dp[i-1][j], dp[i][j-1]), with row 0 and column 0 all 0. Edit distance: match -> dp[i-1][j-1], else 1 + min(delete, insert, replace); dp[i][0] = i, dp[0][j] = j.",
+  "Fill row by row (i outer, j inner) iteratively; keep just `prev` and `cur` rows of length len(b) + 1. Remember the string index is i - 1 / j - 1. Recursion would go ~1,200 deep on the 600-char tests.",
+]
+
+[[resources]]
+title = "Levenshtein distance (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Levenshtein_distance"
+note = "The full-matrix and two-row iterative algorithms."
+
+[[resources]]
+title = "Longest common subsequence (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Longest_common_subsequence"
+note = "The LCS recurrence and a worked table."
+
+[[resources]]
+title = "MIT 6.006 Lecture 16: Dynamic Programming, Part 2"
+url = "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-16-dynamic-programming-part-2-lcs-lis-coins/"
+note = "LCS as the canonical two-sequence DP."
 
 [predict]
 question = "What is the edit distance between 'kitten' and 'sitting' (insert, delete or replace one character per step)?"

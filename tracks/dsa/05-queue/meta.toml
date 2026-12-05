@@ -1,6 +1,26 @@
 title = "Queues: two stacks and a ring buffer"
 concepts = ["FIFO", "amortized analysis", "circular buffer", "modular arithmetic"]
 pattern = "build the structure"
+hints = [
+  "Two stacks: reversing a stack once turns LIFO into FIFO. The trick is to pour the inbox into the outbox only when the outbox is empty, so each item moves at most once.",
+  "TwoStackQueue: enqueue appends to `inbox`; dequeue/peek first refill (`while inbox: outbox.append(inbox.pop())` only if outbox is empty), then use `outbox[-1]`. No `pop(0)`, `insert` or `deque` anywhere in the class: the test scans the source.",
+  "RingBuffer: keep `head` and `size`. Write at `(head + size) % capacity`; dequeue reads `_data[head]`, then `head = (head + 1) % capacity` and `size -= 1`. Full means `size == capacity` (raise OverflowError); empty peek/dequeue raise IndexError. Test capacity 1.",
+]
+
+[[resources]]
+title = "Open Data Structures 2.3: ArrayQueue"
+url = "https://opendatastructures.org/ods-python/2_3_ArrayQueue_Array_Based_.html"
+note = "A circular array queue with the modular index arithmetic worked out."
+
+[[resources]]
+title = "Circular buffer (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Circular_buffer"
+note = "How head/size (or head/tail) wrap around and how to tell full from empty."
+
+[[resources]]
+title = "VisuAlgo: Queue"
+url = "https://visualgo.net/en/list"
+note = "Pick 'Queue' at the top to animate enqueue/dequeue."
 
 [predict]
 question = "Why is list.pop(0) a poor way to dequeue from a Python list?"

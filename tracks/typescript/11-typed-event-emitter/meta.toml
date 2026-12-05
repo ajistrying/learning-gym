@@ -1,0 +1,31 @@
+title = "A typed event emitter"
+concepts = ["observer pattern", "keyof", "indexed access types", "generic methods", "event maps"]
+hints = [
+  "Every method needs to link the event *name* to its *payload*. Give the method its own type parameter `K extends keyof Events` and use `Events[K]` wherever the payload appears.",
+  "Store listeners in a private `Map<keyof Events, Set<...>>`. Because one map holds all events, its value type can't depend on K; `Set<(payload: never) => void>` accepts any listener, and one cast when reading it back in `emit` is fine.",
+  "Unsubscribe = `set.delete(entry)`. To make two registrations of the same function independent, register a fresh wrapper `(p) => listener(p)` each time. `once` is `const off = this.on(event, (p) => { off(); listener(p) })`. In `emit`, iterate over a copy (`[...set]`) so listeners added mid-emit wait for the next one.",
+]
+
+[[resources]]
+title = "TypeScript Handbook: Indexed Access Types"
+url = "https://www.typescriptlang.org/docs/handbook/2/indexed-access-types.html"
+note = "`Events[K]`: looking up a property type by a key type."
+
+[[resources]]
+title = "TypeScript Handbook: Keyof Type Operator"
+url = "https://www.typescriptlang.org/docs/handbook/2/keyof-types.html"
+
+[[resources]]
+title = "Refactoring.Guru: Observer"
+url = "https://refactoring.guru/design-patterns/observer"
+note = "The pattern itself, with a TypeScript example."
+
+[predict]
+question = "With `on<K extends keyof Events>(event: K, listener: (p: Events[K]) => void)` and `Events = { tick: number; login: { userId: string } }`, what is the type of `p` in `bus.on(\"tick\", (p) => ...)`?"
+choices = ["number | { userId: string }", "number", "unknown"]
+answer = 1
+why = "TypeScript infers K from the argument as the literal type \"tick\", so `Events[K]` is `Events[\"tick\"]`, which is `number`."
+
+[followup]
+question = "Why must the listener map inside the class use a wider type than the public `on`/`emit` signatures?"
+answer = "A single Map holds listeners for every event, and a Map's value type can't vary by key. The precision lives in the generic method signatures, which tie K to Events[K] at each call site. The class keeps the unavoidable looseness private, in one place, and only `on<K>` writes the entries `emit<K>` reads."

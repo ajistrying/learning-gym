@@ -1,5 +1,24 @@
 title = "Iterators and generators: lazy pipelines"
 concepts = ["iterator protocol", "yield", "generator expressions", "laziness", "itertools"]
+hints = [
+  "The tests feed `itertools.count()` (an infinite stream), so no stage may build a list of its whole input. Each stage takes an iterable, handles one item, hands it on, and waits.",
+  "Replace `return [...]` with a `for` loop and `yield`; `inspect.isgeneratorfunction` must be true for all four, so even `chunked` needs a `yield` in its body. `running_total` keeps one local variable between yields.",
+  "`chunked`: check `size < 1` and raise `ValueError` first, then `it = iter(items)` and loop `while chunk := list(itertools.islice(it, size)): yield chunk`. Calling `iter()` once matters: slicing the original list each time would restart from the beginning for iterators like `count()`.",
+]
+
+[[resources]]
+title = "Python HOWTO: Functional Programming (Generators)"
+url = "https://docs.python.org/3/howto/functional.html#generators"
+note = "How a generator pauses at yield and resumes on next(); the section before it covers iterators."
+
+[[resources]]
+title = "Python docs: itertools.islice"
+url = "https://docs.python.org/3/library/itertools.html#itertools.islice"
+note = "The building block for `chunked`; also look at `batched` and `accumulate` on the same page."
+
+[[resources]]
+title = "Python tutorial: Generators"
+url = "https://docs.python.org/3/tutorial/classes.html#generators"
 
 [predict]
 question = "What does calling a generator function `def gen(): print('hi'); yield 1` do?"

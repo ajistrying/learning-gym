@@ -1,16 +1,9 @@
 """Web UI backend: a thin HTTP/WebSocket layer over gym.py. Run with `gym ui`."""
 
-import asyncio
 import datetime as dt
-import fcntl
-import os
-import pty
-import signal
-import struct
-import termios
 import tomllib
 
-from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, HTTPException
 from fastapi.concurrency import run_in_threadpool
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
@@ -18,7 +11,6 @@ from pydantic import BaseModel
 import gym
 
 app = FastAPI(title="gym")
-EDITABLE = "exercise.py"
 
 
 def _ex(ex_id: str) -> dict:
@@ -74,26 +66,24 @@ def solution(ex_id: str):
     s = _status(ex["id"], gym.progress(), dt.date.today().isoformat())
     if not s["solved"] or s["review_due"]:
         raise HTTPException(403, "Solve it first (or finish the due review) to unlock the reference solution.")
-    name = "solution.sh" if ex["kind"] == "linux" else "solution.py"
+    name = "solution.ts" if ex["kind"] == "ts" else "solution.py"
     return {"name": name, "content": (ex["src"] / name).read_text()}
 
 
 @app.get("/api/exercise/{ex_id:path}")
 async def exercise(ex_id: str):
     ex = _ex(ex_id)
-    try:
-        ws = await run_in_threadpool(gym.prepare, ex, False)
-    except Exception:  # Linux missions need Docker; gym.ensure_container exits when it's down
-        raise HTTPException(503, "The Linux sandbox needs Docker. Start Docker Desktop and reload.")
+    ws = await run_in_threadpool(gym.prepare, ex, False)
     gym.set_state("current", ex["id"])
-    files = []
-    if ex["kind"] == "pytest":
-        names = sorted((p for p in ws.glob("*.py")), key=lambda p: (p.name != EDITABLE, p.name.startswith("test_"), p.name))
-        files = [{"name": p.name, "content": p.read_text(), "editable": p.name == EDITABLE} for p in names]
+    editable = gym.EDITABLE[ex["kind"]]
+    is_test = lambda p: p.name.startswith("test_") or p.name.endswith(".test.ts")  # noqa: E731
+    names = sorted((p for p in ws.glob("*.[pt][ys]")), key=lambda p: (p.name != editable, is_test(p), p.name))
+    files = [{"name": p.name, "content": p.read_text(), "editable": p.name == editable} for p in names]
     meta = ex["meta"]
     return {"id": ex["id"], "track": ex["track"], "kind": ex["kind"], "title": meta["title"],
             "concepts": meta.get("concepts", []), "lesson": (ex["src"] / "lesson.md").read_text(),
             "predict": meta.get("predict"), "followup": meta.get("followup"), "files": files,
+            "hints": meta.get("hints", []), "resources": meta.get("resources", []),
             **_status(ex["id"], gym.progress(), dt.date.today().isoformat())}
 
 
@@ -104,7 +94,7 @@ class FileBody(BaseModel):
 @app.put("/api/exercise/{ex_id:path}/file")
 def save(ex_id: str, body: FileBody):
     ex = _ex(ex_id)
-    (gym.ws(ex) / EDITABLE).write_text(body.content)
+    (gym.ws(ex) / gym.EDITABLE[ex["kind"]]).write_text(body.content)
     return {"ok": True}
 
 
@@ -132,58 +122,6 @@ async def tutor(ex_id: str, mode: str):
     if mode == "review" and not ok:
         return {"text": "Make it pass first, then ask for a review."}
     return {"text": await run_in_threadpool(ask, mode, ex, gym.ws(ex), output)}
-
-
-@app.websocket("/api/terminal")
-async def terminal(sock: WebSocket):
-    """Bridge xterm.js <-> `docker exec -it` through a real PTY (so colors, vim, Ctrl-C and resize work)."""
-    await sock.accept()
-    try:
-        await run_in_threadpool(gym.ensure_container)
-    except BaseException as e:  # ensure_container raises typer.Exit when Docker is down
-        await sock.send_text(f"\r\nCould not start the Linux sandbox ({e!r}). Is Docker running?\r\n")
-        await sock.close()
-        return
-    pid, fd = pty.fork()
-    if pid == 0:  # child: become the docker client attached to this PTY
-        os.execvp("docker", ["docker", "exec", "-it", "-u", "learner", "-w", "/home/learner",
-                             "-e", "TERM=xterm-256color", gym.CONTAINER, "bash", "-l"])
-    loop = asyncio.get_running_loop()
-    out: asyncio.Queue[bytes] = asyncio.Queue()
-
-    def readable():
-        try:
-            out.put_nowait(os.read(fd, 65536))
-        except OSError:
-            out.put_nowait(b"")
-
-    loop.add_reader(fd, readable)
-
-    async def pump():
-        while data := await out.get():
-            await sock.send_bytes(data)
-        await sock.close()
-
-    pump_task = asyncio.create_task(pump())
-    try:
-        while True:
-            msg = await sock.receive_text()
-            if msg.startswith("\x00resize:"):  # control message from the client: "\0resize:<cols>x<rows>"
-                cols, rows = map(int, msg[8:].split("x"))
-                fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack("HHHH", rows, cols, 0, 0))
-            else:
-                os.write(fd, msg.encode())
-    except (WebSocketDisconnect, RuntimeError, OSError):
-        pass
-    finally:
-        loop.remove_reader(fd)
-        pump_task.cancel()
-        try:
-            os.kill(pid, signal.SIGHUP)
-            os.waitpid(pid, 0)
-        except (ProcessLookupError, ChildProcessError):
-            pass
-        os.close(fd)
 
 
 dist = gym.ROOT / "web" / "dist"

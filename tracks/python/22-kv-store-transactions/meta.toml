@@ -1,5 +1,24 @@
 title = "Design interview: key-value store with transactions"
 concepts = ["undo log", "nested transactions", "O(1) secondary index", "Counter", "sentinel values", "invariants"]
+hints = [
+  "Keep one live `dict` that is always the current state, so `get` is trivial. Transactions don't hold copies of the data; each one only remembers what it needs to undo. `count` reads a second dict (value -> how many keys) that you keep in sync.",
+  "Use a stack (list) of undo logs, one dict per open `begin`. Before the first write to a key inside the innermost transaction, record its original value with `setdefault`, using a sentinel object (not `None`) for 'did not exist'. `rollback` pops only the innermost log and writes the originals back; `commit` just clears the whole stack.",
+  "Route every mutation, including the rollback replay, through one private `_write(key, value_or_sentinel)` that decrements the old value's count and increments the new one; that is what stops `count` drifting on overwrites, same-value sets and restores. `delete` of a missing key must not touch the log. Raise `NoTransactionError` when the stack is empty.",
+]
+
+[[resources]]
+title = "Python docs: collections.Counter"
+url = "https://docs.python.org/3/library/collections.html#collections.Counter"
+note = "A convenient value -> count index; missing values read as 0."
+
+[[resources]]
+title = "Refactoring Guru: Memento"
+url = "https://refactoring.guru/design-patterns/memento"
+note = "The undo-log idea: save just enough of the previous state to restore it."
+
+[[resources]]
+title = "Wikipedia: Undo log (rollback in databases)"
+url = "https://en.wikipedia.org/wiki/Rollback_(data_management)"
 
 [predict]
 question = "begin; set a=1; begin; set a=2; commit. What is the state afterwards?"

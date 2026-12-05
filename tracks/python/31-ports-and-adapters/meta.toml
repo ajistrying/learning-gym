@@ -1,0 +1,32 @@
+title = "Ports and adapters (hexagonal architecture)"
+concepts = ["ports and adapters", "hexagonal architecture", "dependency rule", "fakes", "contract tests", "composition root"]
+hints = [
+    "List what the legacy function touches outside pure Python: the database (find, insert), the output (print), the id source (uuid). Each becomes a constructor argument of SignUp, typed by a Protocol.",
+    "SignUp.__call__ is the legacy body with `conn.execute(...)` replaced by `self.users.get_by_email(...)` / `self.users.add(...)` and `print` replaced by `self.notifier.send(...)`. The `new_id` default can be `lambda: uuid.uuid4().hex`.",
+    "SqliteUserRepository: run `create table if not exists ...` in `__init__`, `select ... where email = ?` in get_by_email (build `User(*row)`), and wrap the insert in `with self.conn:` so it commits.",
+]
+
+[[resources]]
+title = "Alistair Cockburn: Hexagonal Architecture"
+url = "https://alistair.cockburn.us/hexagonal-architecture/"
+note = "The original article that named ports and adapters."
+
+[[resources]]
+title = "Cosmic Python, ch. 2: Repository Pattern"
+url = "https://www.cosmicpython.com/book/chapter_02_repository.html"
+note = "Ports and adapters in Python, with a fake repository for tests."
+
+[[resources]]
+title = "Cosmic Python, ch. 4: Service Layer"
+url = "https://www.cosmicpython.com/book/chapter_04_service_layer.html"
+note = "Use cases (like SignUp) as the orchestration layer between entrypoints and the domain."
+
+[predict]
+question = "You switch from SQLite to Postgres. In a well-built hexagonal app, what changes?"
+choices = ["SignUp and its tests", "A new PostgresUserRepository adapter and one line in the composition root; the core and its tests are untouched", "Every Protocol"]
+answer = 1
+why = "The core depends only on the UserRepository port. A new adapter plugs into the same port, and the contract tests tell you it behaves like the old one."
+
+[followup]
+question = "The welcome email fails after the user was saved. What are your options, and what does the next exercise add?"
+answer = "Right now the user exists but got no email. Options: send first and save after (then a save failure sends an email for a non-user), retry the notification, or record a 'UserSignedUp' event inside the same transaction and send emails from it after commit (the outbox idea). 32-domain-events-uow builds the event + unit-of-work part."

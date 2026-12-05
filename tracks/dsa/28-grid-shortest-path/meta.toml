@@ -1,6 +1,31 @@
 title = "Shortest path in a maze (BFS)"
 concepts = ["BFS layers", "unweighted shortest path", "distance map", "multi-source BFS"]
 pattern = "BFS shortest path"
+hints = [
+  "With equal step costs, BFS reaches cells in rings of increasing distance, so the first time a cell is reached is via a shortest route.",
+  "Use `collections.deque` and a `dist` grid initialised to -1. Set dist on enqueue (that doubles as visited), popleft, and push the 4 open in-bound neighbors with dist + 1.",
+  "Write one BFS that takes a list of sources: shortest_steps uses [start] and reads dist at goal (-1 if unreached, 0 if start == goal); distance_to_nearest_exit seeds every 'E' at distance 0 and returns the dist grid (walls stay -1).",
+]
+
+[[resources]]
+title = "cp-algorithms: Breadth First Search"
+url = "https://cp-algorithms.com/graph/breadth-first-search.html"
+note = "BFS for shortest paths in unweighted graphs, including multi-source start."
+
+[[resources]]
+title = "VisuAlgo: Graph Traversal (BFS)"
+url = "https://visualgo.net/en/dfsbfs"
+note = "Watch BFS expand ring by ring."
+
+[[resources]]
+title = "Python docs: collections.deque"
+url = "https://docs.python.org/3/library/collections.html#collections.deque"
+note = "popleft is O(1); list.pop(0) is O(n)."
+
+[[resources]]
+title = "MIT 6.006 Lecture 9: Breadth-First Search"
+url = "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-9-breadth-first-search/"
+note = "Why BFS levels equal shortest-path distances."
 
 [predict]
 question = "Why does BFS (and not DFS) give shortest paths in an unweighted grid?"

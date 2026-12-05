@@ -1,0 +1,36 @@
+title = "Refactoring kata: flag arguments and long parameter lists"
+concepts = ["remove flag argument", "introduce parameter object", "keyword-only arguments", "validation in __post_init__", "long parameter list"]
+hints = [
+    "Which parameters describe *what to export* (shared by both formats) and which one picks *how*? The first group becomes the dataclass; the `as_csv` flag becomes two function names.",
+    "`ExportOptions` validates in `__post_init__`. `select_rows` copies the rows (`list(rows)` or `sorted`) before sorting, so the caller's list is untouched. Slicing with `[:None]` keeps everything.",
+    "Both formatters start with `select_rows(rows, options)` and build their lines from `options.columns`. Put `*` before `header` in `to_csv`'s signature to make it keyword-only.",
+]
+
+[[resources]]
+title = "Martin Fowler: Flag Argument"
+url = "https://martinfowler.com/bliki/FlagArgument.html"
+note = "Why a boolean that selects behaviour should become separate functions, and when it's OK."
+
+[[resources]]
+title = "Refactoring.Guru: Introduce Parameter Object"
+url = "https://refactoring.guru/introduce-parameter-object"
+note = "The mechanics, and the benefit of moving behaviour onto the new object."
+
+[[resources]]
+title = "Refactoring.Guru: Long Parameter List smell"
+url = "https://refactoring.guru/smells/long-parameter-list"
+
+[[resources]]
+title = "PEP 3102: Keyword-Only Arguments"
+url = "https://peps.python.org/pep-3102/"
+note = "The `*` separator that forces call sites to name an option."
+
+[predict]
+question = "Why put `descending without sort_by` validation in ExportOptions.__post_init__ instead of in to_csv and to_markdown?"
+choices = ["It runs faster", "It is checked once, where the options are created, so every consumer can trust any ExportOptions it receives", "Dataclasses require it"]
+answer = 1
+why = "An invalid object can't exist, so no function has to re-check it. With loose parameters, every function repeats (or forgets) the same checks."
+
+[followup]
+question = "A teammate adds `pretty: bool` to to_markdown to align columns. Flag smell or fine?"
+answer = "Ask whether callers pass it as a literal to pick a behaviour (`to_markdown(rows, o, pretty=True)` everywhere): that's a hidden second function, consider `to_markdown_aligned`. If it's a real per-call setting coming from config or user input, keep it but keyword-only, or move it into an options object for that format."

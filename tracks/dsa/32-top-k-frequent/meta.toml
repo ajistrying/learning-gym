@@ -1,6 +1,26 @@
 title = "Top k: frequent words and kth largest"
 concepts = ["heap of size k", "heapq", "O(n log k)", "tie-breaking with tuples"]
 pattern = "heaps / top-k"
+hints = [
+  "Keep only the k best seen so far in a MIN-heap: its root is the weakest of your top k, so it is the one a better newcomer replaces.",
+  "kth_largest: push the first k numbers (or heapify them); for each later x, if x > heap[0], heapq.heapreplace(heap, x). The answer is heap[0]. Duplicates count separately.",
+  "top_k_frequent: count with collections.Counter, then pick by key (-count, word), e.g. heapq.nsmallest(k, counts, key=lambda w: (-counts[w], w)). That orders higher counts first and alphabetical on ties; k larger than the number of distinct words just returns them all.",
+]
+
+[[resources]]
+title = "Python docs: heapq"
+url = "https://docs.python.org/3/library/heapq.html"
+note = "heappush/heapreplace/nsmallest/nlargest and the key argument."
+
+[[resources]]
+title = "Python docs: collections.Counter"
+url = "https://docs.python.org/3/library/collections.html#collections.Counter"
+note = "Counting words in one line."
+
+[[resources]]
+title = "Partial sorting (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Partial_sorting"
+note = "Why a size-k heap gives O(n log k) for top-k selection."
 
 [predict]
 question = "To find the k largest of n numbers, you keep a MIN-heap of size k. Why a min-heap and not a max-heap?"

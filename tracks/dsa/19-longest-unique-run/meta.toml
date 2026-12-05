@@ -1,6 +1,21 @@
 title = "Longest run without repeats"
 concepts = ["sliding window", "variable-size window", "last-seen index map", "O(n) amortized"]
 pattern = "sliding window"
+hints = [
+  "If a window has no repeats, every smaller window inside it is also fine, so the left edge never has to move backwards. Grow right one char at a time; move left only to restore validity.",
+  "Keep `last_seen[ch]` = latest index of ch. When the new character was last seen at index p with p >= left, jump `left = p + 1`.",
+  "The `>= left` check is the whole trick: in 'abba' the final a was last seen at 0 but left is already 2, so left must not move back. After updating last_seen[ch] = right, best = max(best, right - left + 1). Empty string returns 0. One pass: the test uses 50,000 chars.",
+]
+
+[[resources]]
+title = "NeetCode roadmap (Sliding Window)"
+url = "https://neetcode.io/roadmap"
+note = "'Longest Substring Without Repeating Characters' in the Sliding Window node is this problem, with a free video."
+
+[[resources]]
+title = "Python docs: time complexity of dict"
+url = "https://docs.python.org/3/builtins/time-complexity.html#dict-frozendict"
+note = "Why the last_seen lookup and update are O(1) on average."
 
 [predict]
 question = "Window 'abc' is valid and the next char is 'b'. Where should the left edge of the window jump to?"

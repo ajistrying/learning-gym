@@ -1,8 +1,0 @@
-title = "Git from the shell: history and branches"
-concepts = ["git log -p", "git show", "git switch -c", "git commit -am", "secrets in history"]
-
-[predict]
-question = "A password was committed, then deleted in the next commit. Is it gone?"
-choices = ["Yes, the file no longer exists", "No: every commit is still in history; anyone with a clone can read it with git log -p", "Only on the remote"]
-answer = 1
-why = "Deleting creates a new commit; the old ones are untouched. The only real fix is to rotate the secret (and optionally rewrite history with git filter-repo)."

@@ -1,5 +1,25 @@
 title = "Layered app, part 1: a pure domain core"
 concepts = ["domain model", "layered architecture", "money as integer cents", "Decimal parsing", "validation in __post_init__", "pure functions"]
+hints = [
+  "Everything here is pure: no files, no printing. Put the rules in the types (`Expense` validates itself) and keep money as integer cents from the moment text is parsed.",
+  "In `__post_init__` of a frozen dataclass, assignment raises, so normalise with `object.__setattr__(self, \"category\", ...)`. Parse amounts with `Decimal(text.strip())`, turning `InvalidOperation` into `ValueError`, and reject `not value.is_finite()` before comparing (comparing NaN raises).",
+  "Two decimals at most: `cents = value * 100` must equal `cents.to_integral_value()`. `format_amount` is `f\"{cents // 100}.{cents % 100:02d}\"`. `parse_month` splits on `-`, needs exactly two int parts (unpacking catches `2026` and `2026-1-1`) and a month in 1..12. `by_category` returns `dict(sorted(...))`.",
+]
+
+[[resources]]
+title = "Python docs: decimal (quick-start tutorial)"
+url = "https://docs.python.org/3/library/decimal.html#quick-start-tutorial"
+note = "Exact decimal arithmetic, `InvalidOperation`, special values like NaN and Infinity, and `is_finite()`."
+
+[[resources]]
+title = "Python docs: dataclasses __post_init__"
+url = "https://docs.python.org/3/library/dataclasses.html#post-init-processing"
+note = "See also 'Frozen instances' on the same page for why `object.__setattr__` is needed."
+
+[[resources]]
+title = "Cosmic Python, chapter 1: Domain Modeling"
+url = "https://www.cosmicpython.com/book/chapter_01_domain_model"
+note = "Value objects and a domain core with no I/O."
 
 [predict]
 question = "Why store money as integer cents rather than float euros?"

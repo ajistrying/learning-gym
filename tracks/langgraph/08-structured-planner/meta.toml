@@ -1,5 +1,25 @@
 title = "Structured output: a planner node"
 concepts = ["with_structured_output", "Pydantic schema", "structured output via tool calling", "validating model output", "plan state"]
+hints = [
+  "You want the model to return data (a list of steps), not prose. Describe that shape as a Pydantic class and let LangChain force the model to fill it in; then clean the result before it reaches state.",
+  "`class Plan(BaseModel)` with a docstring and `steps: list[str] = Field(description=...)`. In `make_planner`, create `planner = model.with_structured_output(Plan)` once (outside the inner node function), then call `planner.invoke([SystemMessage(PLANNER_PROMPT), HumanMessage(state[\"question\"])])`; it returns a `Plan` instance.",
+  "Clean with `[s.strip() for s in result.steps if s.strip()][:max_steps]` and return `{\"plan\": steps or [state[\"question\"]]}` so an all-blank plan falls back to the question. `build_graph` is `START -> planner -> END` over `State`. The class must be named `Plan`: the fake model answers with a tool call of that name.",
+]
+
+[[resources]]
+title = "LangChain docs: Models (structured output)"
+url = "https://docs.langchain.com/oss/python/langchain/models#structured-output"
+note = "`with_structured_output` with a Pydantic schema, and how it uses tool calling under the hood."
+
+[[resources]]
+title = "Pydantic docs: Fields"
+url = "https://pydantic.dev/docs/validation/latest/concepts/fields/"
+note = "How `Field(description=...)` ends up in the JSON schema the model sees."
+
+[[resources]]
+title = "Claude docs: Controlling Claude's output (forcing tool use)"
+url = "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#forcing-tool-use"
+note = "The provider feature that makes 'structured output = a forced tool call' work."
 
 [predict]
 question = "How does `model.with_structured_output(Plan)` usually get a Plan object out of a chat model?"

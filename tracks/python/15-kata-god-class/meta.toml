@@ -1,5 +1,24 @@
 title = "Smell kata: break up a god class"
 concepts = ["single responsibility", "god class", "cohesion", "refactoring under tests", "value objects"]
+hints = [
+  "List the four reasons `SalesManager` changes (CSV format, statistics, report layout, storage). Each becomes its own function, and a frozen `Sale` dataclass replaces the row dicts that flow between them.",
+  "Move the bodies almost verbatim: `parse_sales` is the old `__init__` returning `list[Sale]`, `total`/`by_region`/`top_product` take the list and use attribute access instead of string keys, and `render_report` calls them. The tests patch `open` and `Path.write_text`, so only `save_report` may write.",
+  "Keep the exact formatting (`:.2f`, two-space indent, trailing `\"\\n\"`) and the tie-break `key=lambda kv: (-kv[1], kv[0])` for `top_product`. `by_region` returns `dict(sorted(...))` so keys come out alphabetically. Delete the class at the end; the test checks it is gone.",
+]
+
+[[resources]]
+title = "Refactoring Guru: Large Class"
+url = "https://refactoring.guru/smells/large-class"
+note = "The smell and its treatments (Extract Class, Extract Method)."
+
+[[resources]]
+title = "Refactoring Guru: Extract Method"
+url = "https://refactoring.guru/extract-method"
+
+[[resources]]
+title = "Robert C. Martin: The Single Responsibility Principle"
+url = "https://blog.cleancoder.com/uncle-bob/2014/05/08/SingleReponsibilityPrinciple.html"
+note = "'Gather together the things that change for the same reasons.'"
 
 [predict]
 question = "Which question best reveals that a class has too many responsibilities?"

@@ -1,5 +1,28 @@
 title = "Messages and add_messages"
 concepts = ["MessagesState", "add_messages", "message ids", "replace by id", "RemoveMessage", "HumanMessage/AIMessage"]
+hints = [
+  "`add_messages` treats a returned message with an id that already exists as a replacement, and `RemoveMessage(id=...)` as a deletion. So 'edit' and 'forget' are both just updates you return; you never touch the existing list.",
+  "`redact`: build `HumanMessage(\"[redacted]\", id=m.id)` for each `HumanMessage` with `\"password\" in m.content.lower()`; an empty list is a valid update. `respond`: walk `reversed(state[\"messages\"])` to find the last `HumanMessage` (the graph has already applied the redaction by then).",
+  "`trim`: `[RemoveMessage(id=m.id) for m in state[\"messages\"][:-KEEP]]` (slicing gives `[]` when there are 4 or fewer). Wire `StateGraph(MessagesState)` as `START -> redact -> respond -> trim -> END`. Tuples like `(\"user\", \"...\")` in the input are converted and given ids by the reducer, which is why the replacement by id works end to end.",
+]
+
+[[resources]]
+title = "LangGraph docs: Working with messages in graph state"
+url = "https://docs.langchain.com/oss/python/langgraph/graph-api#working-with-messages-in-graph-state"
+note = "Why add_messages upserts by id, and MessagesState."
+
+[[resources]]
+title = "LangGraph docs: Delete messages"
+url = "https://docs.langchain.com/oss/python/langgraph/add-memory#delete-messages"
+note = "RemoveMessage with add_messages, the mechanism behind `trim`."
+
+[[resources]]
+title = "LangChain docs: Messages"
+url = "https://docs.langchain.com/oss/python/langchain/messages#message-types"
+
+[[resources]]
+title = "LangChain Academy (module 2): trim-filter-messages notebook"
+url = "https://github.com/langchain-ai/langchain-academy/blob/main/module-2/trim-filter-messages.ipynb"
 
 [predict]
 question = "The state has messages [h1, a1] (ids 'h1', 'a1'). A node returns {\"messages\": [HumanMessage('x', id='h1')]}. Result?"

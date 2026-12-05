@@ -1,0 +1,26 @@
+title = "Unions and narrowing"
+concepts = ["union types", "typeof / in / instanceof narrowing", "control-flow analysis", "unknown vs any"]
+hints = [
+  "Each branch of an `if` narrows the type for the code inside it. Hover a variable in the editor after a `typeof` check to see its narrowed type.",
+  "For `formatValue`, check `typeof value === \"number\"` first, then `Array.isArray(value)`, then `value instanceof Date`; whatever is left is a string.",
+  "`area` can't use typeof (both shapes are objects). Use the `in` operator: `if (\"radius\" in shape)` narrows to `Circle`.",
+]
+
+[[resources]]
+title = "TypeScript Handbook: Narrowing"
+url = "https://www.typescriptlang.org/docs/handbook/2/narrowing.html"
+note = "The whole chapter is the lesson: typeof, truthiness, in, instanceof, control flow."
+
+[[resources]]
+title = "TypeScript Handbook: Everyday Types (union types)"
+url = "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#union-types"
+
+[predict]
+question = "Given `function f(x: string | number) { if (typeof x === \"string\") return x.length; return x.toFixed(2) }`, what is the type of `x` on the last line?"
+choices = ["string | number", "number", "any"]
+answer = 1
+why = "The `return` inside the string branch means control only reaches the last line when `x` is not a string. TypeScript's control-flow analysis narrows it to `number`."
+
+[followup]
+question = "Why prefer `unknown` over `any` for a value you haven't checked yet?"
+answer = "`any` switches the checker off: every property access and call compiles and fails at runtime. `unknown` forces you to narrow (typeof, in, a type guard) before you use it, so the check lives in exactly one place and everything after it is typed."

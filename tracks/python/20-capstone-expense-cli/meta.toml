@@ -1,5 +1,29 @@
 title = "Capstone: an expense tracker CLI, wired properly"
 concepts = ["argparse subcommands", "composition root", "dependency injection", "repository Protocol", "testing through the public interface", "capsys", "tmp_path"]
+hints = [
+  "Build the repositories first (they mirror the previous lessons), then a parser, then one small function per command. `main` only parses, picks the repository, dispatches, and turns a `ValueError` into `error: ...` on stderr plus exit code 1.",
+  "argparse: a global `--db` with default `expenses.json` on the main parser, then `add_subparsers(dest=\"command\", required=True)`; `add` takes `amount`, `category`, an optional `description` (`nargs=\"?\", default=\"\"`) and `--date`. Call `parse_args(argv)` with the given list, and only build `JsonExpenseRepository(args.db)` when `repo is None`.",
+  "JSON: write `asdict(e)` rows with `json.dumps(..., default=date.isoformat)` and read back with `date.fromisoformat(r[\"spent_on\"])`; `next_id` is `max(ids, default=0) + 1`. Output details: `list` uses `.rstrip()` so no trailing space without a description, filters on `args.category.strip().lower()`, and `summary --month` goes through `parse_month` so a bad month becomes exit code 1.",
+]
+
+[[resources]]
+title = "Python docs: argparse sub-commands"
+url = "https://docs.python.org/3/library/argparse.html#subcommands"
+note = "`add_subparsers(dest=..., required=True)` and per-command arguments."
+
+[[resources]]
+title = "Python docs: Argparse tutorial"
+url = "https://docs.python.org/3/howto/argparse.html"
+
+[[resources]]
+title = "pytest docs: capturing stdout/stderr with capsys"
+url = "https://docs.pytest.org/en/stable/how-to/capture-stdout-stderr.html"
+note = "How the tests read what `main` printed to stdout and stderr."
+
+[[resources]]
+title = "Cosmic Python, chapter 4: Service Layer"
+url = "https://www.cosmicpython.com/book/chapter_04_service_layer"
+note = "Thin entrypoint, logic in the core, wiring in one place."
 
 [predict]
 question = "Your tests call `main(['add', '12.50', 'food'], repo=InMemoryExpenseRepository(), today=lambda: date(2026, 3, 5))`. What makes that possible?"

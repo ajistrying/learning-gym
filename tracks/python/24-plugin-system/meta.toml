@@ -1,5 +1,28 @@
 title = "Design interview: plugin system and command dispatcher"
 concepts = ["registry pattern", "class decorators", "Protocol", "dependency injection by signature", "open/closed principle", "inspect.signature"]
+hints = [
+  "Split it in two: a `Registry` that only maps names to classes (filled by a decorator), and a `Dispatcher` that holds services, parses a line, looks up the class, builds it, and calls `run`. Neither knows any concrete command.",
+  "`register(name)` returns an inner `decorator(cls)` that checks for duplicates (`ValueError`), stores `cls`, and returns `cls` itself. `get` turns a `KeyError` into `UnknownCommandError` whose message includes the name and `', '.join(self.names())`. In `dispatch`, `shlex.split(line)` handles quotes; an empty token list means `ValueError`.",
+  "Build the command with `inspect.signature(cls).parameters` and pass only `{k: v for k, v in self.services.items() if k in params}`; extra services are ignored, and a missing required one makes the call `cls(**kwargs)` raise `TypeError` by itself. Decorate `EchoCommand` with `@registry.register(\"echo\")` and `NowCommand` with `\"now\"` (it stores `clock` and returns `self.clock().isoformat()`).",
+]
+
+[[resources]]
+title = "Python docs: inspect.signature"
+url = "https://docs.python.org/3/library/inspect.html#inspect.signature"
+note = "Read the 'Introspecting callables with the Signature object' section; `signature(cls)` describes `__init__` minus `self`."
+
+[[resources]]
+title = "Python docs: shlex.split"
+url = "https://docs.python.org/3/library/shlex.html#shlex.split"
+
+[[resources]]
+title = "Refactoring Guru: Command"
+url = "https://refactoring.guru/design-patterns/command"
+
+[[resources]]
+title = "Python Packaging Guide: Creating and discovering plugins"
+url = "https://packaging.python.org/en/latest/guides/creating-and-discovering-plugins/"
+note = "For the entry-points follow-up question."
 
 [predict]
 question = "`@registry.register(\"echo\")` sits above `class EchoCommand`. What must `register` return so that `EchoCommand` is still usable afterwards?"

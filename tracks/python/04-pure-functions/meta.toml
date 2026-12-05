@@ -1,5 +1,25 @@
 title = "Functions first: pure core, I/O at the edges"
 concepts = ["pure functions", "side effects", "functional core / imperative shell", "testability"]
+hints = [
+  "Read `report` and label every line: reading, parsing, computing, printing. Each label becomes one function, and only `run` gets the reading and printing.",
+  "The tests replace `open` and `print` with functions that raise, so `parse_scores`, `averages` and `format_report` must take data in and return data out. `parse_scores` takes any iterable of lines (a list in tests), not a path.",
+  "Sort with `key=lambda r: (-r[1], r[0])` after rounding to 1 decimal; `format_report` is `\"\\n\".join(f\"{name}: {avg:.1f}\" ...)` (empty list gives `\"\"`). `run` does `Path(path).read_text().splitlines()`, pipes through the three functions, prints once and returns the string.",
+]
+
+[[resources]]
+title = "Cosmic Python, chapter 3: On Coupling and Abstractions"
+url = "https://www.cosmicpython.com/book/chapter_03_abstractions"
+note = "Refactors a file-syncing script into a pure core plus an I/O shell, the same move as this exercise."
+
+[[resources]]
+title = "Python HOWTO: Functional Programming"
+url = "https://docs.python.org/3/howto/functional.html"
+note = "Read the opening sections for why side-effect-free functions are easier to test and compose."
+
+[[resources]]
+title = "Gary Bernhardt: Functional Core, Imperative Shell"
+url = "https://www.destroyallsoftware.com/screencasts/catalog/functional-core-imperative-shell"
+note = "The short talk that named the pattern."
 
 [predict]
 question = "Which of these is a pure function?"

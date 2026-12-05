@@ -23,10 +23,11 @@ load_dotenv(ROOT / ".env")  # ANTHROPIC_API_KEY for the tutor; real env vars win
 TRACKS = ROOT / "tracks"
 WORKSPACE = ROOT / "workspace"
 DB_PATH = ROOT / ".gym" / "progress.db"
-TRACK_ORDER = ["python", "dsa", "linux", "langgraph"]
+TRACK_ORDER = ["python", "typescript", "dsa", "langgraph"]
 INTERVALS = [1, 3, 7, 21, 60]  # days until the next cold re-solve, per successful solve
-CONTAINER = "gym-linux"
-HIDDEN = {"solution.py", "solution.sh", "setup.sh", "check.sh", "meta.toml", "__pycache__"}
+HIDDEN = {"solution.py", "solution.ts", "meta.toml", "__pycache__"}
+EDITABLE = {"pytest": "exercise.py", "ts": "exercise.ts"}
+TSC = ROOT / "node_modules" / ".bin" / "tsc"
 
 app = typer.Typer(no_args_is_help=True, add_completion=False, help=__doc__)
 con = Console()
@@ -42,7 +43,7 @@ def exercises(track: str | None = None) -> list[dict]:
         for d in sorted(p for p in (TRACKS / t).glob("*") if p.is_dir() and (p / "meta.toml").exists()):
             meta = tomllib.loads((d / "meta.toml").read_text())
             out.append({"id": f"{t}/{d.name}", "track": t, "src": d, "meta": meta,
-                        "kind": "linux" if t == "linux" else "pytest"})
+                        "kind": "ts" if t == "typescript" else "pytest"})
     return out
 
 
@@ -63,13 +64,6 @@ def prepare(ex: dict, fresh: bool) -> Path:
         shutil.rmtree(dst)
     if not dst.exists():
         shutil.copytree(ex["src"], dst, ignore=shutil.ignore_patterns(*HIDDEN))
-    if ex["kind"] == "linux":
-        ensure_container()
-        # setup re-randomises the mission, so run it once per container (or on reset), not on every open
-        marker = "/root/.gym-ready/" + ex["id"].replace("/", "_")
-        if fresh or subprocess.run(["docker", "exec", CONTAINER, "test", "-e", marker]).returncode:
-            sh(ex["src"] / "setup.sh", user="root")
-            subprocess.run(["docker", "exec", CONTAINER, "sh", "-c", f"mkdir -p /root/.gym-ready && touch {marker}"])
     return dst
 
 
@@ -117,32 +111,29 @@ def progress() -> dict[str, tuple]:
 
 # ---------- grading ----------
 
-def sh(script: Path, user: str = "root") -> subprocess.CompletedProcess:
-    return subprocess.run(["docker", "exec", "-i", "-u", user, "-w", "/home/learner", CONTAINER, "bash", "-s"],
-                          stdin=script.open(), capture_output=True, text=True)
-
-
-def ensure_container(name: str = CONTAINER) -> None:
-    if subprocess.run(["docker", "info"], capture_output=True).returncode:
-        con.print("[red]Docker is not running. Start Docker Desktop and retry.[/]")
-        raise typer.Exit(1)
-    if subprocess.run(["docker", "image", "inspect", CONTAINER], capture_output=True).returncode:
-        con.print("Building the Linux sandbox image (one time)...")
-        subprocess.run(["docker", "build", "-t", CONTAINER, str(ROOT / "linux")], check=True)
-    running = subprocess.run(["docker", "inspect", "-f", "{{.State.Running}}", name], capture_output=True, text=True)
-    if running.stdout.strip() != "true":
-        subprocess.run(["docker", "rm", "-f", name], capture_output=True)
-        subprocess.run(["docker", "run", "-d", "--name", name, "--hostname", "penguin", CONTAINER,
-                        "sleep", "infinity"], check=True, capture_output=True)
-
-
 def grade(ex: dict, where: Path) -> tuple[bool, str]:
-    if ex["kind"] == "linux":
-        ensure_container()
-        r = sh(ex["src"] / "check.sh")
-    else:
-        r = subprocess.run([sys.executable, "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider", "--no-header", "--color=no",
-                            "-W", "ignore::DeprecationWarning", "."], cwd=where, capture_output=True, text=True)
+    if ex["kind"] == "ts":
+        return grade_ts(where)
+    r = subprocess.run([sys.executable, "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider", "--no-header", "--color=no",
+                        "-W", "ignore::DeprecationWarning", "."], cwd=where, capture_output=True, text=True)
+    return r.returncode == 0, (r.stdout + r.stderr).strip()
+
+
+def grade_ts(where: Path) -> tuple[bool, str]:
+    """Type-check first (types are half the lesson), then run the tests with Node's built-in runner."""
+    if not TSC.exists():
+        return False, "TypeScript isn't installed: run `npm install` in the gym root."
+    files = sorted(p.name for p in where.glob("*.ts"))
+    r = subprocess.run([str(TSC), "--noEmit", "--strict", "--target", "es2023", "--module", "nodenext",
+                        "--allowImportingTsExtensions", "--erasableSyntaxOnly", "--noUncheckedIndexedAccess",
+                        "--typeRoots", str(ROOT / "node_modules" / "@types"), "--types", "node", "--pretty", "false",
+                        *files], cwd=where, capture_output=True, text=True)
+    if r.returncode:
+        return False, "Type errors:\n" + (r.stdout + r.stderr).strip()
+    r = subprocess.run(["node", "--test", "--test-reporter=spec", "--disable-warning=ExperimentalWarning",
+                        "--disable-warning=MODULE_TYPELESS_PACKAGE_JSON",
+                        *(p for p in files if p.endswith(".test.ts"))], cwd=where, capture_output=True, text=True,
+                       env={**os.environ, "NO_COLOR": "1"})
     return r.returncode == 0, (r.stdout + r.stderr).strip()
 
 
@@ -152,6 +143,10 @@ def show_lesson(ex: dict) -> None:
     m = ex["meta"]
     con.print(Panel(Markdown((ex["src"] / "lesson.md").read_text()),
                     title=f"[bold]{m['title']}[/]  ({ex['id']})", border_style="cyan"))
+    if res := m.get("resources"):
+        con.print("[bold]Read more:[/]")
+        for r in res:
+            con.print(f"  • {r['title']}: [link={r['url']}]{r['url']}[/]")
 
 
 def ask_predict(ex: dict) -> None:
@@ -167,10 +162,7 @@ def ask_predict(ex: dict) -> None:
 
 
 def where_to_work(ex: dict) -> None:
-    if ex["kind"] == "linux":
-        con.print("\nWork in the sandbox: [bold]gym shell[/]   then: [bold]gym check[/]")
-    else:
-        con.print(f"\nEdit [bold]{os.path.relpath(ws(ex) / 'exercise.py')}[/]   then: [bold]gym check[/] (or [bold]gym watch[/])")
+    con.print(f"\nEdit [bold]{os.path.relpath(ws(ex) / EDITABLE[ex['kind']])}[/]   then: [bold]gym check[/] (or [bold]gym watch[/])")
 
 
 def current() -> dict:
@@ -184,7 +176,7 @@ def current() -> dict:
 # ---------- commands ----------
 
 @app.command("list")
-def list_(track: str = typer.Argument(None, help="python | dsa | linux | langgraph")):
+def list_(track: str = typer.Argument(None, help="python | typescript | dsa | langgraph")):
     """List exercises and their status."""
     prog, today = progress(), dt.date.today().isoformat()
     t = Table("id", "title", "status", "next review")
@@ -211,7 +203,7 @@ def status():
 
 
 @app.command("next")
-def next_(track: str = typer.Argument(None, help="python | dsa | linux | langgraph")):
+def next_(track: str = typer.Argument(None, help="python | typescript | dsa | langgraph")):
     """Start the next thing: a due review first, else the first unsolved exercise."""
     prog, today = progress(), dt.date.today().isoformat()
     exs = exercises(track)
@@ -283,10 +275,7 @@ def check(ex_id: str = typer.Argument(None), quiet: bool = False) -> bool:
 def watch():
     """Re-run the check every time you save."""
     ex = current()
-    if ex["kind"] == "linux":
-        con.print("watch is for code exercises; use `gym check` for Linux.")
-        raise typer.Exit(1)
-    stamp = lambda: max(p.stat().st_mtime for p in ws(ex).rglob("*.py"))  # noqa: E731
+    stamp = lambda: max(p.stat().st_mtime for p in ws(ex).rglob("*.[pt][ys]"))  # noqa: E731
     last = 0.0
     con.print(f"Watching {ws(ex)} (Ctrl-C to stop)")
     while True:
@@ -307,17 +296,20 @@ def reset(ex_id: str = typer.Argument(None)):
 
 
 @app.command()
-def shell():
-    """Open a shell in the Linux sandbox."""
-    ensure_container()
-    subprocess.run(["docker", "exec", "-it", "-u", "learner", "-w", "/home/learner", CONTAINER, "bash", "-l"])
-
-
-@app.command()
-def hint():
-    """Ask the tutor for a nudge (not the answer)."""
-    from tutor import ask
+def hint(ai: bool = typer.Option(False, "--ai", help="ask the AI tutor instead of the written hints")):
+    """Reveal the next written hint (each call shows one more), or --ai for a tutor nudge."""
     ex = current()
+    hints = ex["meta"].get("hints", [])
+    if not ai and hints:
+        key = f"hints:{ex['id']}"
+        n = min(int(get_state(key) or 0) + 1, len(hints))
+        set_state(key, str(n))
+        for i, h in enumerate(hints[:n], 1):
+            con.print(f"[bold magenta]Hint {i}/{len(hints)}:[/] {h}")
+        if n == len(hints):
+            con.print("[dim]That's all the written hints. `gym hint --ai` asks the tutor about your code.[/]")
+        return
+    from tutor import ask
     ok, out = grade(ex, ws(ex))
     con.print(Markdown(ask("hint", ex, ws(ex), out)))
 
@@ -340,7 +332,7 @@ def validate(track: str = typer.Argument(None)):
     bad = []
     for ex in exercises(track):
         try:
-            problems = validate_linux(ex) if ex["kind"] == "linux" else validate_pytest(ex)
+            problems = validate_code(ex) + validate_meta(ex)
         except Exception as e:  # report and keep going so one broken exercise doesn't hide the rest
             problems = [repr(e)]
         con.print(("[green]ok  [/]" if not problems else "[red]BAD [/]") + ex["id"])
@@ -351,56 +343,63 @@ def validate(track: str = typer.Argument(None)):
         raise typer.Exit(1)
 
 
-def validate_pytest(ex: dict) -> list[str]:
-    problems = []
-    for f in ["lesson.md", "exercise.py", "solution.py", "test_exercise.py"]:
-        if not (ex["src"] / f).exists():
-            problems.append(f"missing {f}")
+def validate_code(ex: dict) -> list[str]:
+    ext = "ts" if ex["kind"] == "ts" else "py"
+    sol, test = f"solution.{ext}", ("exercise.test.ts" if ext == "ts" else "test_exercise.py")
+    problems = [f"missing {f}" for f in ["lesson.md", f"exercise.{ext}", sol, test] if not (ex["src"] / f).exists()]
     if problems:
         return problems
     with tempfile.TemporaryDirectory() as tmp:
         d = Path(tmp) / "ex"
-        shutil.copytree(ex["src"], d, ignore=shutil.ignore_patterns("solution.py", "meta.toml", "__pycache__"))
+        shutil.copytree(ex["src"], d, ignore=shutil.ignore_patterns(sol, "meta.toml", "__pycache__"))
+        (Path(tmp) / "package.json").write_text('{"type": "module"}')  # same module mode as the real workspace
         ok, out = grade(ex, d)
         if ok:
             problems.append("stub already passes")
-        shutil.copy(ex["src"] / "solution.py", d / "exercise.py")
+        shutil.copy(ex["src"] / sol, d / f"exercise.{ext}")
         ok, out = grade(ex, d)
         if not ok:
             problems.append("solution fails:\n" + out)
     return problems
 
 
-def validate_linux(ex: dict) -> list[str]:
-    problems = [f"missing {f}" for f in ["lesson.md", "setup.sh", "check.sh", "solution.sh"]
-                if not (ex["src"] / f).exists()]
-    if problems:
-        return problems
-    name = "gym-linux-validate"
-    ensure_container()  # makes sure the image exists
-    subprocess.run(["docker", "rm", "-f", name], capture_output=True)
-    subprocess.run(["docker", "run", "-d", "--name", name, "--hostname", "penguin", CONTAINER, "sleep", "infinity"],
-                   check=True, capture_output=True)
-    run = lambda f, u: subprocess.run(  # noqa: E731
-        ["docker", "exec", "-i", "-u", u, "-w", "/home/learner", name, "bash", "-s"],
-        stdin=(ex["src"] / f).open(), capture_output=True, text=True)
-    try:
-        if (r := run("setup.sh", "root")).returncode:
-            return ["setup.sh failed: " + r.stderr]
-        if run("check.sh", "root").returncode == 0:
-            problems.append("check passes before solving")
-        if (r := run("solution.sh", "learner")).returncode:
-            problems.append("solution.sh failed: " + r.stdout + r.stderr)
-        if (r := run("check.sh", "root")).returncode:
-            problems.append("check fails after solution: " + r.stdout + r.stderr)
-    finally:
-        subprocess.run(["docker", "rm", "-f", name], capture_output=True)
+def validate_meta(ex: dict) -> list[str]:
+    """Every exercise ships 2+ progressive hints and 1+ free reference link."""
+    m, problems = ex["meta"], []
+    if len(m.get("hints", [])) < 2:
+        problems.append("needs 2+ hints")
+    res = m.get("resources", [])
+    if not res:
+        problems.append("needs 1+ [[resources]]")
+    problems += [f"resource missing title/url: {r}" for r in res if not (r.get("title") and str(r.get("url", "")).startswith("https://"))]
     return problems
 
 
 @app.command()
+def links(track: str = typer.Argument(None)):
+    """Author tool: check every resource URL answers (HTTP < 400)."""
+    import concurrent.futures as cf
+    import urllib.request
+    def probe(url: str) -> str | None:
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (gym link checker)"})
+        try:
+            with urllib.request.urlopen(req, timeout=20) as r:
+                return None if r.status < 400 else str(r.status)
+        except Exception as e:
+            return repr(e)[:120]
+    urls = sorted({(r["url"], e["id"]) for e in exercises(track) for r in e["meta"].get("resources", [])})
+    with cf.ThreadPoolExecutor(16) as pool:
+        bad = [(u, i, err) for (u, i), err in zip(urls, pool.map(lambda x: probe(x[0]), urls)) if err]
+    for u, i, err in bad:
+        con.print(f"[red]BAD[/] {i}  {u}  {err}")
+    con.print(f"{len(urls) - len(bad)}/{len(urls)} links ok")
+    if bad:
+        raise typer.Exit(1)
+
+
+@app.command()
 def ui(port: int = 8765, open_browser: bool = True):
-    """Open the web UI (editor, terminal, progress)."""
+    """Open the web UI (editor, tests, progress)."""
     import threading
     import webbrowser
 

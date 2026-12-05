@@ -1,6 +1,21 @@
 title = "Merge and insert intervals"
 concepts = ["sort by start", "sweep", "overlap test", "touching endpoints"]
 pattern = "intervals"
+hints = [
+  "After sorting by start, an interval can only overlap the last merged one, never something earlier. One sweep is enough.",
+  "merge_intervals: for (s, e) in sorted(intervals): if out and s <= out[-1][1], replace the last with (last_start, max(last_end, e)); else append (s, e). `<=` because touching closed intervals merge.",
+  "insert_interval in one pass, no sort: copy intervals with end < new_start; absorb every interval with start <= new_end into new (min of starts, max of ends); append new; copy the rest. Don't forget the max (a [1,10] then [2,3] case), and don't mutate the input.",
+]
+
+[[resources]]
+title = "NeetCode roadmap (Intervals)"
+url = "https://neetcode.io/roadmap"
+note = "'Merge Intervals' and 'Insert Interval' have free videos in the Intervals node."
+
+[[resources]]
+title = "Python docs: Sorting Techniques"
+url = "https://docs.python.org/3/howto/sorting.html"
+note = "Sorting tuples sorts by start, then end; sorted() leaves the input alone."
 
 [predict]
 question = "After sorting by start, when does interval [s, e] overlap the last merged interval [ms, me]?"

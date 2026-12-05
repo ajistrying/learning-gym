@@ -1,13 +1,16 @@
+export type Kind = "pytest" | "ts"
 export type Status = { solved: boolean; attempts: number; due: string | null; review_due: boolean }
-export type ExerciseSummary = Status & { id: string; title: string; kind: "pytest" | "linux" }
+export type ExerciseSummary = Status & { id: string; title: string; kind: Kind }
 export type Module = { title: string; project: boolean; exercises: ExerciseSummary[] }
 export type Track = { id: string; title: string; blurb: string; modules: Module[] }
 export type Predict = { question: string; choices: string[]; answer: number; why?: string }
 export type Followup = { question: string; answer: string }
+export type Resource = { title: string; url: string; note?: string }
 export type FileEntry = { name: string; content: string; editable: boolean }
 export type Exercise = Status & {
-  id: string; track: string; kind: "pytest" | "linux"; title: string; concepts: string[]
+  id: string; track: string; kind: Kind; title: string; concepts: string[]
   lesson: string; predict?: Predict; followup?: Followup; files: FileEntry[]
+  hints: string[]; resources: Resource[]
 }
 export type CheckResult = { ok: boolean; output: string; next_review_days: number }
 

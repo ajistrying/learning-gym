@@ -1,6 +1,26 @@
 title = "Quicksort"
 concepts = ["partitioning", "pivot choice", "in-place sorting", "expected vs worst case", "randomization"]
 pattern = "sorting"
+hints = [
+  "Partition puts the pivot in its final sorted place, with smaller items left and the rest right; then the two sides are independent subproblems. The pivot choice decides whether that split is balanced.",
+  "Lomuto on a[lo..hi] inclusive: pivot = a[hi], i = lo; for j in lo..hi-1, if a[j] < pivot swap a[i], a[j] and i += 1; finally swap a[i], a[hi] and return i. It must touch only the given subrange.",
+  "quicksort: a helper on (lo, hi) that returns when lo >= hi; otherwise swap `a[random.randint(lo, hi)]` into hi, partition, and recurse on both sides. Recursing on the smaller side and looping on the larger keeps the stack shallow. Sorted and reverse-sorted inputs must not go quadratic; no sorted/.sort/heapq.",
+]
+
+[[resources]]
+title = "Quicksort: Lomuto partition scheme (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Quicksort#Lomuto_partition_scheme"
+note = "The exact partition pseudocode this exercise uses."
+
+[[resources]]
+title = "VisuAlgo: Sorting (Quick Sort)"
+url = "https://visualgo.net/en/sorting"
+note = "Pick 'Quick Sort' or 'Random Quick Sort' to watch partitioning."
+
+[[resources]]
+title = "Open Data Structures 11.1: Comparison-Based Sorting"
+url = "https://opendatastructures.org/ods-python/11_1_Comparison_Based_Sorti.html"
+note = "Quicksort with a random pivot and its expected O(n log n) analysis."
 
 [predict]
 question = "Quicksort always picks the LAST element as the pivot. What happens on an already-sorted list?"

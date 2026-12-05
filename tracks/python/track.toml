@@ -16,3 +16,13 @@ exercises = ["18","19","20"]
 [[module]]
 title = "Design interviews"
 exercises = ["21","22","23","24","25","26"]
+[[module]]
+title = "Refactoring katas II"
+exercises = ["27","28","29","30"]
+[[module]]
+title = "Architecture patterns"
+exercises = ["31","32","33"]
+[[module]]
+title = "Project: Order pipeline"
+project = true
+exercises = ["34","35","36","37"]

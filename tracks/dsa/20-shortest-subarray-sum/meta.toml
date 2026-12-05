@@ -1,6 +1,21 @@
 title = "Shortest stretch reaching a target sum"
 concepts = ["sliding window", "shrink while valid", "positive numbers", "minimum window"]
 pattern = "sliding window"
+hints = [
+  "All numbers are positive, so growing the window only raises the sum and shrinking it only lowers it. Once a window starting at `left` reaches the target, no longer window starting there can be better.",
+  "Variable-size sliding window: add nums[right] to a running total; then `while total >= target`, record right - left + 1, subtract nums[left], left += 1.",
+  "Initialise best to something impossible (e.g. len(nums) + 1 or infinity) and return 0 if it never changed. Both edges only move forward, so it is O(n) despite the inner while.",
+]
+
+[[resources]]
+title = "NeetCode roadmap (Sliding Window)"
+url = "https://neetcode.io/roadmap"
+note = "'Minimum Size Subarray Sum' is this exact problem; the node links a free video."
+
+[[resources]]
+title = "Amortized analysis (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Amortized_analysis"
+note = "The counting argument behind 'the inner while loop is still O(n) in total'."
 
 [predict]
 question = "Why does this sliding window need all numbers to be positive?"

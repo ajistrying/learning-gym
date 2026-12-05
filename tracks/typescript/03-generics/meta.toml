@@ -1,0 +1,31 @@
+title = "Generics and constraints"
+concepts = ["type parameters", "inference at call sites", "keyof and indexed access T[K]", "constraints with extends", "generic classes"]
+hints = [
+  "Replace `unknown` with a type parameter wherever the same type flows in and back out. For `pluck`, the items are `T` and the key is something related to `T`.",
+  "`pluck` needs two type parameters: `<T, K extends keyof T>`. The return type is an array of the type at key `K` of `T`.",
+  "`groupBy<T, K>(items: readonly T[], keyOf: (item: T) => K): Map<K, T[]>`. For `Stack<T>`, keep a private `#items: T[]` and use `at(-1)` for `peek`.",
+]
+
+[[resources]]
+title = "TypeScript Handbook: Generics"
+url = "https://www.typescriptlang.org/docs/handbook/2/generics.html"
+note = "Especially 'Generic Constraints', 'Using Type Parameters in Generic Constraints' and 'Generic Classes'."
+
+[[resources]]
+title = "TypeScript Handbook: Keyof Type Operator"
+url = "https://www.typescriptlang.org/docs/handbook/2/keyof-types.html"
+
+[[resources]]
+title = "TypeScript Handbook: Indexed Access Types"
+url = "https://www.typescriptlang.org/docs/handbook/2/indexed-access-types.html"
+note = "How `T[K]` reads the type at a key."
+
+[predict]
+question = "With `function get<T, K extends keyof T>(obj: T, key: K): T[K]` and `const u = { name: \"a\", age: 3 }`, what is the type of `get(u, \"age\")`?"
+choices = ["unknown", "string | number", "number"]
+answer = 2
+why = "K is inferred as the literal \"age\", so T[K] is `{ name: string; age: number }[\"age\"]`, which is number. If the key were typed as `keyof T` directly (no K), you'd get `string | number`."
+
+[followup]
+question = "Why does `pluck` need a separate `K extends keyof T` instead of just `key: keyof T`?"
+answer = "With `key: keyof T` the return type can only be `T[keyof T]`, the union of all value types (string | number | ...). A separate type parameter K captures the specific literal key the caller passed, so the return type is exactly `T[K]`."

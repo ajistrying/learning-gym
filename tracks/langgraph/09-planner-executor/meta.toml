@@ -1,5 +1,25 @@
 title = "Planner-executor"
 concepts = ["plan-and-execute", "per-step loop", "accumulating results", "progress derived from state", "synthesis node"]
+hints = [
+  "Progress lives in state: `past_steps` grows by one `(step, result)` pair per executor run, so its length is the index of the next step. The router only compares that length with the plan's length.",
+  "`make_executor` returns a node that reads `done = state.get(\"past_steps\", [])` (it may be missing on the first run), picks `state[\"plan\"][len(done)]`, and builds a prompt containing the question, `format_findings(done)` and the current step. Return only the new pair: `{\"past_steps\": [(step, reply.text)]}`; the `operator.add` reducer appends it.",
+  "`route` returns `\"executor\"` while `len(past_steps) < len(plan)`, else `\"synthesize\"`. Wire `START -> planner -> executor`, then `add_conditional_edges(\"executor\", route, {\"executor\": \"executor\", \"synthesize\": \"synthesize\"})`, and `synthesize -> END`. The synthesizer's HumanMessage must include every finding (the test looks for text from both).",
+]
+
+[[resources]]
+title = "LangGraph docs: Orchestrator-worker"
+url = "https://docs.langchain.com/oss/python/langgraph/workflows-agents#orchestrator-worker"
+note = "A planner that produces a list of sections, workers that handle each, and a synthesizer."
+
+[[resources]]
+title = "Anthropic: Building effective agents (orchestrator-workers)"
+url = "https://www.anthropic.com/research/building-effective-agents#workflow-orchestrator-workers"
+note = "When a fixed plan-then-execute workflow beats an open-ended agent loop."
+
+[[resources]]
+title = "Plan-and-Solve Prompting (Wang et al., 2023)"
+url = "https://arxiv.org/abs/2305.04091"
+note = "The paper behind 'plan first, then execute the steps'."
 
 [predict]
 question = "The executor needs to know which plan step to run next. Where should that come from?"

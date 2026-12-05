@@ -1,8 +1,0 @@
-title = "Who's listening? Who has it open?"
-concepts = ["ss -ltnp", "lsof", "lsof -i :PORT", "curl", "sudo for other users' processes"]
-
-[predict]
-question = "You run `ss -ltnp` as a normal user and the 'process' column is empty for most ports. Why?"
-choices = ["Those ports are closed", "You can only see process details for your own processes; use sudo", "ss needs -a"]
-answer = 1
-why = "Mapping sockets to processes means reading other users' /proc/<pid>/fd. Root can; you can't."

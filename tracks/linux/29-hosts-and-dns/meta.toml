@@ -1,8 +1,0 @@
-title = "Name resolution: /etc/hosts and DNS"
-concepts = ["/etc/hosts", "getent hosts", "nsswitch.conf", "dig", "sudo tee -a", "Host header"]
-
-[predict]
-question = "You add `127.0.0.1 intranet.gym` to /etc/hosts. What does `dig intranet.gym` return?"
-choices = ["127.0.0.1", "No answer: dig queries DNS servers directly and never reads /etc/hosts", "An error about /etc/hosts"]
-answer = 1
-why = "Programs resolve names through libc (getaddrinfo), which follows /etc/nsswitch.conf: usually 'files' (/etc/hosts) then 'dns'. dig bypasses libc; `getent hosts` uses it, so it shows what programs will actually see."

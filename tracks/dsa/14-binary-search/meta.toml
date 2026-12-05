@@ -1,6 +1,26 @@
 title = "Binary search and its variants"
 concepts = ["halving the search space", "loop invariant", "lower bound", "first/last occurrence", "rotated array"]
 pattern = "binary search"
+hints = [
+  "State what lo and hi mean and keep it true: for lower_bound on [lo, hi), everything left of lo is < target and everything from hi on is >= target. Loop while lo < hi.",
+  "Read `x = nums[mid]` once per step into a local (every read counts against a ~3*log2(n) budget). lower_bound: `if x < target: lo = mid + 1 else: hi = mid`. binary_search = lower_bound plus one read to check equality (guard lo == len).",
+  "first_last: first = lower_bound(t), last = lower_bound(t + 1) - 1 (values are ints). Rotated: at each mid, read nums[lo], nums[mid], nums[hi] once; whichever half is sorted (nums[lo] <= nums[mid] or not) tells you if target lies inside its range, so keep that half or the other. No `bisect`, no `in`/`.index` scans.",
+]
+
+[[resources]]
+title = "cp-algorithms: Binary Search"
+url = "https://cp-algorithms.com/num_methods/binary_search.html"
+note = "The lo/hi invariant style and lower/upper bound variants."
+
+[[resources]]
+title = "Binary search: leftmost element (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Binary_search#Procedure_for_finding_the_leftmost_element"
+note = "Pseudocode for the leftmost (lower bound) and rightmost variants."
+
+[[resources]]
+title = "Python docs: bisect"
+url = "https://docs.python.org/3/library/bisect.html"
+note = "Read (don't use) bisect_left/bisect_right to see exactly what lower_bound returns."
 
 [predict]
 question = "At most how many probes does binary search need on a sorted list of 1,000,000 items?"

@@ -1,5 +1,23 @@
 title = "Observer: a tiny event system"
 concepts = ["observer pattern", "publish/subscribe", "callables as handlers", "decoupling", "decorator registration"]
+hints = [
+  "The bus is just 'event name -> list of handlers, in order'. Publishing calls each handler with the payload; `register_user` only publishes and never mentions mail or audit.",
+  "Store handlers in a `defaultdict(list)`. `subscribe` returns a nested `unsubscribe` closure that removes that handler only if it is still there (so a second call is harmless). `publish` must iterate over a copy (`list(...)`) because a handler may unsubscribe itself mid-loop.",
+  "`publish` returns the length of the copy it iterated; use `.get(event, ())` so publishing an unknown event doesn't create an entry. `on(event)` returns a `register(fn)` that calls `self.subscribe(event, fn)` and returns `fn` unchanged. `register_user(bus, users, name)` appends, then `bus.publish(\"user_registered\", name)`.",
+]
+
+[[resources]]
+title = "Refactoring Guru: Observer"
+url = "https://refactoring.guru/design-patterns/observer"
+
+[[resources]]
+title = "ArjanCodes: Observer pattern / event system in Python (YouTube)"
+url = "https://www.youtube.com/watch?v=oNalXg67XEE"
+note = "Builds a dict-of-lists event system and uses it to decouple user registration, exactly this exercise."
+
+[[resources]]
+title = "Python docs: collections.defaultdict"
+url = "https://docs.python.org/3/library/collections.html#collections.defaultdict"
 
 [predict]
 question = "register_user publishes 'user_registered' and three handlers (email, log, analytics) are subscribed. What does register_user need to know about them?"

@@ -1,6 +1,26 @@
 title = "Triplets that sum to zero"
 concepts = ["sort first", "fix one, two-pointer the rest", "skipping duplicates", "O(n^2)"]
 pattern = "two pointers"
+hints = [
+  "Sort a copy once. Fixing the smallest value of the triplet reduces the rest to 'find pairs summing to -a' in the sorted suffix, which is the two-pointer scan.",
+  "For each anchor i: skip it if nums[i] == nums[i-1]; stop entirely once nums[i] > 0. Then lo = i + 1, hi = n - 1 and move them inward by comparing the sum with 0.",
+  "On a hit, record the tuple, then advance lo past every copy of nums[lo] and move hi past every copy of nums[hi]. Triplets come out already ascending and in sorted order. Use `sorted(nums)` so the input is not mutated; 1500 numbers in under 2 s rules out O(n^3).",
+]
+
+[[resources]]
+title = "3SUM (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/3SUM"
+note = "The sort + two-pointer quadratic algorithm, with pseudocode."
+
+[[resources]]
+title = "NeetCode roadmap (Two Pointers)"
+url = "https://neetcode.io/roadmap"
+note = "The '3Sum' problem in the Two Pointers node has a free video walkthrough of the duplicate skipping."
+
+[[resources]]
+title = "Python docs: Sorting Techniques"
+url = "https://docs.python.org/3/howto/sorting.html"
+note = "sorted() returns a new list, leaving the input untouched."
 
 [predict]
 question = "Brute force checks every triplet. Sorting first and using two pointers for the inner pair gives which complexity?"

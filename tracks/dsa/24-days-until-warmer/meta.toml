@@ -1,6 +1,21 @@
 title = "Days until a warmer day"
 concepts = ["monotonic stack", "next greater element", "pending answers", "amortized O(n)"]
 pattern = "stack"
+hints = [
+  "A day's answer is unknown until a strictly warmer day arrives. Days still waiting form a stack whose temperatures are non-increasing from bottom to top.",
+  "Monotonic stack of indices: for each i, `while stack and temps[i] > temps[stack[-1]]`, pop j and set answer[j] = i - j; then push i.",
+  "Start with answer = [0] * n so days left on the stack stay 0. Use strict `>` so equal temperatures don't count. Each index is pushed and popped once: O(n), as the large tests require.",
+]
+
+[[resources]]
+title = "All nearest smaller values (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/All_nearest_smaller_values"
+note = "The stack algorithm for next/previous smaller (mirror it for greater) and why it is linear."
+
+[[resources]]
+title = "NeetCode roadmap (Stack)"
+url = "https://neetcode.io/roadmap"
+note = "'Daily Temperatures' is this problem; the Stack node links a free video."
 
 [predict]
 question = "Temperatures are strictly decreasing: [9, 8, 7, 6]. What does the monotonic stack hold after the scan?"

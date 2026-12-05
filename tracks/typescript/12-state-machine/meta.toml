@@ -1,0 +1,31 @@
+title = "State machine with discriminated unions"
+concepts = ["discriminated unions", "make illegal states unrepresentable", "typed transitions", "exhaustiveness with never", "immutability"]
+hints = [
+  "Start with the types: one object type per state, each listing only the fields that state guarantees, all sharing a literal `status` field. Then change each function's parameter to the state(s) it's legal from.",
+  "Transitions build a new object: `pay(order: Placed, paymentId: string): Paid` can be `return { ...order, status: \"paid\", paymentId }`. Use `readonly string[]` for items so nobody can push into an existing order.",
+  "In `describe`, `switch (order.status)` narrows each case. End with `default: { const unreachable: never = order; throw ... }`: it only compiles while every state has a case.",
+]
+
+[[resources]]
+title = "TypeScript Handbook: Discriminated unions and exhaustiveness"
+url = "https://www.typescriptlang.org/docs/handbook/2/narrowing.html#discriminated-unions"
+note = "Read through 'Exhaustiveness checking' for the `never` trick."
+
+[[resources]]
+title = "Refactoring.Guru: State"
+url = "https://refactoring.guru/design-patterns/state"
+note = "The OO version of the same idea; compare: there the object changes behaviour, here the type changes."
+
+[[resources]]
+title = "TypeScript Deep Dive: Discriminated Union"
+url = "https://basarat.gitbook.io/typescript/type-system/discriminated-unions"
+
+[predict]
+question = "With `type Order = Draft | Paid` and `function ship(order: Paid)`, what happens on `ship(someOrder)` where `someOrder: Order`?"
+choices = ["It compiles; ship throws at runtime for drafts", "Compile error: Order is not assignable to Paid", "It compiles because Draft and Paid share fields"]
+answer = 1
+why = "A union is only assignable to a parameter if every member is. You must narrow first (`if (someOrder.status === \"paid\") ship(someOrder)`), so the check happens exactly once, where the caller decides."
+
+[followup]
+question = "What do you gain from the `const unreachable: never = order` line in `describe`'s default branch?"
+answer = "If someone adds a new state to the Order union (say `Refunded`), `order` in the default branch is no longer `never`, so the assignment fails to compile. Every switch over the union points at itself as needing an update, instead of silently falling through at runtime."

@@ -1,0 +1,30 @@
+title = "Inventory, part 2: repository"
+concepts = ["repository pattern", "ports and adapters", "structural interfaces", "async interfaces", "defensive copies", "contract tests"]
+hints = [
+  "Write the interface first, method by method from the lesson; every method returns a `Promise`. The type-level tests will tell you if a signature is too loose.",
+  "In the class, keep `readonly #products = new Map<Sku, Product>()` and `readonly #events: StockEvent[] = []`. Mark the methods `async` so plain return values become promises.",
+  "Copy everywhere: `set(product.sku, { ...product })` on save, `product && { ...product }` on find, and `.map((p) => ({ ...p }))` for lists. Sort with `a.sku.localeCompare(b.sku)`. `currentStock` is one line: `return stockLevel(await repo.eventsFor(sku))`.",
+]
+
+[[resources]]
+title = "Martin Fowler: Repository"
+url = "https://martinfowler.com/eaaCatalog/repository.html"
+
+[[resources]]
+title = "TypeScript Handbook: Object Types (interfaces)"
+url = "https://www.typescriptlang.org/docs/handbook/2/objects.html"
+
+[[resources]]
+title = "TypeScript Handbook: Type Compatibility (structural typing)"
+url = "https://www.typescriptlang.org/docs/handbook/type-compatibility.html"
+note = "Why an object literal can stand in for a class that `implements` the interface."
+
+[predict]
+question = "An object literal has all five repository methods with the right types but was never declared with `implements InventoryRepository`. Can it be passed where an `InventoryRepository` is expected?"
+choices = ["No, it must implement the interface explicitly", "Yes, TypeScript checks the shape, not the declaration", "Only if it's a class instance"]
+answer = 1
+why = "TypeScript's type system is structural: anything with compatible members is assignable. `implements` on a class only asks the compiler to check that conformance at the class declaration."
+
+[followup]
+question = "Why should the in-memory repository copy products on save and on read?"
+answer = "A real database returns fresh objects, so mutating a loaded product never changes stored data until you save it. Without copies, the in-memory fake shares references with callers: a mutation anywhere silently changes the 'stored' state, so code that's wrong against a real database passes its tests. The fake must behave like the real thing where it matters."

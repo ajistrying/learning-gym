@@ -1,5 +1,25 @@
 title = "Reflection: writer and critic"
 concepts = ["generator-critic loop", "self-reflection", "stop condition", "max iterations", "closures for config"]
+hints = [
+  "Two nodes and a loop: the writer produces a draft, the critic judges it, and a router either ends or sends the draft back. The exit has two conditions, the approval token and the iteration budget, and the budget lives in a closure, not in state.",
+  "Writer: always put the task in the prompt; only when `state.get(\"critique\")` is set, append the previous draft and the critique (the first-draft test checks the word 'Critique' is absent). Return `{\"draft\": reply.text, \"iterations\": state.get(\"iterations\", 0) + 1}`. Critic: task plus draft, returns `{\"critique\": reply.text}`.",
+  "`make_router(max_iterations)` returns an inner `route(state)`: `\"end\"` if `state.get(\"critique\", \"\").strip().upper().startswith(\"APPROVED\")` or `iterations >= max_iterations`, else `\"revise\"`. Wire `START -> writer -> critic` and `add_conditional_edges(\"critic\", route, {\"revise\": \"writer\", \"end\": END})`; `write` returns the final state's `draft`.",
+]
+
+[[resources]]
+title = "LangGraph docs: Evaluator-optimizer"
+url = "https://docs.langchain.com/oss/python/langgraph/workflows-agents#evaluator-optimizer"
+note = "A generator and an evaluator in a loop with a structured pass/fail signal, the same shape as this exercise."
+
+[[resources]]
+title = "Anthropic: Building effective agents (evaluator-optimizer)"
+url = "https://www.anthropic.com/research/building-effective-agents#workflow-evaluator-optimizer"
+note = "When the pattern pays off: clear evaluation criteria and measurable improvement per round."
+
+[[resources]]
+title = "Reflexion: Language Agents with Verbal Reinforcement Learning"
+url = "https://arxiv.org/abs/2303.11366"
+note = "Background paper on self-critique loops."
 
 [predict]
 question = "A writer/critic loop stops when the critic says APPROVED. The critic never approves. Without any other guard, what happens?"

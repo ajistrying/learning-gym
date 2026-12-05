@@ -1,5 +1,25 @@
 title = "Design interview: text editor with undo/redo"
 concepts = ["command pattern", "undo and redo stacks", "invertible operations", "coalescing commands", "Protocol"]
+hints = [
+  "Model each edit as an object that remembers its position and its text, so it can apply and revert itself regardless of where the cursor is now. History is two stacks: undo and redo.",
+  "Two edit classes: `Insert(pos, text)` reverts by removing `len(text)` chars at `pos`; `Delete(pos, removed_text)` reverts by putting the text back. Have both apply/revert through small helpers that also set the cursor (after inserted text, or at `pos` after a removal). A new edit pushes onto undo and clears redo; undo pops, reverts, pushes onto redo.",
+  "Typing runs: keep a `_typing` flag that is True only right after a one-character insert; every move, real delete, undo and redo sets it False. A one-char insert with the flag set extends `undo[-1].text` instead of pushing a new step. `insert(\"\")` and a delete that removes nothing must return early before touching either stack. Validate `n >= 0` first in delete and the moves.",
+]
+
+[[resources]]
+title = "Refactoring Guru: Command"
+url = "https://refactoring.guru/design-patterns/command"
+note = "The pattern this exercise is about; its pseudocode example is an editor with undo."
+
+[[resources]]
+title = "Refactoring Guru: Memento"
+url = "https://refactoring.guru/design-patterns/memento"
+note = "The alternative (snapshots instead of invertible commands), worth comparing for the interview."
+
+[[resources]]
+title = "Wikipedia: Piece table"
+url = "https://en.wikipedia.org/wiki/Piece_table"
+note = "For the 'huge files' follow-up."
 
 [predict]
 question = "You type 'abc', undo twice, then type 'X'. What does redo do now?"

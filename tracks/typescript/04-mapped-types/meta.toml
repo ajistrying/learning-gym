@@ -1,0 +1,27 @@
+title = "Mapped and utility types"
+concepts = ["Partial / Pick / Omit / Readonly / Record", "composing utility types", "mapped types [K in keyof T]", "deriving types instead of copying them"]
+hints = [
+  "Every answer is one line built from `User` or `T`. Look at the utility types table in the lesson and combine them.",
+  "`UserPatch` is `Partial` of `User` without `id`; `UserPreview` is `Readonly` of a `Pick`. `validate` returns `Partial<Record<keyof T, string>>`.",
+  "`Validators<T> = { [K in keyof T]: (value: T[K]) => ... }`. In `validate`, `for (const key in validators)` gives you `key: Extract<keyof T, string>`, so `validators[key](value[key])` type-checks.",
+]
+
+[[resources]]
+title = "TypeScript Handbook: Utility Types"
+url = "https://www.typescriptlang.org/docs/handbook/utility-types.html"
+note = "Partial, Readonly, Record, Pick and Omit are the ones to know cold."
+
+[[resources]]
+title = "TypeScript Handbook: Mapped Types"
+url = "https://www.typescriptlang.org/docs/handbook/2/mapped-types.html"
+note = "How the utilities are built; skip key remapping with `as` for now."
+
+[predict]
+question = "Given `type User = { id: string; age: number }`, what is `{ [K in keyof User]: () => User[K] }`?"
+choices = ["{ id: () => string | number; age: () => string | number }", "{ id: () => string; age: () => number }", "() => User"]
+answer = 1
+why = "The mapped type visits each key K separately, and `User[K]` is the type at that one key, so each getter keeps its own return type."
+
+[followup]
+question = "Why derive `UserPatch` from `User` instead of writing `{ name?: string; email?: string; age?: number }`?"
+answer = "A copy drifts: add or rename a field on User and the copy is silently wrong. A derived type changes with its source, so the compiler flags every caller that no longer matches."

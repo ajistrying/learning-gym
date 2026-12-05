@@ -1,6 +1,26 @@
 title = "Count subarrays with sum k"
 concepts = ["prefix sums", "hash map of counts", "sum(i..j) = P[j+1] - P[i]", "works with negatives"]
 pattern = "prefix sums + hashing"
+hints = [
+  "sum(nums[i:j]) = P[j] - P[i] with prefix sums P. So counting subarrays that sum to k means counting pairs i < j with P[i] == P[j] - k.",
+  "Prefix sums + a hashmap of counts: walk once with a running sum p and a dict `count` of prefix values seen so far, seeded with {0: 1} for the empty prefix.",
+  "At each number: p += x; answer += count.get(p - k, 0); then count[p] += 1 (look up before recording, so a subarray is never empty). Works with negatives and zeros: ([0, 0], 0) must give 3. O(n) for 50,000 numbers.",
+]
+
+[[resources]]
+title = "Prefix sum (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Prefix_sum"
+note = "What prefix sums are and how a range sum becomes one subtraction."
+
+[[resources]]
+title = "Python docs: collections.defaultdict / Counter"
+url = "https://docs.python.org/3/library/collections.html#collections.defaultdict"
+note = "A dict that defaults missing counts to 0."
+
+[[resources]]
+title = "NeetCode roadmap (Arrays & Hashing)"
+url = "https://neetcode.io/roadmap"
+note = "'Subarray Sum Equals K' with a free video, in the Arrays & Hashing node."
 
 [predict]
 question = "P is the prefix-sum array (P[0] = 0, P[i+1] = P[i] + nums[i]). Which expression is the sum of nums[i..j] inclusive?"

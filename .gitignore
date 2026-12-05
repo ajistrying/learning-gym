@@ -11,3 +11,4 @@ wheels/
 .gym/
 workspace/
 .env
+node_modules/

@@ -1,6 +1,26 @@
 title = "Binary min-heap"
 concepts = ["complete binary tree in an array", "sift up", "sift down", "bottom-up heapify"]
 pattern = "build the structure"
+hints = [
+  "The array is the tree: children of i are 2i+1 and 2i+2, the parent is (i-1)//2. Every method keeps one invariant: no item is smaller than its parent.",
+  "push = append + sift up (swap with the parent while `item < parent`). pop = save the root, move the last item to index 0, sift down (swap with the smaller child while that child `<` the item). Use only `<` comparisons: the test counts them.",
+  "from_list: copy the input (`list(items)`), then sift down every index from `len//2 - 1` down to 0. That is O(n) and fits the 3n comparison budget; pushing one by one does not. No `heapq` anywhere, even in an import.",
+]
+
+[[resources]]
+title = "VisuAlgo: Binary Heap"
+url = "https://visualgo.net/en/heap"
+note = "Animate insert, extract-min and the O(n) build-heap."
+
+[[resources]]
+title = "Open Data Structures 10.1: BinaryHeap"
+url = "https://opendatastructures.org/ods-python/10_1_BinaryHeap_Implicit_Bi.html"
+note = "The implicit array tree, trickle-up/trickle-down code and analysis."
+
+[[resources]]
+title = "MIT 6.006 Lecture 8: Binary Heaps"
+url = "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-8-binary-heaps/"
+note = "Why bottom-up heapify is linear, not n log n."
 
 [predict]
 question = "In an array-backed heap, where are the children of the node at index i?"

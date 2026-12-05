@@ -1,6 +1,26 @@
 title = "Cheapest route with the path itself"
 concepts = ["Dijkstra with predecessors", "path reconstruction", "early exit at the target", "named nodes"]
 pattern = "Dijkstra"
+hints = [
+  "A node's distance is final when it is POPPED from the heap, not when it is pushed. Stop the moment the goal is popped.",
+  "Dijkstra with dicts: dist = {start: 0}, prev = {}, heap = [(0, start)]. Use graph.get(u, []) for nodes that only appear as neighbors. When you improve dist[v], also set prev[v] = u and push (new_dist, v).",
+  "On popping the goal, rebuild the route by following prev from goal back to start and reversing; return (dist, route). start == goal returns (0, [start]); an empty heap before the goal returns None. The timing test hides 200,000 edges behind a far node 'gate': with the early exit you never expand it.",
+]
+
+[[resources]]
+title = "cp-algorithms: Dijkstra (restoring shortest paths)"
+url = "https://cp-algorithms.com/graph/dijkstra.html"
+note = "The p[] predecessor array and how to walk it back into a path."
+
+[[resources]]
+title = "Dijkstra's algorithm (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Dijkstra%27s_algorithm"
+note = "Pseudocode with prev[], plus the early-exit variant for a single target."
+
+[[resources]]
+title = "VisuAlgo: Single-Source Shortest Paths"
+url = "https://visualgo.net/en/sssp"
+note = "Watch the shortest-path tree form as nodes are settled."
 
 [predict]
 question = "Dijkstra stores prev[v] = u whenever it improves v's distance via u. How do you get the route to the goal?"

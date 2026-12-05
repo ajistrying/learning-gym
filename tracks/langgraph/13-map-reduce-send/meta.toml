@@ -1,5 +1,28 @@
 title = "Map-reduce with Send"
 concepts = ["Send", "dynamic fan-out", "per-branch input", "reducer as fan-in", "parallel super-step"]
+hints = [
+  "The number of workers is only known after `split` runs, so you can't draw the branches with static edges. A routing function that returns a list of `Send` objects creates one task per item, each with its own private input.",
+  "`fan_out` returns `[Send(\"research\", {\"question\": state[\"question\"], \"topic\": t}) for t in state[\"subtopics\"]]`. The researcher's input is that payload (a `TopicState`), not the graph state; it returns `{\"notes\": [f\"## {topic}\\n{reply.text}\"]}`, a one-item list that the `operator.add` reducer merges.",
+  "Wire `START -> split`, `add_conditional_edges(\"split\", fan_out, [\"research\"])` (the list path map tells the graph where Sends can go), then `research -> write_report -> END`. The reporter joins `sorted(state[\"notes\"])` with blank lines, because workers finish in any order.",
+]
+
+[[resources]]
+title = "LangGraph docs: Use Send for map-reduce"
+url = "https://docs.langchain.com/oss/python/langgraph/graph-api-send-command#use-send-for-map-reduce"
+
+[[resources]]
+title = "LangGraph docs: Send (Graph API concepts)"
+url = "https://docs.langchain.com/oss/python/langgraph/graph-api#send"
+note = "Why Send exists: a dynamic number of edges, each with its own state."
+
+[[resources]]
+title = "LangChain Academy (module 4): map-reduce notebook"
+url = "https://github.com/langchain-ai/langchain-academy/blob/main/module-4/map-reduce.ipynb"
+
+[[resources]]
+title = "Anthropic: Building effective agents (parallelization)"
+url = "https://www.anthropic.com/research/building-effective-agents#workflow-parallelization"
+note = "Sectioning a task into independent parallel subtasks, the 'map' half of this pattern."
 
 [predict]
 question = "A routing function returns `[Send(\"research\", {\"topic\": t}) for t in topics]` with 3 topics. How many times does `research` run, and with what input?"

@@ -18,4 +18,4 @@ def test_spaced_repetition_schedule(tmp_path, monkeypatch):
 
 def test_validate_reference_exercises():
     for ex in gym.exercises("python")[:1]:
-        assert gym.validate_pytest(ex) == []
+        assert gym.validate_code(ex) == []

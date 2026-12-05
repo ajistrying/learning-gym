@@ -1,6 +1,26 @@
 title = "Binary search tree"
 concepts = ["BST invariant", "recursive insert/search", "deletion cases", "in-order traversal", "height"]
 pattern = "build the structure"
+hints = [
+  "Every operation is 'compare, go left or right' until you hit the key or None. `inorder` (left, node, right) gives sorted keys for free.",
+  "Write delete recursively as 'delete key from this subtree and return the new subtree root': `node.left = self._delete(node.left, key)`. Track whether something was removed so `len` and the bool return stay right.",
+  "Two-children case: find the minimum of the right subtree (go left until None), copy its key into the node, then delete that key from the right subtree. `height` of None is 0, else 1 + max of the children. min/max on an empty tree raise ValueError.",
+]
+
+[[resources]]
+title = "VisuAlgo: Binary Search Tree"
+url = "https://visualgo.net/en/bst"
+note = "Watch search, insert and the three delete cases (leaf, one child, two children)."
+
+[[resources]]
+title = "Open Data Structures 6.2: BinarySearchTree"
+url = "https://opendatastructures.org/ods-python/6_2_BinarySearchTree_Unbala.html"
+note = "Find, add and remove with the successor swap, plus why height decides the cost."
+
+[[resources]]
+title = "MIT 6.006 Lecture 6: Binary Trees, Part 1"
+url = "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-6-binary-trees-part-1/"
+note = "Traversal order, successor/predecessor and subtree operations."
 
 [predict]
 question = "You insert 1, 2, 3, 4, 5 (in that order) into an empty, unbalanced BST. What is its height?"

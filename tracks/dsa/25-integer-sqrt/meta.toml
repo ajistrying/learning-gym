@@ -1,6 +1,26 @@
 title = "Search the answer: integer square root"
 concepts = ["binary search on a monotone predicate", "answer space", "last true / first true", "overflow-free integers"]
 pattern = "binary search on answer"
+hints = [
+  "You need a monotone yes/no question: F F F T T T. For isqrt, `x * x > n` is false up to floor(sqrt(n)) and true after it, so the answer is (first true) - 1.",
+  "first_true: invariant 'answer is in [lo, hi]' with the template `mid = (lo + hi) // 2; if pred(mid): hi = mid else: lo = mid + 1`. For the 'none true' case, check pred(hi) once (or widen the range in your head) without ever calling pred(hi + 1).",
+  "isqrt(n) = first_true(0, n + 1, lambda x: x * x > n) - 1 works for n = 0 and 1 (n + 1 is always true, so the hi + 1 fallback never triggers). Integer arithmetic only: no math, pow, sqrt, ** 0.5 or ** (1/2); x * x is fine.",
+]
+
+[[resources]]
+title = "cp-algorithms: Binary Search"
+url = "https://cp-algorithms.com/num_methods/binary_search.html"
+note = "Binary search on a monotone predicate, including search on the answer."
+
+[[resources]]
+title = "Integer square root (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Integer_square_root"
+note = "Definition and the binary-search algorithm; also why float sqrt is inexact for huge n."
+
+[[resources]]
+title = "Python docs: math.isqrt"
+url = "https://docs.python.org/3/library/math.html#math.isqrt"
+note = "Use it afterwards to check your answers (not in exercise.py)."
 
 [predict]
 question = "To compute the floor of sqrt(n), what are you binary searching over?"

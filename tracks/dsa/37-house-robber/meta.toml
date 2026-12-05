@@ -1,6 +1,26 @@
 title = "Best non-adjacent picks"
 concepts = ["take or skip", "dp[i] = max(dp[i-1], dp[i-2] + v)", "rolling variables", "circular variant by splitting"]
 pattern = "1D dynamic programming"
+hints = [
+  "At item i you either skip it (best up to i - 1) or take it (its value plus best up to i - 2). Nothing else matters, so the state is just 'best so far'.",
+  "best[i] = max(best[i-1], best[i-2] + v[i]). Keep two variables (prev2, prev1) and slide them forward; start both at 0 so [] gives 0.",
+  "Circle: any valid pick excludes the first or the last house, so answer = max(linear(values[1:]), linear(values[:-1])), but return values[0] when there is only one item. Linear time for the large test.",
+]
+
+[[resources]]
+title = "MIT 6.006 Lecture 15: Dynamic Programming, Part 1"
+url = "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-15-dynamic-programming-part-1-srtbot-fib-dags-bowling/"
+note = "Defining a subproblem by a prefix and the take/skip relation."
+
+[[resources]]
+title = "Independent set (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Independent_set_(graph_theory)"
+note = "This is a max-weight independent set on a path (and on a cycle for the circular case)."
+
+[[resources]]
+title = "NeetCode roadmap (1-D DP)"
+url = "https://neetcode.io/roadmap"
+note = "'House Robber' and 'House Robber II' have free videos in the 1-D Dynamic Programming node."
 
 [predict]
 question = "Values [2, 7, 9, 3, 1]. You may not pick two neighbors. What is the best total?"

@@ -1,6 +1,26 @@
 title = "Stack with O(1) minimum"
 concepts = ["LIFO", "push/pop/peek", "auxiliary stack", "invariants"]
 pattern = "build the structure"
+hints = [
+  "The min only changes when you push or pop, so remember it per depth instead of recomputing it: what was the minimum when the stack was exactly this tall?",
+  "Keep a second list `mins` that is always the same height as the values. Push `min(x, mins[-1])` (or `x` when empty); pop both lists together.",
+  "`min()` and `peek()` just read `[-1]` of the right list; raise IndexError when empty. No `min(...)` over the whole stack: the test times 20,000 calls on a 200,000-item stack.",
+]
+
+[[resources]]
+title = "cp-algorithms: Minimum Stack / Minimum Queue"
+url = "https://cp-algorithms.com/data_structures/stack_queue_modification.html"
+note = "The exact store-the-running-min trick, then how to extend it to a queue."
+
+[[resources]]
+title = "Python tutorial: Using lists as stacks"
+url = "https://docs.python.org/3/tutorial/datastructures.html#using-lists-as-stacks"
+note = "append/pop at the end are the O(1) stack operations."
+
+[[resources]]
+title = "Stack (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Stack_(abstract_data_type)"
+note = "LIFO semantics and where stacks show up (call stack, undo, parsing)."
 
 [predict]
 question = "You push 5, 3, 7 onto a stack, then pop once. What does peek() return?"

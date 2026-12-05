@@ -1,5 +1,25 @@
 title = "State, nodes and edges"
 concepts = ["StateGraph", "TypedDict state", "nodes return partial updates", "add_edge", "START/END", "compile"]
+hints = [
+  "Write and test the three node functions first, without any graph: each takes the state dict and returns a dict with exactly one key. The graph only decides the order they run in.",
+  "`\" \".join(text.split())` collapses every run of whitespace (including newlines) and strips the ends in one go; lower-case it too. `str.split()` with no argument already returns `[]` for an empty string. The tests compare the node return values with `==`, so don't echo other keys back.",
+  "`builder = StateGraph(State)`, three `add_node(\"name\", fn)` calls, then `add_edge(START, \"normalize\")`, `(\"normalize\", \"tokenize\")`, `(\"tokenize\", \"count\")`, `(\"count\", END)`, and return `builder.compile()` (the compiled graph, not the builder).",
+]
+
+[[resources]]
+title = "LangGraph docs: Graph API (state, nodes, edges)"
+url = "https://docs.langchain.com/oss/python/langgraph/graph-api#stategraph"
+note = "Read StateGraph, Nodes, Edges and 'Compiling your graph'; the rest of the page comes back in later stages."
+
+[[resources]]
+title = "LangGraph docs: Create a sequence of steps"
+url = "https://docs.langchain.com/oss/python/langgraph/graph-api-control-flow#create-a-sequence-of-steps"
+note = "A three-node pipeline like this one, with partial updates."
+
+[[resources]]
+title = "LangChain Academy (module 1): simple-graph notebook"
+url = "https://github.com/langchain-ai/langchain-academy/blob/main/module-1/simple-graph.ipynb"
+note = "The free course notebook that builds a first StateGraph step by step."
 
 [predict]
 question = "A node returns `{\"count\": 2}` but the state also has `text` and `words`. What happens to `text` and `words`?"

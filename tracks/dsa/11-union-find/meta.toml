@@ -1,6 +1,26 @@
 title = "Union-find (disjoint set union)"
 concepts = ["disjoint sets", "representative/root", "path compression", "union by rank", "inverse Ackermann"]
 pattern = "build the structure"
+hints = [
+  "Each set is a tree and the root is its name. `count` starts at n and drops by one on every union that actually merges two different roots.",
+  "find: first loop up to the root, then a second loop re-pointing every node on the path straight at the root (iterative, no recursion). union: find both roots; if equal return False; otherwise hang the lower-rank root under the higher one.",
+  "Only bump `rank[new_root] += 1` when the two ranks were equal. That keeps every tree's depth <= log2(n) + 1, which the test measures after chaining 4096 unions.",
+]
+
+[[resources]]
+title = "cp-algorithms: Disjoint Set Union"
+url = "https://cp-algorithms.com/data_structures/disjoint_set_union.html"
+note = "Path compression and union by rank/size, with the complexity argument."
+
+[[resources]]
+title = "VisuAlgo: Union-Find Disjoint Sets"
+url = "https://visualgo.net/en/ufds"
+note = "Watch ranks and path compression change the trees."
+
+[[resources]]
+title = "Disjoint-set data structure (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Disjoint-set_data_structure"
+note = "Pseudocode for both optimizations and the inverse-Ackermann bound."
 
 [predict]
 question = "Without union by rank or path compression, you call union(0,1), union(1,2), ..., union(n-2,n-1), always hanging the first root under the second. What does find(0) cost afterwards?"

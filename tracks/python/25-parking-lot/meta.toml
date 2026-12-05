@@ -1,5 +1,25 @@
 title = "Design interview: parking lot"
 concepts = ["domain modelling", "IntEnum", "frozen dataclasses", "strategy via Protocol", "injected clock", "avoiding a god class"]
+hints = [
+  "Start with the plain data (Size, Vehicle, Spot, Ticket as frozen dataclasses), then the two pricing classes, then `ParkingLot`, which only coordinates: it picks a spot, issues tickets, and asks the injected strategy for the fee.",
+  "`Size(IntEnum)` makes 'fits' a comparison: `spot.size >= vehicle.size`. Keep the spots in their original order, a set of free spot ids, and a dict of active tickets keyed by ticket id. `min(candidates, key=lambda s: s.size)` returns the first of equal sizes, which gives the listing-order tie-break.",
+  "Hourly fee: `max(1, math.ceil(duration / timedelta(hours=1))) * rates[vehicle.size]` (dividing two timedeltas gives a float). `leave` does `self._active.pop(ticket.id)` (KeyError for used or forged tickets for free), frees the spot and passes `clock() - entered_at`. Check a duplicate plate before allocating, number tickets with `itertools.count`, and reject duplicate spot ids in `__init__`.",
+]
+
+[[resources]]
+title = "Python docs: enum.IntEnum"
+url = "https://docs.python.org/3/library/enum.html#enum.IntEnum"
+note = "Members compare like ints, which is what makes 'fits' a single `>=`."
+
+[[resources]]
+title = "Python docs: timedelta operations"
+url = "https://docs.python.org/3/library/datetime.html#timedelta-objects"
+note = "See the supported-operations table: `timedelta / timedelta` returns a float."
+
+[[resources]]
+title = "Refactoring Guru: Strategy"
+url = "https://refactoring.guru/design-patterns/strategy"
+note = "The pricing plug-in point."
 
 [predict]
 question = "Spot and vehicle sizes are `IntEnum`s (SMALL=1, MEDIUM=2, LARGE=3). Why is that handy for the fitting rule?"

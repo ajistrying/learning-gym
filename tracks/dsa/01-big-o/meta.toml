@@ -1,6 +1,26 @@
 title = "Big-O by counting operations"
 concepts = ["big-O", "growth rate", "counting operations", "doubling test"]
 pattern = "complexity analysis"
+hints = [
+  "Don't run the loops: count how many times the inner line runs as a formula in n. Check your formula on n = 0, 1, 2, 3 by hand.",
+  "Square: n*n. Triangle: the inner loop runs n-1, n-2, ..., 0 times, a sum with a closed form. Halving: how many times can you integer-halve n before it reaches 1? `int.bit_length()` tells you the position of the highest bit.",
+  "`count_triangle` = n*(n-1)//2 (guard n = 0), `count_halving` = max(n.bit_length() - 1, 0). For `classify`, compute r = f(2000) / f(1000) once and walk the cut-offs in order: < 1.05, < 1.5, < 3, else quadratic.",
+]
+
+[[resources]]
+title = "Big O notation (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Big_O_notation"
+note = "The formal definition and the table of common orders (constant, log, linear, quadratic)."
+
+[[resources]]
+title = "MIT 6.006 Lecture 1: Algorithms and Computation"
+url = "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-1-algorithms-and-computation/"
+note = "Notes and video on asymptotic notation and the model of computation."
+
+[[resources]]
+title = "Open Data Structures 1.3: Mathematical Background"
+url = "https://opendatastructures.org/ods-python/1_3_Mathematical_Background.html"
+note = "Logarithms, sums like 1+2+...+n, and asymptotic notation, with proofs."
 
 [predict]
 question = "A function does n*n units of work. You double n. How much more work does it do?"

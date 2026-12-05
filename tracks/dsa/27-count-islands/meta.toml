@@ -1,6 +1,26 @@
 title = "Count islands in a grid"
 concepts = ["grid as implicit graph", "flood fill", "visited set", "iterative DFS/BFS", "4-directional neighbors"]
 pattern = "graph traversal on a grid"
+hints = [
+  "The grid is a graph: each land cell is a node joined to its up/down/left/right land neighbors. Islands are connected components.",
+  "Scan every cell; on unvisited land, count a new island and flood fill from it with an explicit stack (or deque), adding cells to `visited` when you push them. Diagonals are not neighbors.",
+  "Have the flood fill return the island size; count_islands = number of fills, largest_island = max size (0 when no land). Bounds-check rows/cols, use a set or boolean grid for visited (don't mutate the input), and handle `[]`. Recursion will overflow on the 300x300 grid.",
+]
+
+[[resources]]
+title = "Flood fill (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Flood_fill"
+note = "Stack- and queue-based flood fill, four-way neighbors."
+
+[[resources]]
+title = "cp-algorithms: Finding Connected Components"
+url = "https://cp-algorithms.com/graph/search-for-connected-components.html"
+note = "The 'start a traversal from each unvisited node' loop that counts components."
+
+[[resources]]
+title = "NeetCode roadmap (Graphs)"
+url = "https://neetcode.io/roadmap"
+note = "'Number of Islands' and 'Max Area of Island' have free videos in the Graphs node."
 
 [predict]
 question = "A 300x300 grid is all land. Why might a recursive flood fill crash in Python?"

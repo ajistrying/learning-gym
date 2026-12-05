@@ -1,5 +1,24 @@
 title = "Checkpointing, memory and time travel"
 concepts = ["checkpointer", "InMemorySaver", "thread_id", "get_state", "get_state_history", "StateSnapshot", "forking from a checkpoint"]
+hints = [
+  "With a checkpointer the graph remembers each thread's state between calls. So `chat` sends only the new user message plus a config naming the thread; the saved history is loaded and the reducer appends to it.",
+  "`builder.compile(checkpointer=checkpointer)`; the config is `{\"configurable\": {\"thread_id\": thread_id}}`. `graph.get_state(config).values` is the current state; an unknown thread gives an empty dict, so use `.get(\"messages\", [])` and return each message's `.text`.",
+  "`fork`: loop over `graph.get_state_history(config)` (newest first) and pick the first snapshot with `not snap.next` and exactly `n_messages` messages (the 'finished' filter matters: a mid-run checkpoint can have the same length). Invoke with the new user message and `snap.config` (it carries the checkpoint_id), return the reply text, and raise `ValueError` if the loop finds nothing.",
+]
+
+[[resources]]
+title = "LangGraph docs: Persistence (threads and checkpoints)"
+url = "https://docs.langchain.com/oss/python/langgraph/persistence#threads"
+note = "thread_id, StateSnapshot fields, get_state and get_state_history."
+
+[[resources]]
+title = "LangGraph docs: Use time-travel (fork)"
+url = "https://docs.langchain.com/oss/python/langgraph/use-time-travel#fork"
+note = "Resuming from an earlier checkpoint's config to create a new branch."
+
+[[resources]]
+title = "LangChain Academy (module 3): time-travel notebook"
+url = "https://github.com/langchain-ai/langchain-academy/blob/main/module-3/time-travel.ipynb"
 
 [predict]
 question = "A graph compiled with a checkpointer is invoked twice on thread 'a' with one new user message each time. What does the second run's model call see?"

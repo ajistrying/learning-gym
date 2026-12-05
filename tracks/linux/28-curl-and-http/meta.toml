@@ -1,8 +1,0 @@
-title = "Talk HTTP with curl"
-concepts = ["curl -s/-i/-v", "-L redirects", "-H headers", "-X POST -d", "-w %{http_code}", "jq -r"]
-
-[predict]
-question = "`curl http://host/api/hello` prints nothing, but the API works in a browser. What's the most likely reason?"
-choices = ["curl doesn't support HTTP", "The server answered with a redirect (3xx) and curl doesn't follow redirects unless you pass -L", "The response is binary"]
-answer = 1
-why = "Browsers follow Location: headers automatically; curl shows you exactly what came back. `curl -i` would have shown `HTTP/1.0 301` and the Location header."

@@ -1,5 +1,24 @@
 title = "Protocols and structural typing"
 concepts = ["typing.Protocol", "structural typing", "duck typing", "runtime_checkable", "interfaces"]
+hints = [
+  "Delete `Shape` and let `Circle`/`Square` stand alone (the test checks their MRO is just `(cls, object)`). The interface lives in a Protocol that the functions depend on, not in a base class the shapes inherit.",
+  "`class SupportsArea(Protocol): def area(self) -> float: ...`. `largest` needs the empty case: `max(..., key=..., default=None)`. `Closeable` needs `@runtime_checkable` or `isinstance(obj, Closeable)` raises `TypeError`.",
+  "`total_area` is `sum(s.area() for s in shapes)`. `close_all` loops, and for each `isinstance(obj, Closeable)` calls `obj.close()` and counts it; strings and ints have no `close`, so they are skipped.",
+]
+
+[[resources]]
+title = "Python docs: typing.Protocol"
+url = "https://docs.python.org/3/library/typing.html#typing.Protocol"
+note = "Also read `runtime_checkable` just below: it only checks that the members exist."
+
+[[resources]]
+title = "PEP 544: Protocols: Structural subtyping"
+url = "https://peps.python.org/pep-0544/"
+note = "The 'Rationale and Goals' section explains nominal vs structural typing."
+
+[[resources]]
+title = "ArjanCodes: Protocol or ABC in Python (YouTube)"
+url = "https://www.youtube.com/watch?v=xvb5hGLoK0A"
 
 [predict]
 question = "class Square has an `area()` method but does not inherit from `SupportsArea(Protocol)`. Does a type checker accept Square where SupportsArea is expected?"

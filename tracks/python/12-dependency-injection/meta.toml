@@ -1,5 +1,24 @@
 title = "Dependency injection: pass collaborators in"
 concepts = ["dependency injection", "Protocol", "fakes vs mocks", "injecting the clock", "constructor injection"]
+hints = [
+  "`SignupService` has two hidden dependencies: it builds its own `SmtpMailer` and it calls `datetime.now()` directly. Both should arrive through `__init__`, so a test can hand in a fake mailer and a fixed clock.",
+  "Define `class Mailer(Protocol)` with the `send` signature, take `mailer: Mailer` and `clock: Callable[[], datetime] = datetime.now` in `__init__` (pass the function, don't call it). Call `self.clock()` exactly once per signup and reuse that value for storage, the mail body and the return.",
+  "Order matters for the rollback test: validate (no `@`, duplicate after normalising) and raise `ValueError` first; then store the user, then `try: self.mailer.send(...)` and on `except Exception:` delete the user again and re-raise with a bare `raise`.",
+]
+
+[[resources]]
+title = "Cosmic Python, chapter 13: Dependency Injection (and Bootstrapping)"
+url = "https://www.cosmicpython.com/book/chapter_13_dependency_injection"
+note = "Plain-Python DI without a framework, with fakes in tests and a single composition root."
+
+[[resources]]
+title = "ArjanCodes: Dependency Inversion, Write Better Python Code part 2 (YouTube)"
+url = "https://www.youtube.com/watch?v=Kv5jhbSkqLE"
+
+[[resources]]
+title = "Martin Fowler: Inversion of Control Containers and the Dependency Injection pattern"
+url = "https://martinfowler.com/articles/injection.html"
+note = "Read the 'Constructor Injection' section; the containers part is optional."
 
 [predict]
 question = "SignupService.__init__ does `self.mailer = SmtpMailer()`. What is the main problem?"

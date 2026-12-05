@@ -1,0 +1,32 @@
+title = "Functional core, imperative shell"
+concepts = ["functional core / imperative shell", "pure functions", "side effects at the edges", "decisions as data", "injected clock"]
+hints = [
+    "Go through `main` line by line and mark each one I/O (open, write, print, datetime.now) or logic. Every logic line moves into a core function; every I/O line stays in the shell.",
+    "`parse_line` returns `None` instead of `continue`. `summarize` folds requests into a `Summary`. `render_report` returns the string the legacy code wrote piece by piece. `alerts` returns a list instead of printing.",
+    "The shell becomes: read lines -> `summarize(r for r in map(parse_line, lines) if r)` -> write `render_report(summary, clock())` -> print each item of `alerts(...)`. An `error_pct` property on `Summary` avoids computing the percentage twice.",
+]
+
+[[resources]]
+title = "Gary Bernhardt: Boundaries (talk)"
+url = "https://www.destroyallsoftware.com/talks/boundaries"
+note = "Gary Bernhardt's free talk that introduced functional core, imperative shell."
+
+[[resources]]
+title = "Cosmic Python, ch. 3: Coupling and Abstractions"
+url = "https://www.cosmicpython.com/book/chapter_03_abstractions.html"
+note = "Refactors a file-syncing script into a pure core plus I/O edges, in Python."
+
+[[resources]]
+title = "Python docs: Functional Programming HOWTO"
+url = "https://docs.python.org/3/howto/functional.html"
+note = "Why functions without side effects are easier to test and compose."
+
+[predict]
+question = "Which version of the alert logic is easiest to test?"
+choices = ["`def check(summary): print(...)` and capture stdout", "`def alerts(summary, threshold) -> list[str]` and let the caller print", "Keep it inside main and test main end to end"]
+answer = 1
+why = "Returning the decision as data turns a side effect into a value. The test is a plain equality check; printing becomes the shell's one-line job."
+
+[followup]
+question = "The log is now 50 GB. Does the functional core survive?"
+answer = "Yes, if it takes iterables: the shell streams lines from the file (iterate the file object instead of read_text) and summarize folds over a generator in constant memory. Pure doesn't mean 'everything in a list'; it means no hidden effects."

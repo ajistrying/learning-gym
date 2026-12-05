@@ -1,0 +1,37 @@
+title = "Refactoring kata: characterization tests + extract function"
+concepts = ["characterization tests", "extract function", "long method", "duplication", "pure functions", "integer money"]
+hints = [
+    "Run the tests first: the characterization tests are green. Keep them green after every small step; extract one thing at a time.",
+    "Start with the duplication: the money formatting appears six times. `format_money` is one f-string with `// 100` and `% 100:02d`. A `_row(label, value)` helper kills the `ljust(24)`/`rjust(12)` noise too.",
+    "Compute all the numbers first (items, subtotal, discount, net, shipping, rate, tax) using your extracted functions, then build the text. A conditional expression like `_row(...) if discount else \"\"` keeps optional lines short.",
+]
+
+[[resources]]
+title = "Refactoring.Guru: Extract Method"
+url = "https://refactoring.guru/extract-method"
+note = "The mechanics, step by step, and why it is the most common refactoring."
+
+[[resources]]
+title = "Refactoring.Guru: Long Method smell"
+url = "https://refactoring.guru/smells/long-method"
+note = "How to spot it: comments that label blocks are extraction points."
+
+[[resources]]
+title = "Wikipedia: Characterization test"
+url = "https://en.wikipedia.org/wiki/Characterization_test"
+note = "Michael Feathers' term for tests that pin legacy behaviour before you change it."
+
+[[resources]]
+title = "ArjanCodes: 2021 code smells (before/after code)"
+url = "https://github.com/ArjanCodes/2021-code-smells"
+note = "Compare before.py and after.py: the same small-steps refactoring style."
+
+[predict]
+question = "While refactoring you notice the silver discount should probably apply at 49.99 too. What do you do?"
+choices = ["Fix it in the same commit; you're already in there", "Keep the behaviour, finish the refactor, and raise the bug separately so the change is its own decision with its own test", "Delete the characterization test that pins it"]
+answer = 1
+why = "A refactor changes structure, never behaviour. Mixing in a behaviour change makes a failing test ambiguous (did I break it or change it?) and hides a business decision inside a cleanup."
+
+[followup]
+question = "Your characterization tests pass. Why can they still give you false confidence?"
+answer = "They only pin the inputs you chose. A branch none of your orders reaches (e.g. silver below 50.00 with free shipping) can change unnoticed. Check coverage of the legacy code (pytest --cov, branch mode) and add inputs until every branch is exercised before refactoring."

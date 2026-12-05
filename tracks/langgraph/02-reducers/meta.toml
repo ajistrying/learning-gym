@@ -1,5 +1,25 @@
 title = "Reducers: how updates are merged"
 concepts = ["Annotated", "reducer", "operator.add", "custom reducer", "parallel branches", "InvalidUpdateError"]
+hints = [
+  "Two nodes that start from START run in the same step and both write `log`, `total` and `tags`. With the default 'replace' behaviour LangGraph refuses that; each of those keys needs a function that says how two values combine.",
+  "Attach reducers with `Annotated[type, fn]` in the TypedDict: `operator.add` concatenates lists and sums ints; your `merge_unique` goes on `tags`. `merge_unique` copies `left or []` into a new list, then appends each item of `right or []` that isn't already in it (so duplicates inside `right` are dropped too).",
+  "Fan-out: `add_edge(START, \"spell_check\")` and `add_edge(START, \"word_stats\")`. Fan-in: `add_edge([\"spell_check\", \"word_stats\"], \"join\")` so `join` waits for both, then `join -> END`. Nodes return only their deltas (`\"total\": 1`, not the new total), because the reducer does the adding, including onto the input values.",
+]
+
+[[resources]]
+title = "LangGraph docs: Reducers"
+url = "https://docs.langchain.com/oss/python/langgraph/graph-api#reducers"
+note = "Default 'replace' reducer vs. Annotated reducers, with examples."
+
+[[resources]]
+title = "LangGraph docs: Run graph nodes in parallel"
+url = "https://docs.langchain.com/oss/python/langgraph/graph-api-control-flow#run-graph-nodes-in-parallel"
+note = "Fan-out/fan-in, and why parallel writes need a reducer."
+
+[[resources]]
+title = "LangChain Academy (module 2): state-reducers notebook"
+url = "https://github.com/langchain-ai/langchain-academy/blob/main/module-2/state-reducers.ipynb"
+note = "Shows the InvalidUpdateError you get without a reducer, then fixes it."
 
 [predict]
 question = "Two nodes run in parallel and both return `{\"log\": [...]}`. `log` is a plain `list[str]` with no reducer. What happens?"

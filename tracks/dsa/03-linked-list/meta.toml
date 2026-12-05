@@ -1,6 +1,26 @@
 title = "Singly linked list"
 concepts = ["nodes and pointers", "head/tail", "O(1) insert at ends", "in-place reversal"]
 pattern = "build the structure"
+hints = [
+  "Draw the four edge cases first: empty list, one node, removing the head, removing the tail. Every method must leave `head`, `tail` and the counter consistent in each.",
+  "Walk with two pointers `prev, cur` so you can unlink `cur` by setting `prev.next` (or `head` when prev is None). If the removed node was the tail, the new tail is `prev`. When the list empties, both head and tail become None.",
+  "reverse: set `tail = head`, then loop `nxt = cur.next; cur.next = prev; prev, cur = cur, nxt` and finish with `head = prev`. Keep a `_size` int for `len`; `__iter__` is a generator following `.next` from head.",
+]
+
+[[resources]]
+title = "VisuAlgo: Linked List"
+url = "https://visualgo.net/en/list"
+note = "Step through insert/remove at head, tail and middle on a singly linked list."
+
+[[resources]]
+title = "Open Data Structures 3.1: SLList"
+url = "https://opendatastructures.org/ods-python/3_1_SLList_Singly_Linked_Li.html"
+note = "A singly linked list with head and tail pointers, push/pop/add explained."
+
+[[resources]]
+title = "Linked list (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Linked_list"
+note = "Trade-offs versus arrays and the classic in-place reversal."
 
 [predict]
 question = "In a singly linked list with head and tail pointers, which operation is NOT O(1)?"

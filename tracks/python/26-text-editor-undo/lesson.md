@@ -50,7 +50,8 @@ Edit (Protocol): apply(editor), revert(editor)
    call to the editor was also a single-character insert (that changed the text). Any other call in
    between (a multi-character insert, a delete that removed something, any `move_left`/`move_right`
    even if the cursor didn't move, `undo`, `redo`) ends the run. A multi-character insert is always
-   its own step. Undoing a run removes all of it.
+   its own step. Undoing a run removes all of it. Calls that change nothing (`insert("")`, a
+   `backspace` at the start) record no step and don't end the run.
 
 ## Follow-ups an interviewer asks
 - **Huge files.** Swap `str` for a rope or piece table so an edit is O(log n), not O(n).

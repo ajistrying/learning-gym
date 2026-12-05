@@ -1,6 +1,21 @@
 title = "Trie (prefix tree)"
 concepts = ["prefix tree", "node per character", "end-of-word marker", "prefix queries"]
 pattern = "build the structure"
+hints = [
+  "A word is a path from the root, one node per character; `is_end` marks where a word stops. search and starts_with walk the same path and differ only in whether they check `is_end` at the end.",
+  "Write one helper `_walk(prefix)` that returns the node reached after the prefix, or None if a character is missing. insert uses `children.setdefault(ch, TrieNode())` and sets `is_end = True` at the end (the empty word marks the root).",
+  "words_with_prefix: walk to the prefix node, then DFS below it carrying the characters so far, collecting a word whenever `is_end` is set. Visit children in sorted key order and the result is already sorted. starts_with('') is True only if the trie holds at least one word.",
+]
+
+[[resources]]
+title = "Trie (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Trie"
+note = "The structure, insert/search pseudocode and prefix queries."
+
+[[resources]]
+title = "NeetCode roadmap (Tries)"
+url = "https://neetcode.io/roadmap"
+note = "The 'Tries' node links to free video walkthroughs of implement-trie and word-search problems."
 
 [predict]
 question = "A trie holds 'car', 'cart' and 'cat'. How many nodes does it have, counting the empty root?"

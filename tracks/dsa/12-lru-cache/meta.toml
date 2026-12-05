@@ -1,6 +1,26 @@
 title = "LRU cache"
 concepts = ["hash map + doubly linked list", "sentinel nodes", "O(1) eviction", "recency order"]
 pattern = "build the structure"
+hints = [
+  "You need two things in O(1): find a key (dict key -> node) and move any node to the 'most recent' end or drop the oldest (a doubly linked list with prev/next).",
+  "Create two sentinel nodes `head` and `tail` once and link them. Write two tiny helpers: `_unlink(node)` and `_append(node)` (insert just before `tail`). get = unlink + append; a miss returns default and touches nothing.",
+  "put: if the key exists, update value and move it; else create a node (store the key in it), append, add to the dict, and if `len > capacity`, unlink `head.next` and `del` its key from the dict. `keys()` walks from head.next to tail. No OrderedDict or lru_cache in the source.",
+]
+
+[[resources]]
+title = "Cache replacement policies: LRU (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Cache_replacement_policies#LRU"
+note = "What LRU evicts and why recency is a good bet."
+
+[[resources]]
+title = "Open Data Structures 3.2: DLList"
+url = "https://opendatastructures.org/ods-python/3_2_DLList_Doubly_Linked_Li.html"
+note = "A doubly linked list built around a dummy (sentinel) node, exactly the trick you need."
+
+[[resources]]
+title = "NeetCode roadmap (Linked List)"
+url = "https://neetcode.io/roadmap"
+note = "The 'Linked List' node includes LRU Cache with a free video walkthrough."
 
 [predict]
 question = "Capacity 2. put(a), put(b), get(a), put(c). Which key gets evicted?"

@@ -1,7 +1,7 @@
 [project]
 name = "gym"
 version = "0.1.0"
-description = "Personal learn-by-doing gym: Python design, DSA, Linux, LangGraph"
+description = "Personal learn-by-doing gym: Python design, TypeScript, DSA, LangGraph"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [

@@ -1,5 +1,24 @@
 title = "Design interview: rate limiter"
 concepts = ["token bucket", "sliding-window log", "Protocol", "injected clock", "per-key state", "boundary conditions"]
+hints = [
+  "Both limiters keep per-key state in a dict and read the injected clock once per `allow` call. No timers and no sleeping: everything is computed from 'now' and what you stored last time.",
+  "Token bucket: store `(tokens, last_time)` per key, new keys start full. On each call, add `elapsed * refill_rate` capped at `capacity`, update the time, and only subtract a token if `tokens >= 1`. Sliding window: a `collections.deque` of allowed timestamps per key; pop from the left while the oldest is too old, then compare the length with `limit`.",
+  "Boundary gotcha: the window is `(now - window, now]`, so drop entries with `log[0] <= now - window` (a request at t=0 must stop counting at exactly t=1). Only `append(now)` when you allow; a rejection must not be logged or consume tokens. Validate `capacity`/`limit` >= 1 and `refill_rate`/`window` > 0 in `__init__`.",
+]
+
+[[resources]]
+title = "Wikipedia: Token bucket"
+url = "https://en.wikipedia.org/wiki/Token_bucket"
+note = "The algorithm, with the lazy-refill formulation."
+
+[[resources]]
+title = "Cloudflare blog: How we built rate limiting capable of scaling to millions of domains"
+url = "https://blog.cloudflare.com/counting-things-a-lot-of-different-things/"
+note = "Sliding-window trade-offs in a real system; useful for the follow-up questions."
+
+[[resources]]
+title = "Python docs: collections.deque"
+url = "https://docs.python.org/3/library/collections.html#collections.deque"
 
 [predict]
 question = "A token bucket has capacity 5 and refills 1 token/second. A client was idle for an hour, then sends 20 requests at once. How many are allowed?"

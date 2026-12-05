@@ -1,6 +1,26 @@
 title = "Dynamic array with amortized growth"
 concepts = ["contiguous memory", "resize by doubling", "amortized O(1)", "capacity vs size"]
 pattern = "build the structure"
+hints = [
+  "Keep two numbers apart: how many items you hold (`size`) and how many slots the block has (`len(self._data)`). Append only needs a new block when they are equal.",
+  "On a full append: allocate `[None] * (2 * capacity)`, copy slots 0..size-1 one by one (bump `self.copies` per copy), swap the new block in, then write the item at index `size`.",
+  "Make `capacity` a property returning `len(self._data)` so it can never drift. One `_check(i)` that raises IndexError unless `0 <= i < size` serves get and set (negative indices must fail). `pop` decrements size and returns the old slot; never shrink the block or call list.append/pop on it.",
+]
+
+[[resources]]
+title = "Dynamic array (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Dynamic_array"
+note = "Geometric expansion and why a growth factor gives amortized O(1) append."
+
+[[resources]]
+title = "MIT 6.006 Lecture 2: Data Structures and Dynamic Arrays"
+url = "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-2-data-structures-and-dynamic-arrays/"
+note = "The amortized analysis of table doubling, in lecture form."
+
+[[resources]]
+title = "Open Data Structures 2.1: ArrayStack"
+url = "https://opendatastructures.org/ods-python/2_1_ArrayStack_Fast_Stack_O.html"
+note = "A full array-backed list with a resize() and its amortized cost proof."
 
 [predict]
 question = "An array doubles its capacity whenever it is full. Roughly how many element copies happen in total while appending n items?"

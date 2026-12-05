@@ -1,5 +1,20 @@
 title = "Model data with dataclasses"
 concepts = ["dataclass", "frozen", "field(default_factory)", "type hints"]
+hints = [
+  "Three classes, three decisions: which ones must never change after creation (and be usable in a set), and which one has a list you append to? The tests check both immutability and that two Orders don't share one list.",
+  "`@dataclass(frozen=True)` gives immutability and `__hash__`; a list default must be `field(default_factory=list)`, never `= []`. `Money.__add__` returns a brand-new `Money` and raises `ValueError` on a currency mismatch.",
+  "`LineItem.total()` is `Money(unit_price.amount * qty, unit_price.currency)`. `Order.total()` raises `ValueError` when `items` is empty, otherwise starts from the first item's total and adds the rest with `+` (so mixed currencies raise for free).",
+]
+
+[[resources]]
+title = "Python docs: dataclasses (frozen instances)"
+url = "https://docs.python.org/3/library/dataclasses.html#frozen-instances"
+note = "Also read 'Mutable default values' further down: why `= []` is rejected and what default_factory does."
+
+[[resources]]
+title = "Python docs: dataclasses.replace"
+url = "https://docs.python.org/3/library/dataclasses.html#dataclasses.replace"
+note = "How you 'change' a frozen value object: build a new one."
 
 [predict]
 question = "What does `@dataclass(frozen=True)` give you that a plain class doesn't?"

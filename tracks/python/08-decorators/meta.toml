@@ -1,5 +1,25 @@
 title = "Decorators: wrap behaviour without touching it"
 concepts = ["higher-order functions", "closures", "functools.wraps", "decorator factories", "*args/**kwargs"]
+hints = [
+  "`count_calls` already counts; the test fails because the wrapper hides the original function's `__name__`, `__doc__` and `__wrapped__`. `retry` and `timed` take arguments, so they are decorator factories: a function that returns a decorator that returns a wrapper.",
+  "Put `@functools.wraps(func)` on every wrapper. In `retry`, validate `times` in the outer function (so `retry(times=0)` raises before decorating), then loop over attempts with `try/except exceptions:`; only the listed exception types are caught, others escape at once.",
+  "Retry loop: `for attempt in range(1, times + 1): try: return func(...) except exceptions: if attempt == times: raise; sleep(delay)` so there is no sleep after the last attempt. `timed`: `start = clock()` then `try: return func(...) finally: report(func.__name__, clock() - start)` so the report happens even when it raises.",
+]
+
+[[resources]]
+title = "Python docs: functools.wraps"
+url = "https://docs.python.org/3/library/functools.html#functools.wraps"
+note = "What it copies and why `__wrapped__` exists."
+
+[[resources]]
+title = "PEP 318: Decorators for Functions and Methods"
+url = "https://peps.python.org/pep-0318/"
+note = "Short: shows that `@deco` is exactly `f = deco(f)`."
+
+[[resources]]
+title = "Python docs: typing.ParamSpec"
+url = "https://docs.python.org/3/library/typing.html#typing.ParamSpec"
+note = "Optional: how `def deco[**P, R]` keeps the wrapped function's signature for type checkers."
 
 [predict]
 question = "`@retry(times=3)` above `def f(): ...` is equivalent to which assignment?"

@@ -1,6 +1,26 @@
 title = "Group anagrams"
 concepts = ["canonical key", "hash map of lists", "grouping", "sorted signature vs letter counts"]
 pattern = "prefix sums + hashing"
+hints = [
+  "Anagrams look different but share a canonical key; group by the key in one pass instead of comparing words pairwise.",
+  "Key = `''.join(sorted(word))` (or `tuple(sorted(word))`): works for uppercase letters and the empty string, unlike a 26-slot count. Use a dict key -> list of words.",
+  "Append each word to `groups.setdefault(key, [])` in input order; dicts keep insertion order, so `list(groups.values())` is already ordered by first appearance. Duplicates stay as duplicates.",
+]
+
+[[resources]]
+title = "Python docs: collections.defaultdict"
+url = "https://docs.python.org/3/library/collections.html#collections.defaultdict"
+note = "Grouping with defaultdict(list) and how insertion order is kept."
+
+[[resources]]
+title = "Python docs: Sorting Techniques"
+url = "https://docs.python.org/3/howto/sorting.html"
+note = "sorted() on a string returns a list of characters; join it back into a key."
+
+[[resources]]
+title = "NeetCode roadmap (Arrays & Hashing)"
+url = "https://neetcode.io/roadmap"
+note = "'Group Anagrams' with a free video, in the Arrays & Hashing node."
 
 [predict]
 question = "Which of these is a valid hash-map key that is equal for all anagrams of a word?"

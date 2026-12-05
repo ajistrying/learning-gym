@@ -1,5 +1,24 @@
 title = "Supervisor: routing between specialists"
 concepts = ["supervisor pattern", "structured routing decision", "Command(goto=...)", "specialist agents", "message name attribution", "turn budget"]
+hints = [
+  "The supervisor is the only place that decides; specialists just answer and hand control back. Because the decision and the state update happen together, the supervisor returns a `Command` instead of using a conditional edge.",
+  "Specialist: a closure over `model`, `name` and `system_prompt` that returns `{\"messages\": [AIMessage(reply.text, name=name)]}` (wrap the reply in a new AIMessage so it carries the name). Supervisor: create `router = model.with_structured_output(Route)` once, outside the node.",
+  "Supervisor node: `turns = state.get(\"turns\", 0)`; if `turns >= max_turns` return `Command(goto=END)` before calling the model. Otherwise invoke the router with `[SystemMessage(SUPERVISOR_PROMPT), *state[\"messages\"]]`; `FINISH` -> `Command(goto=END)`, else `Command(goto=route.next, update={\"turns\": turns + 1})`. Wiring: `START -> supervisor` and `add_edge(name, \"supervisor\")` for each specialist; the supervisor needs no outgoing edges.",
+]
+
+[[resources]]
+title = "LangGraph docs: Combine control flow and state updates with Command"
+url = "https://docs.langchain.com/oss/python/langgraph/graph-api-send-command#combine-control-flow-and-state-updates-with-command"
+
+[[resources]]
+title = "LangGraph docs: Routing (workflows and agents)"
+url = "https://docs.langchain.com/oss/python/langgraph/workflows-agents#routing"
+note = "An LLM router using structured output over a closed set of destinations."
+
+[[resources]]
+title = "Anthropic: Building effective agents (routing)"
+url = "https://www.anthropic.com/research/building-effective-agents#workflow-routing"
+note = "Why separating specialists behind a router beats one prompt that does everything."
 
 [predict]
 question = "The supervisor node returns `Command(goto=\"reviewer\")`. Which edges must exist from `supervisor` for this to work?"

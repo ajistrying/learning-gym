@@ -1,0 +1,36 @@
+title = "Order pipeline, part 1: a domain model you can trust"
+concepts = ["value objects", "entities", "Decimal money", "operator overloading", "total_ordering", "enum state machine", "domain exceptions"]
+hints = [
+    "Write Money first; everything else uses it. In __post_init__ convert the amount with Decimal(...), check it, then store the rounded value with object.__setattr__ (the dataclass is frozen).",
+    "For operators, check the other operand's type and return NotImplemented when it isn't one you support: Python turns that into a TypeError. Remember bool is a subclass of int, so test for it explicitly. Put the currency check in one small helper used by +, - and <.",
+    "Order keeps lines as a tuple and replaces it: self.lines = (*self.lines, item) to append, or a tuple comprehension that swaps the merged line in. Transitions: ALLOWED = {OrderStatus.PENDING: {PAID, CANCELLED}, OrderStatus.PAID: {SHIPPED}, ...} and one _move(to) that raises InvalidTransition when `to` isn't in ALLOWED[self.status].",
+]
+
+[[resources]]
+title = "Python docs: decimal (quantize, rounding modes)"
+url = "https://docs.python.org/3/library/decimal.html"
+note = "The quick-start tutorial plus Decimal.quantize and ROUND_HALF_UP"
+
+[[resources]]
+title = "Martin Fowler: Value Object"
+url = "https://martinfowler.com/bliki/ValueObject.html"
+note = "Why Money compares by value while Order compares by identity"
+
+[[resources]]
+title = "Python docs: functools.total_ordering"
+url = "https://docs.python.org/3/library/functools.html#functools.total_ordering"
+
+[[resources]]
+title = "Refactoring.Guru: Primitive Obsession"
+url = "https://refactoring.guru/smells/primitive-obsession"
+note = "The smell that Money and LineItem cure"
+
+[predict]
+question = "`Order('o1', 'c1')` and another `Order('o1', 'c1')` with one extra line: should they be equal?"
+choices = ["No: their fields differ, and dataclass equality compares fields", "Yes: an order is an entity, identified by its id, and its contents change over its life", "Only once both are paid"]
+answer = 1
+why = "Entities keep their identity while their state changes, so they compare by id. Value objects like Money have no identity and compare by value."
+
+[followup]
+question = "Why store `lines` as a tuple and replace it, instead of a list that callers append to?"
+answer = "A public list lets anyone do `order.lines.append(...)` and skip every rule in add_line (pending only, same currency, merge duplicates, positive quantity). A tuple forces all changes through the methods that guard the invariants."

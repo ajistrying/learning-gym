@@ -1,6 +1,31 @@
 title = "Merge sort"
 concepts = ["divide and conquer", "merging sorted lists", "stability", "O(n log n) recurrence"]
 pattern = "sorting"
+hints = [
+  "Merging two sorted lists is linear: look only at the two front items. Sorting is then 'split in half, sort each half, merge' with 0 or 1 items as the base case.",
+  "merge: two indices i, j; while both lists have items, take `b[j]` only if `b[j] < a[i]`, otherwise take `a[i]` (so ties go to a, which is what makes the sort stable). Then extend with whatever is left of either list.",
+  "merge_sort: `if len(items) <= 1: return list(items)` (a copy, never the input), else `mid = len // 2` and return merge(merge_sort(left), merge_sort(right)). One comparison per item taken keeps you under the 1.1*n*log2(n) budget. No sorted, .sort or heapq in the code.",
+]
+
+[[resources]]
+title = "VisuAlgo: Sorting (Merge Sort)"
+url = "https://visualgo.net/en/sorting"
+note = "Pick 'Merge Sort' to watch the split and merge levels."
+
+[[resources]]
+title = "Open Data Structures 11.1: Comparison-Based Sorting"
+url = "https://opendatastructures.org/ods-python/11_1_Comparison_Based_Sorti.html"
+note = "Merge-sort with the n log n comparison count proved."
+
+[[resources]]
+title = "MIT 6.006 Lecture 3: Sets and Sorting"
+url = "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-3-sets-and-sorting/"
+note = "Merge sort and the recurrence T(n) = 2T(n/2) + O(n)."
+
+[[resources]]
+title = "Merge sort (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Merge_sort"
+note = "Top-down vs bottom-up, and why it is stable."
 
 [predict]
 question = "Merge sort splits a list of n items in half recursively. How many levels of splitting are there?"

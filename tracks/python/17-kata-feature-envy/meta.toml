@@ -1,5 +1,23 @@
 title = "Smell kata: feature envy and the Law of Demeter"
 concepts = ["tell, don't ask", "Law of Demeter", "feature envy", "encapsulation", "moving behaviour to data"]
+hints = [
+  "Find every place one object reads another's data to make a decision (`customer.wallet.balance`, `line.product.price * line.qty`). Move that decision into the object that owns the data and expose one small method instead.",
+  "Tell, don't ask: `Wallet.withdraw` checks and subtracts; `Customer.pay` only calls `self.wallet.withdraw(amount)` (the test uses a wallet with no `balance`); `Paperboy.collect` only calls `customer.pay(amount)` (the test passes an object with no wallet).",
+  "`Paperboy.collect` is `self.collected += customer.pay(amount)`, so a raised `InsufficientFunds` leaves `collected` unchanged. `OrderLine.total()` multiplies its own product price by qty; `Order.total()` is `sum(line.total() for line in self.lines)`. Delete `invoice_total`.",
+]
+
+[[resources]]
+title = "Refactoring Guru: Feature Envy"
+url = "https://refactoring.guru/smells/feature-envy"
+
+[[resources]]
+title = "Martin Fowler: Tell, Don't Ask"
+url = "https://martinfowler.com/bliki/TellDontAsk.html"
+
+[[resources]]
+title = "The Paperboy, the Wallet, and the Law of Demeter (PDF)"
+url = "https://www2.ccs.neu.edu/research/demeter/demeter-method/LawOfDemeter/paper-boy/demeter.pdf"
+note = "David Bock's original paper; this exercise is its example."
 
 [predict]
 question = "`customer.wallet.balance -= amount` inside Paperboy. Which statement is true?"

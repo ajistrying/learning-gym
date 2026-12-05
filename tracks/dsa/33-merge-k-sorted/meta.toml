@@ -1,6 +1,26 @@
 title = "Merge k sorted lists"
 concepts = ["k-way merge", "heap of list heads", "(value, list index, position) tuples", "streaming merge"]
 pattern = "heaps / top-k"
+hints = [
+  "The next output item is always one of the k current heads. A min-heap of heads gives the smallest in O(log k) instead of scanning all k.",
+  "Push (value, list_index, position) for the first item of every non-empty list. Repeatedly heappop, output the value, and push the next item of that same list if it has one.",
+  "The list_index in the tuple breaks ties so equal values from earlier lists come first (and Python never compares further fields). Skip empty lists; [] and [[], []] return []. Use heapq.heappush/heappop/heapify only: no sorted, .sort or heapq.merge.",
+]
+
+[[resources]]
+title = "Python docs: heapq"
+url = "https://docs.python.org/3/library/heapq.html"
+note = "heappush/heappop on tuples, and the priority-queue implementation notes on tie-breaking."
+
+[[resources]]
+title = "k-way merge algorithm (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/K-way_merge_algorithm"
+note = "The heap-based k-way merge and its O(n log k) cost."
+
+[[resources]]
+title = "NeetCode roadmap (Linked List)"
+url = "https://neetcode.io/roadmap"
+note = "'Merge K Sorted Lists' has a free video in the Linked List node."
 
 [predict]
 question = "You merge k sorted lists with n items in total by scanning all k heads to pick the smallest each time. What does that cost?"

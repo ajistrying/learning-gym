@@ -23,11 +23,8 @@ PROMPTS = {
 
 def _context(ex: dict, ws: Path) -> tuple[str, str]:
     lesson = (ex["src"] / "lesson.md").read_text()
-    if ex["kind"] == "linux":
-        code = "(Linux mission: the learner works in a shell; no code file.)"
-    else:
-        code = "\n\n".join(f"# {p.name}\n{p.read_text()}" for p in sorted(ws.glob("*.py"))
-                           if not p.name.startswith("test_"))
+    code = "\n\n".join(f"// {p.name}\n{p.read_text()}" for p in sorted(ws.glob("*.[pt][ys]"))
+                       if not (p.name.startswith("test_") or p.name.endswith(".test.ts")))
     return lesson, code
 
 

@@ -1,8 +1,0 @@
-title = "Globbing"
-concepts = ["*", "?", "[0-9]", "{a,b}", "nullglob", "echo before acting"]
-
-[predict]
-question = "Which glob matches IMG_0150.jpg but not IMG_0250.jpg, IMG_0150.png or IMG_01.jpg?"
-choices = ["IMG_01*.jpg", "IMG_01[0-9][0-9].jpg", "IMG_0?50.jpg"]
-answer = 1
-why = "IMG_01*.jpg also matches IMG_01.jpg and IMG_01abc.jpg; IMG_0?50.jpg matches 0250 too. Character classes pin exactly one character each."

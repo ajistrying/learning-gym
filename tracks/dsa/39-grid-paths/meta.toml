@@ -1,6 +1,26 @@
 title = "Paths through a grid"
 concepts = ["2D DP table", "dp[r][c] from top and left", "obstacles", "row-by-row space saving"]
 pattern = "2D dynamic programming"
+hints = [
+  "Each cell is reached only from above or from the left, so its answer depends only on those two cells. Fill in an order where both are already known: row by row, left to right.",
+  "count_paths: paths[0][0] = 1 if open; for every other cell, 0 if blocked else (above if r > 0) + (left if c > 0). One row updated in place works: row[c] = 0 if blocked else row[c] + row[c-1].",
+  "min_path_cost: same fill with cost[r][c] = grid[r][c] + min(of the available neighbors); the first row and column have only one neighbor. A blocked start or end gives 0 paths. 100x100 counts are big ints, fine in Python.",
+]
+
+[[resources]]
+title = "Lattice path (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Lattice_path"
+note = "Counting right/down paths, and the binomial formula you can check the open grid against."
+
+[[resources]]
+title = "MIT 6.006 Lecture 15: Dynamic Programming, Part 1"
+url = "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-15-dynamic-programming-part-1-srtbot-fib-dags-bowling/"
+note = "Why a table DP must follow a topological order of its subproblems."
+
+[[resources]]
+title = "NeetCode roadmap (2-D DP)"
+url = "https://neetcode.io/roadmap"
+note = "'Unique Paths' has a free video in the 2-D Dynamic Programming node."
 
 [predict]
 question = "On an open 3x3 grid, moving only right or down from top-left to bottom-right, how many paths are there?"

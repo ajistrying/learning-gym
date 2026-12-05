@@ -1,5 +1,28 @@
 title = "Human in the loop: approve tool calls"
 concepts = ["interrupt()", "Command(resume=...)", "Command(goto=..., update=...)", "checkpointer required", "editing a tool call by id", "rejection as observation"]
+hints = [
+  "Put a `review` node between the agent and the tools. It pauses with `interrupt(...)`, and whatever the human sends back with `Command(resume=...)` becomes the return value of that same `interrupt` call when the node re-runs from its first line.",
+  "`review` reads the last message, calls `decision = interrupt({\"tool_calls\": ai.tool_calls})`, and returns a `Command(goto=..., update=...)` so the human's choice picks the next node. Because `review` routes itself with `goto`, it needs no outgoing edges; `agent` routes to it with `add_conditional_edges(\"agent\", needs_review, {\"review\": \"review\", END: END})`. Compile with the checkpointer, or interrupt can't work.",
+  "Edit: copy the calls (`[dict(c) for c in ai.tool_calls]`), set `calls[0][\"args\"] = decision[\"args\"]`, and return `AIMessage(ai.content, tool_calls=calls, id=ai.id)` so add_messages replaces rather than appends; then `goto=\"tools\"`. Reject: `goto=\"agent\"` with one `ToolMessage(f\"Rejected by human: {reason}\", tool_call_id=c[\"id\"], name=c[\"name\"], status=\"error\")` per call.",
+]
+
+[[resources]]
+title = "LangGraph docs: Interrupts"
+url = "https://docs.langchain.com/oss/python/langgraph/interrupts"
+note = "Pause with interrupt(), resume with Command(resume=...); read 'Rules of interrupts' on node re-execution and idempotency."
+
+[[resources]]
+title = "LangGraph docs: Approve or reject (interrupt patterns)"
+url = "https://docs.langchain.com/oss/python/langgraph/interrupts#approve-or-reject"
+note = "The approve/edit/reject patterns used here, including reviewing tool calls."
+
+[[resources]]
+title = "LangGraph docs: Combine control flow and state updates with Command"
+url = "https://docs.langchain.com/oss/python/langgraph/graph-api-send-command#combine-control-flow-and-state-updates-with-command"
+
+[[resources]]
+title = "LangChain Academy (module 3): edit-state-human-feedback notebook"
+url = "https://github.com/langchain-ai/langchain-academy/blob/main/module-3/edit-state-human-feedback.ipynb"
 
 [predict]
 question = "A node calls `interrupt(payload)`. You later resume with `Command(resume=\"ok\")`. What runs?"

@@ -1,0 +1,34 @@
+title = "Parse, don't validate"
+concepts = ["unknown at the boundary", "type predicates (x is T)", "assertion functions (asserts x is T)", "parsing into a typed value once"]
+hints = [
+  "Narrow step by step: first prove it's a record, then pull each field out as `unknown` and narrow that field. The compiler tracks each narrowed variable.",
+  "`isRecord` is `typeof value === \"object\" && value !== null && !Array.isArray(value)`. After `if (!isRecord(input)) throw ...`, destructure `const { id, name, tags, nickname } = input`; each is `unknown`.",
+  "For tags: check `Array.isArray(tags)`, then `tags.map((tag, i) => { assertString(tag, `tags[${i}]`); return tag })` gives a `string[]`. Wrap `JSON.parse` in try/catch to rethrow as `ParseError`.",
+]
+
+[[resources]]
+title = "Alexis King: Parse, don't validate"
+url = "https://lexi-lambda.github.io/blog/2019/11/05/parse-don-t-validate/"
+note = "The original essay (examples in Haskell, ideas language-independent). Read the first half for the core argument."
+
+[[resources]]
+title = "TypeScript Handbook: Using type predicates"
+url = "https://www.typescriptlang.org/docs/handbook/2/narrowing.html#using-type-predicates"
+
+[[resources]]
+title = "TypeScript 3.7 release notes: Assertion functions"
+url = "https://www.typescriptlang.org/docs/handbook/release-notes/typescript-3-7.html#assertion-functions"
+
+[[resources]]
+title = "TypeScript Deep Dive: Type Guard"
+url = "https://basarat.gitbook.io/typescript/type-system/typeguard"
+
+[predict]
+question = "`function isNum(x: unknown): x is number { return typeof x === \"string\" }` (the body is wrong). What does the compiler do?"
+choices = ["Compile error: the body doesn't match the predicate", "Compiles; callers will treat strings as numbers", "Compiles but warns at runtime"]
+answer = 1
+why = "Type predicates and assertion functions are trusted, not verified. That's why they should be tiny and obviously correct, with everything else built on top of them."
+
+[followup]
+question = "What's the practical difference between `isValidUser(x): boolean` and `parseUser(x): User`?"
+answer = "The boolean is forgotten as soon as the if-block ends: the value is still `unknown`/`any`, so later code can't tell whether it was checked and either re-checks or trusts blindly. The parser returns a new, typed value, so the check is recorded in the type and every function downstream that asks for a `User` is guaranteed to get a checked one."

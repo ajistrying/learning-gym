@@ -1,5 +1,25 @@
 title = "A single LLM node"
 concepts = ["chat model as a node", "dependency injection", "SystemMessage", "fake models for tests", "message.text"]
+hints = [
+  "An LLM node is an ordinary node: read state, call something, return `{\"messages\": [reply]}`. The model comes in as a parameter, so the node has to be defined inside `build_chatbot` where it can see `model` and `system_prompt` (a closure).",
+  "Build the call list fresh every time: `[SystemMessage(system_prompt), *state[\"messages\"]]`. Don't return the SystemMessage in the update; the test checks only Human and AI messages end up in state. One node named `\"chatbot\"`, `START -> chatbot -> END`, compiled.",
+  "`ask` invokes with `{\"messages\": [(\"user\", question)]}` and returns `result[\"messages\"][-1].text`. Use `.text`, not `.content`: one test replies with a list of content blocks, and `.text` flattens them to a string.",
+]
+
+[[resources]]
+title = "LangChain docs: Models (invoke)"
+url = "https://docs.langchain.com/oss/python/langchain/models#invoke"
+note = "The shared `invoke(messages) -> AIMessage` interface that real models and fakes implement."
+
+[[resources]]
+title = "LangChain docs: Messages (message content)"
+url = "https://docs.langchain.com/oss/python/langchain/messages#message-content"
+note = "Why content can be a string or a list of blocks, and how `.text` reads both."
+
+[[resources]]
+title = "LangGraph docs: Test"
+url = "https://docs.langchain.com/oss/python/langgraph/test"
+note = "Testing nodes and graphs; this track does it offline with a scripted fake model."
 
 [predict]
 question = "Your chatbot node prepends a SystemMessage before calling the model and returns only the model's reply. After two turns, how many SystemMessages are in the graph's state?"

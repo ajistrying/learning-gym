@@ -1,5 +1,24 @@
 title = "Design interview: task scheduler with retries"
 concepts = ["heapq", "priority queue", "stable ordering with sequence numbers", "exponential backoff", "dead-letter queue", "injected clock"]
+hints = [
+  "There are two orderings: 'when is it due' (time) and 'who runs first among the due ones' (priority, then FIFO). A single sorted structure can't serve both well; read the clock once per `tick`, move everything due into a second structure, then drain it.",
+  "Use `heapq` with tuples: waiting entries `(run_at, seq, task)` and ready entries `(-priority, seq, task)`, where `seq` comes from `itertools.count()` so ties are FIFO and task objects are never compared. Wrap each `task.fn()` in `try/except Exception` so one failure doesn't stop the rest; record the name before running so failed tasks still appear in the result.",
+  "On failure increment the task's attempts; if `attempts >= max_attempts` append `DeadLetter(name, attempts, error)`, else push back to the waiting heap at `now + base_delay * 2 ** (attempts - 1)` with a NEW seq (that puts it behind same-priority tasks already queued). Because retries go to the waiting heap after the ready heap was filled, they can't run in the same tick. `pending()` is the waiting heap's length.",
+]
+
+[[resources]]
+title = "Python docs: heapq (priority queue implementation notes)"
+url = "https://docs.python.org/3/library/heapq.html#priority-queue-implementation-notes"
+note = "Explains the (priority, count, task) tuple trick for stable ordering without comparing tasks."
+
+[[resources]]
+title = "AWS Architecture Blog: Exponential Backoff And Jitter"
+url = "https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/"
+note = "Why exponential backoff, and the jitter follow-up question."
+
+[[resources]]
+title = "Python docs: itertools.count"
+url = "https://docs.python.org/3/library/itertools.html#itertools.count"
 
 [predict]
 question = "You push `(-priority, task)` tuples onto a heap. Two tasks share a priority. What can go wrong?"

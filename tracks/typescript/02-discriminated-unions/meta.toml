@@ -1,0 +1,31 @@
+title = "Discriminated unions and exhaustive switches"
+concepts = ["discriminated (tagged) unions", "literal types", "exhaustiveness checking with never", "illegal states unrepresentable"]
+hints = [
+  "Write one object type per status and join them with `|`. Each member gets its own literal `status` and only the fields that status needs.",
+  "`{ status: \"success\"; data: string[] }` and `{ status: \"error\"; error: string }` are two of the four members. `idle` and `loading` carry nothing else.",
+  "In `describe`, `switch (state.status)` with one `case` per literal and `default: return assertNever(state)`. If that line errors, you forgot a case.",
+]
+
+[[resources]]
+title = "TypeScript Handbook: Discriminated unions"
+url = "https://www.typescriptlang.org/docs/handbook/2/narrowing.html#discriminated-unions"
+note = "Read through the next two sections too: 'The never type' and 'Exhaustiveness checking'."
+
+[[resources]]
+title = "TypeScript Handbook: Exhaustiveness checking"
+url = "https://www.typescriptlang.org/docs/handbook/2/narrowing.html#exhaustiveness-checking"
+
+[[resources]]
+title = "TypeScript Deep Dive: Discriminated Unions"
+url = "https://basarat.gitbook.io/typescript/type-system/discriminated-unions"
+note = "Shows the exhaustive-check trick and the Redux-style use."
+
+[predict]
+question = "FetchState has four members and `describe` handles idle, loading and success but not error. What happens at `default: return assertNever(state)`?"
+choices = ["It compiles; the error case just throws at runtime", "Compile error: `state` is `{ status: \"error\"; error: string }`, not `never`", "Compile error only if you enable a special flag"]
+answer = 1
+why = "After the three cases, the only type left is the error member. It isn't assignable to `never`, so the call fails to compile and points straight at the missing case."
+
+[followup]
+question = "Why is a discriminated union better than an object with optional fields plus a status string?"
+answer = "The optional-fields version allows combinations that can't happen (success without data, idle with an error), so every reader has to defend against them with `?.` and `!`. The union lists only real states; once you check the tag, the payload is guaranteed, and adding a state makes the compiler find every place that must handle it."

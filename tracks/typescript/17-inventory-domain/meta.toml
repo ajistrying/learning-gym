@@ -1,0 +1,31 @@
+title = "Inventory, part 1: domain types"
+concepts = ["branded types", "smart constructors", "Result with discriminated errors", "event union", "fold / reduce", "pure domain core"]
+hints = [
+  "Start with the types. `type Sku = Brand<string, \"Sku\">`; the only `as Sku` in the file goes in `parseSku`, right after the regex test passes. Same for `Quantity` in `parseQuantity` (`Number.isInteger(n) && n >= 0`).",
+  "Write the event union as a shared base intersected with each variant: `type EventBase = { id: string; sku: Sku; at: Date }`, then `(EventBase & { type: \"received\"; qty: Quantity }) | ...`. In `applyEvent`, switch on `event.type` to compute a signed `change`.",
+  "If `onHand + change < 0`, return `err({ kind: \"insufficient-stock\", sku: event.sku, requested: -change, available: onHand })`; otherwise `return parseQuantity(onHand + change)` (re-brands without a cast). `stockLevel` starts with `parseQuantity(0)` and loops, returning early as soon as the level is not ok.",
+]
+
+[[resources]]
+title = "Total TypeScript: Four essential TypeScript patterns"
+url = "https://www.totaltypescript.com/four-essential-typescript-patterns"
+note = "Read the 'Branded types' section."
+
+[[resources]]
+title = "TypeScript Deep Dive: Nominal Typing (brands)"
+url = "https://basarat.gitbook.io/typescript/main-1/nominaltyping"
+
+[[resources]]
+title = "Martin Fowler: Event Sourcing"
+url = "https://martinfowler.com/eaaDev/EventSourcing.html"
+note = "Why derive state from a log of events."
+
+[predict]
+question = "`q` is a `Quantity` (a branded number). What is the type of `q + 1`?"
+choices = ["Quantity", "number", "Brand<number, \"Quantity\">"]
+answer = 1
+why = "Arithmetic on numbers yields plain `number`; the brand isn't preserved. That's intended: the result might be negative or fractional, so it has to go back through `parseQuantity` to become a Quantity again."
+
+[followup]
+question = "Why return `Result` for insufficient stock instead of throwing an Error?"
+answer = "It's an expected business outcome, not a bug. A Result makes it part of the function's type, so every caller is forced by the compiler to handle it, and the discriminated `kind` lets them react precisely (show a message, reorder) without catching and inspecting exceptions. Exceptions stay for programming errors like the unreachable default branch."

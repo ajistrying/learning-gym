@@ -1,6 +1,26 @@
 title = "All subsets (backtracking)"
 concepts = ["decision tree", "choose / explore / un-choose", "copying the partial answer", "skipping duplicates"]
 pattern = "DFS / backtracking"
+hints = [
+  "Each element is either in or out, so there are 2^n subsets: a binary decision tree. Backtracking walks it with one shared `path` that you append to and pop from.",
+  "subsets: recurse with (i, path); at i == len(nums) append `path[:]` (a copy!); otherwise take nums[i] (append, recurse, pop) and skip it (recurse). Taking before skipping keeps input order inside each subset.",
+  "subsets_with_dups: sort first, then use the loop form: record `path[:]` at every call, then for j in range(start, n): skip when `j > start and nums[j] == nums[j - 1]`, else append, recurse with j + 1, pop. No itertools.",
+]
+
+[[resources]]
+title = "Backtracking (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Backtracking"
+note = "The choose / explore / un-choose pattern in general."
+
+[[resources]]
+title = "NeetCode roadmap (Backtracking)"
+url = "https://neetcode.io/roadmap"
+note = "'Subsets' and 'Subsets II' (duplicates) have free videos in the Backtracking node."
+
+[[resources]]
+title = "Power set (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Power_set"
+note = "Why there are exactly 2^n subsets."
 
 [predict]
 question = "How many subsets does a set of n distinct items have?"

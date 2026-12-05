@@ -1,0 +1,37 @@
+title = "asyncio: bounded concurrency with timeouts and retries"
+concepts = ["asyncio", "TaskGroup", "Semaphore", "asyncio.timeout", "retry with exponential backoff", "transient vs permanent errors", "injected sleep"]
+hints = [
+    "Write fetch_with_retry first: a `for attempt in range(retries + 1)` loop with try/except around the fetch. Return on success; on a retryable error either re-raise (last attempt) or sleep and loop.",
+    "Wrap the single fetch in `async with asyncio.timeout(timeout):` so a hang becomes a TimeoutError, which is retryable. In fetch_all, create `asyncio.Semaphore(limit)` once and an inner `async def one(url)` that does `async with semaphore:` then try/except returning the exception.",
+    "Start the inner tasks inside `async with asyncio.TaskGroup() as tg:`, keeping `{url: tg.create_task(one(url)) for url in dict.fromkeys(urls)}`; after the block, build the result dict from `task.result()`.",
+]
+
+[[resources]]
+title = "Python docs: asyncio Semaphore"
+url = "https://docs.python.org/3/library/asyncio-sync.html#asyncio.Semaphore"
+note = "Limiting how many tasks enter a block at once."
+
+[[resources]]
+title = "Python docs: Task groups"
+url = "https://docs.python.org/3/library/asyncio-task.html#task-groups"
+note = "Structured concurrency, and what happens when a task fails."
+
+[[resources]]
+title = "Python docs: Timeouts (asyncio.timeout)"
+url = "https://docs.python.org/3/library/asyncio-task.html#timeouts"
+note = "Cancel an awaited operation that takes too long."
+
+[[resources]]
+title = "PEP 654: Exception Groups and except*"
+url = "https://peps.python.org/pep-0654/"
+note = "Why TaskGroup raises ExceptionGroup, and why catching inside each task is simpler here."
+
+[predict]
+question = "`await asyncio.gather(*(fetch(u) for u in urls))` with 10,000 URLs. What goes wrong?"
+choices = ["Nothing; asyncio is single-threaded so it's naturally limited", "All 10,000 requests start at once: the server gets hammered, sockets run out, and one exception or hang affects the whole batch", "It runs them sequentially"]
+answer = 1
+why = "asyncio has no built-in cap: every coroutine passed to gather starts immediately. A Semaphore bounds the number in flight; per-task timeouts and error handling keep one bad URL from sinking the batch."
+
+[followup]
+question = "Here the semaphore is held during the backoff sleep too. Why might you release it while sleeping, and what's the risk?"
+answer = "A retrying task that holds a slot while sleeping blocks a healthy URL from starting, so throughput drops when many requests fail. Acquiring the semaphore per attempt (around the fetch only) frees slots during backoff. The risk: when the server is struggling, freeing slots sends *more* load at it; that's when you add a shared circuit breaker or a rate limiter (21-rate-limiter)."

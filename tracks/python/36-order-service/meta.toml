@@ -1,0 +1,36 @@
+title = "Order pipeline, part 3: a service layer with ports and events"
+concepts = ["service layer", "ports and adapters", "dependency injection", "domain events", "observer", "idempotency", "hand-written fakes"]
+hints = [
+    "Start with the small pieces the tests import: three frozen event dataclasses, an EventBus holding a defaultdict(list) keyed by event class, and an InMemoryOrderRepository that saves deepcopy(order) and returns deepcopy(...) (translate KeyError into OrderNotFound).",
+    "Write each service method as a fixed sequence: load -> check -> do the domain work -> save -> publish. In place_order, add every line before saving, so a bad line (ValueError from LineItem) means nothing was stored or announced.",
+    "checkout: `if order.status is not OrderStatus.PENDING: raise InvalidTransition(...)` first. Wrap only the charge call in try/except PaymentDeclined as err: publish PaymentFailed(order.id, str(err), self.clock()) and `raise`. After it succeeds: order.mark_paid(), self.repo.save(order), receipt = Receipt(..., self.clock()), then publish OrderPaid(..., receipt.paid_at).",
+]
+
+[[resources]]
+title = "Cosmic Python, ch. 4: Our First Use Case: Flask API and Service Layer"
+url = "https://www.cosmicpython.com/book/chapter_04_service_layer.html"
+note = "Why orchestration lives in a service layer, tested with fakes"
+
+[[resources]]
+title = "Cosmic Python, ch. 8: Events and the Message Bus"
+url = "https://www.cosmicpython.com/book/chapter_08_events_and_message_bus.html"
+note = "Domain events as dataclasses and a bus that maps event types to handlers"
+
+[[resources]]
+title = "Martin Fowler: Domain Event"
+url = "https://martinfowler.com/eaaDev/DomainEvent.html"
+
+[[resources]]
+title = "Stripe docs: Idempotent requests"
+url = "https://docs.stripe.com/api/idempotent_requests"
+note = "What an idempotency key does at a real payment provider"
+
+[predict]
+question = "checkout() publishes OrderPaid *before* saving the paid order. An email handler loads the order to render the confirmation. What does it see?"
+choices = ["The paid order: events are delivered later", "The order still pending: the bus is synchronous and the save hasn't happened yet", "An error: handlers can't use the repository"]
+answer = 1
+why = "A synchronous bus calls handlers immediately, inside publish(). Save first, then publish, so subscribers see the state the event describes."
+
+[followup]
+question = "Your gateway call times out: you don't know if the card was charged. What makes retrying checkout safe?"
+answer = "The idempotency key. The provider remembers the first request with that key and returns the same result for a retry instead of charging again. Locally, the order is still pending (you only mark it paid after a successful charge), so a retry goes through the same path and the provider deduplicates it."

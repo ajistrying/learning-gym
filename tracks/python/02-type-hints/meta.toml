@@ -1,5 +1,24 @@
 title = "Type hints: Optional, unions and generics"
 concepts = ["type hints", "X | None", "unions", "generics", "def f[T]", "class C[T]"]
+hints = [
+  "Each function has one 'missing' case it must turn into `None` instead of an exception: bad text for `parse_int`, an empty sequence for `first`, an empty stack for `peek`. Only `Stack.pop` is allowed to raise.",
+  "The tests read `first.__type_params__` and `Stack.__type_params__`, which only PEP 695 syntax fills in: write `def first[T](...)`, `def group_by[T, K](...)`, `class Stack[T]:`, not `TypeVar`. For `parse_int`, `int()` already handles surrounding whitespace and signs; catch `ValueError`.",
+  "`group_by`: loop over items and do `groups.setdefault(key(item), []).append(item)` so order inside each group is preserved. `Stack` wraps a private `list[T]`: `pop` raises `IndexError` when empty, `peek` returns `self._items[-1] if self._items else None`.",
+]
+
+[[resources]]
+title = "Python docs: type parameter lists (PEP 695 syntax)"
+url = "https://docs.python.org/3/reference/compound_stmts.html#type-params"
+note = "The reference for `def f[T]` and `class C[T]`, including what ends up in `__type_params__`."
+
+[[resources]]
+title = "PEP 695: Type Parameter Syntax"
+url = "https://peps.python.org/pep-0695/"
+note = "The motivation section explains why the inline syntax replaced `T = TypeVar('T')`."
+
+[[resources]]
+title = "Python docs: typing (generics)"
+url = "https://docs.python.org/3/library/typing.html#generics"
 
 [predict]
 question = "What does Python do at runtime with `def f(x: int) -> str` when you call `f('hello')`?"

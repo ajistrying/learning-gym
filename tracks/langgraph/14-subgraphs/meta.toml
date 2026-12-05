@@ -1,5 +1,24 @@
 title = "Subgraphs"
 concepts = ["compiled graph as a node", "shared state keys", "different schemas + wrapper node", "encapsulation", "get_graph(xray=True)"]
+hints = [
+  "Build the child graph on its own first and make its test pass; a compiled graph is a runnable, so the parent can use it as a node. The only question is how state crosses the boundary: shared key names, or a translating function.",
+  "`classify_error` is a chain of `if` checks in the lesson's order (SyntaxError before the others, so the mixed case returns `syntax`). The child: `StateGraph(DiagnoseState)` with `classify` (returns `{\"error_kind\": ...}`) and `explain` (prompt containing the kind and the test output, returns `{\"summary\": reply.text}`), `START -> classify -> explain -> END`.",
+  "Shared version: `builder.add_node(\"diagnose\", build_diagnoser(model))`, passing the compiled child itself (that is what makes `diagnose:classify` show up with `xray=True`). Wrapped version: build the child once, then a plain `diagnose(state)` node that calls `child.invoke({\"test_output\": state[\"test_output\"]})` and returns only `{\"diagnosis\": f\"{out['error_kind']}: {out['summary']}\"}`.",
+]
+
+[[resources]]
+title = "LangGraph docs: Use subgraphs"
+url = "https://docs.langchain.com/oss/python/langgraph/use-subgraphs"
+note = "Both patterns: adding a compiled graph as a node (shared keys) and invoking a graph from inside a node (different schemas)."
+
+[[resources]]
+title = "LangGraph docs: Invoke a graph from a node"
+url = "https://docs.langchain.com/oss/python/langgraph/use-subgraphs#invoke-a-graph-from-a-node"
+note = "The wrapper-node pattern with explicit state translation."
+
+[[resources]]
+title = "LangChain Academy (module 4): sub-graph notebook"
+url = "https://github.com/langchain-ai/langchain-academy/blob/main/module-4/sub-graph.ipynb"
 
 [predict]
 question = "You add a compiled subgraph directly as a node. The parent state has keys {lesson, test_output, error_kind, summary}; the child's has {test_output, error_kind, summary}. What does the child see and write?"

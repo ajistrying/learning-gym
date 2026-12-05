@@ -1,6 +1,31 @@
 title = "Graph: adjacency list, BFS and DFS"
 concepts = ["adjacency list", "visited set", "BFS with a queue", "DFS with recursion/stack", "connected components"]
 pattern = "graph traversal"
+hints = [
+  "Store `adj` as dict -> list so neighbors keep insertion order; check `v not in adj[u]` before appending to ignore duplicate edges. Both traversals need a visited set because of cycles.",
+  "BFS: `collections.deque`, mark visited when you enqueue, record on dequeue. DFS without recursion: a list stack; pop a node, skip it if visited, else mark + record, then push its neighbors in reversed order so the first neighbor is popped next.",
+  "has_path: run BFS from a and check b. components: loop over every node, and each time you find one not yet visited, count 1 and traverse from it, sharing one visited set across all those traversals.",
+]
+
+[[resources]]
+title = "VisuAlgo: Graph Traversal (DFS/BFS)"
+url = "https://visualgo.net/en/dfsbfs"
+note = "Step through both traversals on your own graph and compare the visit orders."
+
+[[resources]]
+title = "Open Data Structures 12.3: Graph Traversal"
+url = "https://opendatastructures.org/ods-python/12_3_Graph_Traversal.html"
+note = "BFS and DFS on adjacency lists, including a non-recursive DFS."
+
+[[resources]]
+title = "cp-algorithms: Depth First Search"
+url = "https://cp-algorithms.com/graph/depth-first-search.html"
+note = "DFS applications: components, cycle detection, entry/exit times."
+
+[[resources]]
+title = "Python docs: collections.deque"
+url = "https://docs.python.org/3/library/collections.html#collections.deque"
+note = "O(1) popleft for the BFS queue."
 
 [predict]
 question = "Why does graph traversal need a visited set, when tree traversal does not?"

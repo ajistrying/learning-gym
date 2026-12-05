@@ -1,5 +1,25 @@
 title = "Write your own tool node"
 concepts = ["tool_calls", "ToolMessage", "tool_call_id", "error as observation", "routing on tool calls"]
+hints = [
+  "The tool node reads the last message's `tool_calls` and must produce exactly one ToolMessage per call, in the same order, no matter what goes wrong. Failures are returned to the model as text, never raised.",
+  "Make a `{t.name: t for t in tools}` lookup once in `make_tool_node`, then return an inner function. For each call: unknown name -> `ToolMessage(f\"Error: unknown tool {name}\", tool_call_id=id, name=name, status=\"error\")`; otherwise `tool.invoke(call[\"args\"])` inside `try/except Exception`.",
+  "Success content is `str(result)` (the calculator returns a number), error content is `f\"Error: {exc}\"` with `status=\"error\"`; always pass `tool_call_id` and `name`. `route` checks `isinstance(last, AIMessage) and last.tool_calls` and returns `\"tools\"` or `END`; a HumanMessage has no `tool_calls` attribute, so do the isinstance check first.",
+]
+
+[[resources]]
+title = "LangChain docs: Messages (ToolMessage)"
+url = "https://docs.langchain.com/oss/python/langchain/messages#tool-message"
+note = "The fields you must set: content, tool_call_id, name, status."
+
+[[resources]]
+title = "Claude docs: Handling errors with is_error"
+url = "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls#handling-errors-with-is-error"
+note = "Why a failed tool call goes back to the model as an error result instead of crashing the loop."
+
+[[resources]]
+title = "LangGraph docs: ToolNode"
+url = "https://docs.langchain.com/oss/python/langgraph/workflows-agents#toolnode"
+note = "What the prebuilt node does that you are re-implementing."
 
 [predict]
 question = "A tool raises ValueError while handling the model's call. In a well-built agent, what should the tool node do?"

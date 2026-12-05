@@ -1,6 +1,26 @@
 title = "Recursion basics"
 concepts = ["base case", "smaller subproblem", "call stack", "divide and conquer", "recursion depth"]
 pattern = "recursion"
+hints = [
+  "For each function, answer two questions: what input can I answer with no work (empty list, empty string, n == 0), and how does the answer for the whole relate to the answer for a slightly smaller piece?",
+  "total/reverse: peel off the first element and recurse on the rest (`nums[1:]`, `s[1:]`). flatten: split into head and rest; if head is a list, flatten it too, otherwise wrap it as `[head]`, then concatenate with flatten(rest). Use `isinstance(head, list)` (strings are not lists here).",
+  "power: compute `half = power(x, n // 2)` once, then return `half * half`, times x when n is odd. That is ~14 calls for n = 10,000. No for/while/comprehensions, `sum`, `reversed`, `**`, `pow` or `[::-1]` in code: the test scans for them.",
+]
+
+[[resources]]
+title = "Recursion (computer science) (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Recursion_(computer_science)"
+note = "Base case, recursive case and recursion on lists and trees."
+
+[[resources]]
+title = "cp-algorithms: Binary Exponentiation"
+url = "https://cp-algorithms.com/algebra/binary-exp.html"
+note = "The halving trick behind power() and why it needs O(log n) multiplications."
+
+[[resources]]
+title = "VisuAlgo: Recursion Tree"
+url = "https://visualgo.net/en/recursion"
+note = "Draw the call tree of a recursive function and see how deep it goes."
 
 [predict]
 question = "power(x, n) computes x**n as x * power(x, n-1). How deep does the call stack get for n = 5000?"

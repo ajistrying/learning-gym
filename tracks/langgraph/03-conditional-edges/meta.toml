@@ -1,5 +1,28 @@
 title = "Conditional edges and loops"
 concepts = ["add_conditional_edges", "routing function", "path map", "cycles", "recursion_limit", "GraphRecursionError"]
+hints = [
+  "The graph has a single real node, `step`. Everything else is routing: after START and after every `step`, the same function decides 'go again' or 'stop'. A loop is just a conditional edge that can point back at `step`.",
+  "`should_continue` returns a label, never a state update. Check `n == 1` first, then `max_steps is not None and steps >= max_steps` (watch `max_steps=0`: it must stop, so don't test truthiness). Register it with `add_conditional_edges(source, should_continue, {\"step\": \"step\", \"done\": END})` from both `START` and `\"step\"`.",
+  "`step` returns `{\"n\": nxt, \"steps\": steps + 1, \"path\": [nxt]}`; `path` has a concatenating reducer, so return only the new value. `run` calls `build_graph().invoke(initial_state, {\"recursion_limit\": recursion_limit})` and lets `GraphRecursionError` escape; the test for `run(27)` expects it.",
+]
+
+[[resources]]
+title = "LangGraph docs: Conditional edges"
+url = "https://docs.langchain.com/oss/python/langgraph/graph-api#conditional-edges"
+note = "Routing functions and path maps; 'Conditional entry point' just below covers routing from START."
+
+[[resources]]
+title = "LangGraph docs: Create and control loops"
+url = "https://docs.langchain.com/oss/python/langgraph/graph-api-control-flow#create-and-control-loops"
+note = "Loops with a termination condition, and setting recursion_limit per call."
+
+[[resources]]
+title = "LangGraph docs: Recursion limit"
+url = "https://docs.langchain.com/oss/python/langgraph/graph-api#recursion-limit"
+
+[[resources]]
+title = "LangChain Academy (module 1): router notebook"
+url = "https://github.com/langchain-ai/langchain-academy/blob/main/module-1/router.ipynb"
 
 [predict]
 question = "A graph loops `step -> step` until a condition holds. You invoke it with `{\"recursion_limit\": 25}` and the loop needs 111 iterations. What happens?"

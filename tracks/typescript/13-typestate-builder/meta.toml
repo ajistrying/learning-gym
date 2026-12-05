@@ -1,0 +1,31 @@
+title = "Builder with typestate"
+concepts = ["builder pattern", "fluent API", "typestate", "this parameters", "Exclude", "phantom types", "immutability"]
+hints = [
+  "Add a type parameter that records what's still missing: `class RequestBuilder<Missing extends \"url\" | \"method\">`. `request()` returns `RequestBuilder<\"url\" | \"method\">`; `url()` returns `RequestBuilder<Exclude<Missing, \"url\">>`.",
+  "`build(this: RequestBuilder<never>): HttpRequest` only compiles when nothing is missing. If it still compiles too early, the type parameter isn't part of the class's shape: add `declare private readonly missing: Missing`.",
+  "Keep state in `readonly #state: { url?: string; method?: Method; headers: Record<string, string>; body?: string }` and have every method `return new RequestBuilder({ ...this.#state, ... })`. In `build`, a `url === undefined` check (that never fires) narrows without a cast; leave `body` out when it's undefined.",
+]
+
+[[resources]]
+title = "TypeScript Handbook: Declaring this in a Function"
+url = "https://www.typescriptlang.org/docs/handbook/2/functions.html#declaring-this-in-a-function"
+note = "The `this` parameter that `build` uses."
+
+[[resources]]
+title = "TypeScript Handbook: Utility Types (Exclude)"
+url = "https://www.typescriptlang.org/docs/handbook/utility-types.html#excludeuniontype-excludedmembers"
+
+[[resources]]
+title = "Refactoring.Guru: Builder"
+url = "https://refactoring.guru/design-patterns/builder"
+note = "The classic pattern, with a TypeScript example."
+
+[predict]
+question = "A class `Box<T>` has no member that mentions `T`. Is a `Box<string>` assignable to a variable of type `Box<number>`?"
+choices = ["No, the type arguments differ", "Yes, TypeScript compares the shapes and they are identical", "Only with a cast"]
+answer = 1
+why = "TypeScript's type system is structural. An unused type parameter doesn't change the shape, so both are the same type. That's why the builder needs a (type-only) field that mentions `Missing`."
+
+[followup]
+question = "Why make each builder method return a new builder instead of mutating `this` and returning it?"
+answer = "With typestate, the type of a builder value is fixed once assigned. If `url()` mutated `this`, the old reference (typed as still missing url) would silently have a url, and a shared base builder would leak changes between branches. Returning new objects keeps each value's type truthful and makes partially built builders safe to reuse."

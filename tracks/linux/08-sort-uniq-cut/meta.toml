@@ -1,8 +1,0 @@
-title = "Count things: sort, uniq, cut"
-concepts = ["cut -d -f", "sort", "uniq -c", "sort -rn", "sort -u", "tail -n +2"]
-
-[predict]
-question = "Why does `cut -d, -f2 sales.csv | uniq -c` give wrong counts?"
-choices = ["cut can't read CSV", "uniq only collapses *adjacent* duplicates, so the input must be sorted first", "uniq -c counts characters"]
-answer = 1
-why = "uniq compares each line with the previous one only. `sort | uniq -c` is the classic idiom."

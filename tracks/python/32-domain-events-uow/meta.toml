@@ -1,0 +1,32 @@
+title = "Domain events + unit of work"
+concepts = ["aggregate", "domain events", "unit of work", "message bus", "publish after commit", "atomicity"]
+hints = [
+    "Build bottom-up and run the tests as you go: Account first (pure), then MessageBus (a dict lookup and a loop), then AccountRepository, UnitOfWork, and transfer last.",
+    "The repository caches accounts in `self.seen: dict[str, Account]`, creating them from the balances dict on first `get`. `UnitOfWork.__enter__` makes a new repository; `commit` copies `account.balance` for everything in `seen` back into the dict; `rollback` can do nothing because nothing was written.",
+    "`collect_new_events` loops over `self.accounts.seen.values()` and pops each account's events. `transfer` validates, does the `with uow:` block ending in `uow.commit()`, and only *after* the block loops `for event in uow.collect_new_events(): bus.handle(event)`.",
+]
+
+[[resources]]
+title = "Cosmic Python, ch. 6: Unit of Work"
+url = "https://www.cosmicpython.com/book/chapter_06_uow.html"
+note = "The UoW as a context manager, with a fake for tests. This exercise follows its design."
+
+[[resources]]
+title = "Cosmic Python, ch. 8: Events and the Message Bus"
+url = "https://www.cosmicpython.com/book/chapter_08_events_and_message_bus.html"
+note = "Aggregates that record events, a dict-based bus, and publishing after commit."
+
+[[resources]]
+title = "Martin Fowler: Domain Event"
+url = "https://martinfowler.com/eaaDev/DomainEvent.html"
+note = "Why modelling 'something happened' as an object is useful."
+
+[predict]
+question = "Why publish events after `uow.commit()` instead of when `withdraw` records them?"
+choices = ["Handlers are faster after commit", "If the transfer later fails, nothing was committed, so nothing should be announced: no email about money that never moved", "Events can't be created before commit"]
+answer = 1
+why = "Publishing early lets side effects escape a transaction that may still roll back. Recording events in the aggregate and dispatching after commit keeps state and announcements consistent."
+
+[followup]
+question = "Commit succeeds, then the process crashes before the email handler runs. The event is lost. How do real systems fix this?"
+answer = "The transactional outbox: write the events to an 'outbox' table in the same database transaction as the state change, then a separate worker reads the outbox and publishes, marking rows as sent. Delivery becomes at-least-once, so handlers must be idempotent."

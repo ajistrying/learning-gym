@@ -1,5 +1,24 @@
 title = "ABCs vs Protocols"
 concepts = ["abc.ABC", "@abstractmethod", "template method", "Protocol", "nominal vs structural"]
+hints = [
+  "Both exporters repeat the same empty-check and trailing newline; only the middle step (turning rows into text) differs. That shared algorithm belongs on a base class, with the varying step left abstract.",
+  "`class Exporter(ABC)` with `@abstractmethod def serialize(self, rows)`, and a concrete `export` on the base that validates, calls `self.serialize(rows)` and adds `\"\\n\"`. The test checks `export` is in `Exporter.__dict__` and NOT in the subclasses, so rename their methods to `serialize` and drop the duplicated checks.",
+  "`Sink` is a `Protocol` with `write(self, text: str) -> int`; nothing inherits it, so `io.StringIO` and the test's `Recorder` both fit. `export_to` is one line: `sink.write(exporter.export(rows))`; call `write` exactly once, the test compares the list of chunks.",
+]
+
+[[resources]]
+title = "Python docs: abc.abstractmethod"
+url = "https://docs.python.org/3/library/abc.html#abc.abstractmethod"
+
+[[resources]]
+title = "Refactoring Guru: Template Method"
+url = "https://refactoring.guru/design-patterns/template-method"
+note = "The pattern `Exporter.export` implements: the base fixes the steps, subclasses fill one in."
+
+[[resources]]
+title = "ArjanCodes: Protocol or ABC in Python (YouTube)"
+url = "https://www.youtube.com/watch?v=xvb5hGLoK0A"
+note = "When to choose each, with code."
 
 [predict]
 question = "A subclass of an ABC forgets to implement one @abstractmethod. When do you find out?"

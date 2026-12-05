@@ -1,5 +1,29 @@
 title = "Tools and the ReAct loop"
 concepts = ["@tool", "bind_tools", "tool_calls", "ToolNode", "ToolMessage", "tools_condition", "ReAct loop"]
+hints = [
+  "The loop is: the model replies; if the reply contains tool calls, run them and go back to the model; otherwise stop. LangGraph ships both halves prebuilt (`ToolNode` and `tools_condition`), so this stage is mostly wiring.",
+  "Call `model.bind_tools(tools)` once in `build_agent` and use the bound model inside the node (the test inspects `bound_tools`). The agent node prepends `SystemMessage(system_prompt)` on every call, exactly like stage 05.",
+  "Nodes: `\"agent\"` and `\"tools\"` (`ToolNode(tools)`). Edges: `add_edge(START, \"agent\")`, `add_conditional_edges(\"agent\", tools_condition)` (no path map needed: it returns `\"tools\"` or END), and `add_edge(\"tools\", \"agent\")`. Parallel tool calls in one AIMessage are handled by ToolNode for free.",
+]
+
+[[resources]]
+title = "LangGraph docs: Agents (workflows and agents guide)"
+url = "https://docs.langchain.com/oss/python/langgraph/workflows-agents#agents"
+note = "Builds the same model -> tools -> model loop with a hand-written tool node and router; the ToolNode section below is the prebuilt version used here."
+
+[[resources]]
+title = "LangChain docs: Models (tool calling)"
+url = "https://docs.langchain.com/oss/python/langchain/models#tool-calling"
+note = "`bind_tools`, the `tool_calls` on an AIMessage, and the tool execution loop."
+
+[[resources]]
+title = "Claude docs: How tool use works"
+url = "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview#how-tool-use-works"
+note = "The provider-side view: the model requests a call, your code runs it and returns the result."
+
+[[resources]]
+title = "LangChain Academy (module 1): agent notebook"
+url = "https://github.com/langchain-ai/langchain-academy/blob/main/module-1/agent.ipynb"
 
 [predict]
 question = "The model replies with an AIMessage that has two entries in `tool_calls`. What does ToolNode add to the state?"

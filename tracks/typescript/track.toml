@@ -1,0 +1,15 @@
+title = "TypeScript Design"
+blurb = "Make illegal states unrepresentable: types, design patterns and refactoring in TypeScript."
+[[module]]
+title = "Type system foundations"
+exercises = ["01","02","03","04","05","06","07","08"]
+[[module]]
+title = "Design in TypeScript"
+exercises = ["09","10","11","12","13"]
+[[module]]
+title = "Refactoring katas"
+exercises = ["14","15","16"]
+[[module]]
+title = "Project: Inventory service"
+project = true
+exercises = ["17","18","19","20"]

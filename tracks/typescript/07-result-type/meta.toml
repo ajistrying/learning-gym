@@ -1,0 +1,32 @@
+title = "Result instead of throwing"
+concepts = ["errors as values", "Result / Either type", "map and andThen (flatMap)", "typed error unions", "railway-oriented programming"]
+hints = [
+  "`ok` and `err` just build the two object shapes. In `map` and `andThen`, check `result.ok` first; if it's a failure, return it unchanged.",
+  "A failure `{ ok: false; error: E }` is already assignable to `Result<U, E>` for any U, so you can return `result` itself in the failure branch. In the success branch, `map` wraps `f(value)` with `ok`; `andThen` returns `f(value)` as is.",
+  "`parseAge`: test the trimmed string with `/^-?\\d+$/` before `Number(...)`. For `signup`, write a small `parseName` that returns `Result<string, \"empty-name\">`, then `andThen(parseName(...), (name) => map(parseAge(...), (age) => ({ ... })))`.",
+]
+
+[[resources]]
+title = "F# for Fun and Profit: Railway Oriented Programming"
+url = "https://fsharpforfunandprofit.com/rop/"
+note = "The talk and slides that popularised chaining Results; the ideas map directly to `andThen`."
+
+[[resources]]
+title = "TypeScript Deep Dive: Exception Handling"
+url = "https://basarat.gitbook.io/typescript/type-system/exceptions"
+note = "Read from 'You don't have to throw an error' onwards: why thrown errors are invisible in types."
+
+[[resources]]
+title = "TypeScript Handbook: Discriminated unions"
+url = "https://www.typescriptlang.org/docs/handbook/2/narrowing.html#discriminated-unions"
+note = "Result is just a two-member discriminated union."
+
+[predict]
+question = "`const r: Result<number, string> = parseSomething()`. Which line compiles?"
+choices = ["`r.value + 1`", "`if (r.ok) r.value + 1`", "`r.ok && r.error`"]
+answer = 1
+why = "`value` only exists on the `ok: true` member, so you must narrow on `r.ok` first. In the third choice `r.ok && ...` narrows to the success member, which has no `error`."
+
+[followup]
+question = "When should you still throw instead of returning a Result?"
+answer = "For bugs and broken invariants (an impossible switch case, a corrupted state, programmer misuse) where no caller can sensibly recover, and at the outermost boundary where a framework expects exceptions. Results are for expected outcomes the caller should decide about."

@@ -1,6 +1,26 @@
 title = "Counting ways up the stairs"
 concepts = ["overlapping subproblems", "recurrence", "memoization", "tabulation", "O(1) rolling state"]
 pattern = "1D dynamic programming"
+hints = [
+  "DP checklist: state ways[i] = number of ordered sequences reaching stair i; the last step was some s in steps, so ways[i] = sum of ways[i - s] for s <= i; base ways[0] = 1.",
+  "Tabulate bottom-up: a list of n + 1 entries filled from 1 to n (no recursion; n = 1000 would hit the recursion limit). Big ints are fine.",
+  "min_cost_to_top: dp over positions 0..len(cost), dp[0] = dp[1] = 0, dp[i] = min(dp[i-1] + cost[i-1], dp[i-2] + cost[i-2]); answer dp[len]. Two rolling variables suffice. Empty list -> 0; 100,000 costs must be iterative.",
+]
+
+[[resources]]
+title = "MIT 6.006 Lecture 15: Dynamic Programming, Part 1"
+url = "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-15-dynamic-programming-part-1-srtbot-fib-dags-bowling/"
+note = "The SRTBOT recipe (subproblem, relation, topological order, base, original, time) with Fibonacci."
+
+[[resources]]
+title = "Python docs: functools.cache"
+url = "https://docs.python.org/3/library/functools.html#functools.cache"
+note = "Top-down memoization in one decorator (fine for small n, not for n = 1000)."
+
+[[resources]]
+title = "VisuAlgo: Recursion Tree and DAG"
+url = "https://visualgo.net/en/recursion"
+note = "See the exponential recursion tree collapse into a DAG once you memoize."
 
 [predict]
 question = "A plain recursive ways(n) = ways(n-1) + ways(n-2) is called for n = 40. Roughly how many calls does it make?"

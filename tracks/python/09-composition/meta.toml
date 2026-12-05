@@ -1,5 +1,24 @@
 title = "Composition over inheritance"
 concepts = ["composition", "inheritance explosion", "has-a vs is-a", "functions as building blocks"]
+hints = [
+  "Look at the subclass names: each one combines a channel and some formatting. Pull those two axes apart: one object that knows how to deliver, and a list of functions that transform the text.",
+  "Channels are two tiny classes with `deliver(to, message)`. Formatters are plain functions; `signed(signature)` is a factory that returns a closure (`lambda message: f\"{message} -- {signature}\"`). The test checks `Notifier.__subclasses__() == []` and that the old classes are gone from the module.",
+  "`Notifier.__init__(self, channel, formatters=())` stores `list(formatters)` and creates `self.sent = []` inside `__init__` (not as a class attribute, or instances share it). `send` loops `message = fmt(message)` in order, then `out = self.channel.deliver(to, message)`, appends and returns `out`.",
+]
+
+[[resources]]
+title = "ArjanCodes: Composition over inheritance (YouTube)"
+url = "https://www.youtube.com/watch?v=0mcP8ZpUR38"
+note = "Arjan refactors a class hierarchy into composed pieces, the same move as this exercise."
+
+[[resources]]
+title = "Refactoring Guru: Bridge pattern"
+url = "https://refactoring.guru/design-patterns/bridge"
+note = "Names the problem exactly: two independent dimensions (here channel and formatting) blowing up a class hierarchy."
+
+[[resources]]
+title = "Refactoring Guru: Replace Inheritance with Delegation"
+url = "https://refactoring.guru/replace-inheritance-with-delegation"
 
 [predict]
 question = "You have 2 channels (email, sms) and 3 optional message tweaks. With one subclass per combination, how many classes could you need?"
