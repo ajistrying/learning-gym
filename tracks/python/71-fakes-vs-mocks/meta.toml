@@ -1,0 +1,28 @@
+title = "Writing tests: fakes vs mocks"
+minutes = 30
+concepts = ["writing tests", "test doubles", "fakes", "unittest.mock", "create_autospec", "injected clock"]
+hints = [
+  "Finish `FakeRepo.save` first (store a copy with `replace(invoice)`), then assert on `repo.rows[...]` after a run: state, not calls. For the notifier, `create_autospec(Notifier, instance=True)` gives a mock that rejects wrong signatures; check it with `assert_called_once_with(...)`, `assert_not_called()` and `call_count`.",
+  "Pin time with `clock=lambda: NOW` and assert the stored `last_reminded == NOW`. For the cooldown, test both sides of 7 days: exactly 7 days ago (sent once) and a second less (not sent). The 'not overdue' table needs paid, due today and due later.",
+  "Two more scenarios: call `send_reminders()` twice on the same repo and expect one send in total; and give the mock a `side_effect` function that raises for one email, then check that invoice has no `last_reminded` while the other one does and the return value is 1.",
+]
+
+[[resources]]
+title = "Martin Fowler: Mocks Aren't Stubs"
+url = "https://martinfowler.com/articles/mocksArentStubs.html"
+note = "State verification vs behaviour verification, and the vocabulary of test doubles."
+
+[[resources]]
+title = "Python docs: unittest.mock"
+url = "https://docs.python.org/3/library/unittest.mock.html"
+note = "assert_called_once_with, side_effect, call_count, and the 'Autospeccing' section."
+
+[predict]
+question = "A test does `notifier = Mock()` and the code under test calls `notifier.snd(...)` (a typo). What happens?"
+choices = ["AttributeError: the test fails", "Nothing: Mock happily creates `snd`, so only an assertion on `send` would notice", "Mock raises a TypeError for the wrong method"]
+answer = 1
+why = "A bare Mock accepts any attribute and any call. `create_autospec(Notifier, instance=True)` (or `Mock(spec=Notifier)`) restricts it to the real interface, so typos and wrong signatures fail loudly."
+
+[followup]
+question = "Why a fake for the repository but a mock for the notifier?"
+answer = "The repo's job is to hold state, so the meaningful assertion is about state afterwards, and an in-memory fake lets you check that without coupling the test to how many times all()/save() were called. Sending a message is an outgoing side effect with nothing to read back, so the interaction itself (called once, with these arguments) is the behaviour, and a mock is the right tool. Over-mocking state-holding collaborators makes tests brittle to harmless refactors."

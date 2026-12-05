@@ -1,0 +1,30 @@
+title = "Legacy rescue: split the report export"
+minutes = 45
+concepts = ["split phase", "intermediate data structure", "literal union options", "strategy as a record of functions", "characterization tests", "removing any"]
+hints = [
+  "Start with `parseOptions`: split on `;` and `=`, reject keys outside `format/groupBy/sort/total`, and write one helper `oneOf<T extends string>(allowed: readonly T[], name, value, fallback): T` that returns the fallback for missing/empty values and throws `unknown ${name}: ${value}` otherwise. Make `exportReport` call it and rerun the tests.",
+  "`buildReport` is the legacy grouping loop without any strings: a `Map<string, ReportRow>`, a `Record<GroupBy, (o: Order) => string>` for the key, and a `Record<SortBy, comparator>` where revenue is `b.revenueCents - a.revenueCents || byKey(a, b)`. Compute `total` by summing the rows afterwards.",
+  "Write `const renderers: Record<Format, (report: Report, includeTotal: boolean) => string>` with `csv` and `text` copied from the legacy branches (one `line(...)` helper each, reused for the TOTAL row), then `json`. `render` is a lookup; `exportReport` becomes `const o = parseOptions(spec); return render(buildReport(orders, o), o)`.",
+]
+
+[[resources]]
+title = "Refactoring catalog: Split Phase"
+url = "https://refactoring.com/catalog/splitPhase.html"
+
+[[resources]]
+title = "refactoring.guru: Primitive Obsession"
+url = "https://refactoring.guru/smells/primitive-obsession"
+
+[[resources]]
+title = "TypeScript Handbook: Literal Types"
+url = "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#literal-types"
+
+[predict]
+question = "After the split, you add `\"xlsx\"` to `type Format` but forget its renderer. With `const renderers: Record<Format, Renderer>`, what happens?"
+choices = ["It compiles; `render` throws at runtime for xlsx", "tsc reports that `renderers` is missing property `xlsx`", "It renders xlsx as csv by default"]
+answer = 1
+why = "`Record<Format, ...>` requires a key for every member of the union. Widening the union makes the object literal incomplete, so the compiler lists exactly what's left to do. With if/else branches, the missing case would compile and fail later."
+
+[followup]
+question = "Why should `buildReport` keep `revenueCents` as an integer and leave the `\"12.50\"` formatting to the renderers?"
+answer = "Formatting is presentation and loses information: once it's a string you can't sum, sort or chart it, and each format may want it differently (JSON wants a number, a German locale wants `12,50`). Integer cents also avoid float rounding errors when summing. Keep the intermediate structure as precise data and format at the edge."

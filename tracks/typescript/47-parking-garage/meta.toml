@@ -1,0 +1,33 @@
+title = "Leveled: parking garage with maintenance and billing"
+minutes = 75
+concepts = ["leveled interview problem", "state machine with a transition table", "pure pricing function", "integer cents", "ordered allocation", "reports as folds over a log"]
+hints = [
+  "Level 1: build an array of spots `{ id, size, state }` in the constructor (small, then medium, then large), a `Map<plate, { spot, size, since }>` for parked vehicles, and a separate `fee(size, seconds)` function: `Math.max(1, Math.ceil(seconds / 3600)) * rate`.",
+  "Level 2: the sizes that fit a vehicle are `SIZES.slice(SIZES.indexOf(size))` with `SIZES = [\"small\", \"medium\", \"large\"]`. Since the array is already in hand-out order, `spots.find(free && fits)` gives the right spot. Ids are a prefix plus a counter per size.",
+  "Level 3: write the table: close maps free->closed and occupied->closing, open maps closed->free and closing->occupied. One private `transition(spotId, table)` applies it. On exit, a closing spot becomes closed instead of free.",
+  "Level 4: in `fee`, return 0 when seconds <= 900; otherwise `days = Math.floor(s / 86400)`, `hours = Math.ceil((s % 86400) / 3600)` and the total is `(days * 10 + Math.min(hours, 10)) * rate`. Push `{ plate, at, fee }` on every exit; `revenue` filters and sums, `topCustomers` totals into a Map and sorts by `b - a || plate compare`.",
+]
+
+[[resources]]
+title = "Refactoring.Guru: State"
+url = "https://refactoring.guru/design-patterns/state"
+note = "The OO take on a lifecycle; compare it with a transition table over a string union."
+
+[[resources]]
+title = "TypeScript Handbook: Utility types (Record, Partial)"
+url = "https://www.typescriptlang.org/docs/handbook/utility-types.html"
+note = "`Partial<Record<SpotState, SpotState>>` types a transition table where some moves are missing."
+
+[[resources]]
+title = "MDN: Array.prototype.reduce"
+url = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reduce"
+
+[predict]
+question = "Spots are created as S1..S11 and handed out by `spots.find(...)`. If you instead sorted free spot ids with the default `.sort()`, which spot would the 3rd car get when S1, S2 are taken?"
+choices = ["S3", "S10", "S11"]
+answer = 1
+why = "Default sort compares strings code unit by code unit, so \"S10\" < \"S11\" < \"S3\". Keeping spots in creation order (or sorting by the numeric part) avoids it; this is a classic leveled-assessment tie-break trap."
+
+[followup]
+question = "Level 5: 'electric spots: EV vehicles prefer EV spots, others may use EV spots only when nothing else fits'. Where does the change go?"
+answer = "Spot gets an `ev` flag and `enter` chooses through one ranking: compute candidate spots that fit, then prefer by (EV match, smallest size, lowest number). Because allocation was a single `find` over an ordered list, it becomes a single `filter` plus comparator; the fee function, transitions and reports are untouched."

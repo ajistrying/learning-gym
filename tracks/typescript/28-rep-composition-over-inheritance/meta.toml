@@ -1,0 +1,30 @@
+title = "Rep: inheritance to composition"
+minutes = 25
+concepts = ["composition over inheritance", "replace inheritance with delegation", "decorator", "interfaces", "combinatorial explosion"]
+hints = [
+  "List what actually varies: the formatting per channel, and the optional retry/logging. Each channel is a `transport` plus a `format` function; each behaviour wraps a `Notifier`.",
+  "A channel factory: `slack(t)` returns `{ send: (to, m) => t(to, format(m)) }`. A wrapper: `function withLogging(inner, log): Notifier { return { send(to, m) { inner.send(to, m); log.push(...) } } }`.",
+  "withRetry is the old retry loop with `inner.send(to, message)` in the try and `attempts` instead of 3. sms is a channel whose format is `m.slice(0, 160)`. Delete all the classes.",
+]
+
+[[resources]]
+title = "Refactoring.Guru: Replace Inheritance with Delegation"
+url = "https://refactoring.guru/replace-inheritance-with-delegation"
+
+[[resources]]
+title = "Refactoring.Guru: Decorator"
+url = "https://refactoring.guru/design-patterns/decorator"
+
+[[resources]]
+title = "TypeScript Handbook: Object Types"
+url = "https://www.typescriptlang.org/docs/handbook/2/objects.html"
+
+[predict]
+question = "With inheritance, how many classes do you need for 3 channels x {plain, retry, retry+logging}? With composition, how many functions?"
+choices = ["9 classes vs 5 functions", "9 classes vs 9 functions", "3 classes vs 3 functions"]
+answer = 0
+why = "Inheritance multiplies the axes (3 x 3 combinations, plus a base); composition adds them: 3 channel factories + 2 wrappers, combined freely at the call site."
+
+[followup]
+question = "When is inheritance still the right tool?"
+answer = "When there's a genuine, stable is-a relationship with one axis of variation and the subclasses only fill in hooks of a fixed algorithm (template method), or when a framework requires it (e.g. extending Error or a UI base class). Once a second independent axis appears, or subclasses start overriding to switch behaviour off, composition is usually simpler."

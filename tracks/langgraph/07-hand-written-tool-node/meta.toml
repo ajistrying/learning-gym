@@ -1,4 +1,5 @@
 title = "Write your own tool node"
+minutes = 30
 concepts = ["tool_calls", "ToolMessage", "tool_call_id", "error as observation", "routing on tool calls"]
 hints = [
   "The tool node reads the last message's `tool_calls` and must produce exactly one ToolMessage per call, in the same order, no matter what goes wrong. Failures are returned to the model as text, never raised.",

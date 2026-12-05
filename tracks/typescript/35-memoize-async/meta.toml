@@ -1,0 +1,32 @@
+title = "Memoize async: TTL and in-flight dedup"
+minutes = 25
+concepts = ["caching promises", "request deduplication", "TTL expiry", "injected clock", "error handling in caches"]
+hints = [
+  "Keep `const cache = new Map<string, { promise: Promise<T>; expiresAt: number }>()` in the closure. On each call compute the key, return `hit.promise` if `clock.now() < hit.expiresAt`, otherwise call `fn` and store the new entry before returning its promise.",
+  "Create the entry with `expiresAt: Infinity` so it's shared while in flight. Then attach handlers to the promise: on success set `entry.expiresAt = clock.now() + ttlMs`; on failure delete the key.",
+  "Only delete on failure if the map still holds *this* entry (`cache.get(k) === entry`): `clear()` or an expired refetch may have replaced it. Use `promise.then(onOk, onErr)` (not `.then(onOk)` alone) so the internal chain doesn't create an unhandled rejection; callers still get the original promise and its rejection. Attach `clear` with `Object.assign`.",
+]
+
+[[resources]]
+title = "MDN: Promise"
+url = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise"
+note = "A promise settles once and can be awaited by any number of callers: why caching it works."
+
+[[resources]]
+title = "MDN: Map"
+url = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map"
+
+[[resources]]
+title = "Martin Fowler: Two Hard Things"
+url = "https://martinfowler.com/bliki/TwoHardThings.html"
+note = "Cache invalidation, in one paragraph."
+
+[predict]
+question = "A memoized `load()` caches *values*: `if (cache.has(k)) return cache.get(k); const v = await fn(); cache.set(k, v)`. Two components call `load()` in the same tick. How many times does `fn` run?"
+choices = ["Once: the second call finds the cache entry", "Twice: neither call has stored a value when the other checks", "It depends on how fast fn is"]
+answer = 1
+why = "Both calls check the cache before either `await fn()` finishes, so both miss and both call fn. Storing the promise synchronously, before any await, is what makes the second call hit."
+
+[followup]
+question = "The cache entry for user u1 is fresh, but an admin just renamed u1. How would you let callers invalidate one key, and what about requests already in flight?"
+answer = "Add `delete(...args)` that computes the key and removes that entry, so the next call refetches. A request already in flight still resolves with its (possibly stale) value for the callers who asked before the rename; the identity check (`cache.get(k) === entry`) makes sure it doesn't overwrite or delete a newer entry. For stronger guarantees, version entries or invalidate on the write path."

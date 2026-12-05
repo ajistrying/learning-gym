@@ -1,0 +1,31 @@
+title = "Bug hunt: the cart that can't count to zero"
+minutes = 20
+concepts = ["debugging", "truthiness", "nullish coalescing", "default values"]
+hints = [
+  "Every failing case involves a value that is a perfectly valid `0` or `\"\"`, or the result of `findIndex`. Find where the code checks whether something is *there*.",
+  "JavaScript treats `0`, `\"\"`, `NaN`, `null` and `undefined` all as falsy. `||` and `!x` can't tell \"missing\" from \"zero\". And what does `findIndex` return for the first element, and for no match?",
+  "Use `??` for defaults (it only falls back on `null`/`undefined`), compare the price with `=== undefined`, and test `findIndex` against `-1`: the first element's index `0` is falsy, while `-1` is truthy, and `splice(-1, 1)` removes the last item.",
+]
+
+[[resources]]
+title = "MDN: Nullish coalescing operator (??)"
+url = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Nullish_coalescing"
+note = "Includes the comparison with `||`."
+
+[[resources]]
+title = "MDN: Falsy"
+url = "https://developer.mozilla.org/en-US/docs/Glossary/Falsy"
+
+[[resources]]
+title = "MDN: Array.prototype.findIndex()"
+url = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/findIndex"
+
+[predict]
+question = "What is `({ retries: 0 }).retries || 3`, and what is `({ retries: 0 }).retries ?? 3`?"
+choices = ["3 and 3", "0 and 0", "3 and 0", "0 and 3"]
+answer = 2
+why = "`||` falls back on any falsy left side, and `0` is falsy. `??` falls back only on `null` or `undefined`, so it keeps the `0`."
+
+[followup]
+question = "Which lint rules would flag these?"
+answer = "typescript-eslint `prefer-nullish-coalescing` flags `||` on a value whose type includes null/undefined and suggests `??`. `strict-boolean-expressions` rejects `!item.unitPriceCents` (a `number | undefined` in a boolean context) and `!index` (a plain `number`), forcing explicit `=== undefined` / `=== -1` checks. Boundary tests with `0`, `\"\"` and the first/last array element catch them at runtime."

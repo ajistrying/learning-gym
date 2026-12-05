@@ -1,4 +1,5 @@
 title = "Messages and add_messages"
+minutes = 30
 concepts = ["MessagesState", "add_messages", "message ids", "replace by id", "RemoveMessage", "HumanMessage/AIMessage"]
 hints = [
   "`add_messages` treats a returned message with an id that already exists as a replacement, and `RemoveMessage(id=...)` as a deletion. So 'edit' and 'forget' are both just updates you return; you never touch the existing list.",

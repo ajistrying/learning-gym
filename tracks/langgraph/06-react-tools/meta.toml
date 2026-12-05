@@ -1,4 +1,5 @@
 title = "Tools and the ReAct loop"
+minutes = 30
 concepts = ["@tool", "bind_tools", "tool_calls", "ToolNode", "ToolMessage", "tools_condition", "ReAct loop"]
 hints = [
   "The loop is: the model replies; if the reply contains tool calls, run them and go back to the model; otherwise stop. LangGraph ships both halves prebuilt (`ToolNode` and `tools_condition`), so this stage is mostly wiring.",

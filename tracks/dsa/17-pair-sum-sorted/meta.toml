@@ -1,4 +1,5 @@
 title = "Pair with a target sum (sorted input)"
+minutes = 25
 concepts = ["two pointers", "sorted input", "eliminating candidates", "O(n) scan"]
 pattern = "two pointers"
 hints = [

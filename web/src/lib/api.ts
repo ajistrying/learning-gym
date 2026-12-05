@@ -10,7 +10,7 @@ export type FileEntry = { name: string; content: string; editable: boolean }
 export type Exercise = Status & {
   id: string; track: string; kind: Kind; title: string; concepts: string[]
   lesson: string; predict?: Predict; followup?: Followup; files: FileEntry[]
-  hints: string[]; resources: Resource[]
+  hints: string[]; resources: Resource[]; minutes?: number
 }
 export type CheckResult = { ok: boolean; output: string; next_review_days: number }
 

@@ -1,4 +1,5 @@
 title = "Days until a warmer day"
+minutes = 25
 concepts = ["monotonic stack", "next greater element", "pending answers", "amortized O(n)"]
 pattern = "stack"
 hints = [

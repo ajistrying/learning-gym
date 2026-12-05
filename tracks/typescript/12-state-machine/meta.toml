@@ -1,4 +1,5 @@
 title = "State machine with discriminated unions"
+minutes = 25
 concepts = ["discriminated unions", "make illegal states unrepresentable", "typed transitions", "exhaustiveness with never", "immutability"]
 hints = [
   "Start with the types: one object type per state, each listing only the fields that state guarantees, all sharing a literal `status` field. Then change each function's parameter to the state(s) it's legal from.",

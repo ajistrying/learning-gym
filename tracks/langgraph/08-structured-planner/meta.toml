@@ -1,4 +1,5 @@
 title = "Structured output: a planner node"
+minutes = 30
 concepts = ["with_structured_output", "Pydantic schema", "structured output via tool calling", "validating model output", "plan state"]
 hints = [
   "You want the model to return data (a list of steps), not prose. Describe that shape as a Pydantic class and let LangChain force the model to fill it in; then clean the result before it reaches state.",

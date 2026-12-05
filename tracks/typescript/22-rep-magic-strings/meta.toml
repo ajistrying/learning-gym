@@ -1,0 +1,27 @@
+title = "Rep: magic strings to as const"
+minutes = 20
+concepts = ["replace magic literal", "as const", "literal unions", "satisfies Record", "lookup tables"]
+hints = [
+  "Start with the two const objects and their same-named types; then change the parameter types. tsc will now point at every place that still compares against a bare string.",
+  "Per-value branches become tables: `const SLA_HOURS = { low: 72, ... } satisfies Record<Priority, number>`, then `return SLA_HOURS[priority]`. The unknown-priority `throw` can go: the type rules it out.",
+  "For escalate, a table `satisfies Record<Priority, Priority>` whose values are `Priority.Normal` etc. In queueFor, compare with `Priority.Critical`, `Channel.Phone`, ...; check critical before urgent.",
+]
+
+[[resources]]
+title = "TypeScript 3.4 release notes: const assertions"
+url = "https://www.typescriptlang.org/docs/handbook/release-notes/typescript-3-4.html"
+note = "The 'const assertions' section."
+
+[[resources]]
+title = "Refactoring.Guru: Replace Magic Number with Symbolic Constant"
+url = "https://refactoring.guru/replace-magic-number-with-symbolic-constant"
+
+[predict]
+question = "Without `as const`, what is the type of `Priority.Low` in `const Priority = { Low: \"low\" }`?"
+choices = ["\"low\"", "string", "readonly \"low\""]
+answer = 1
+why = "Object properties are mutable, so TS widens the literal to `string`. `as const` makes them readonly and keeps the literal type, which is what lets you derive a union from the values."
+
+[followup]
+question = "Why derive `type Priority` from the object instead of writing `type Priority = \"low\" | \"normal\" | ...` by hand?"
+answer = "One source of truth. Writing the union separately means two lists that can drift; deriving it with `(typeof Priority)[keyof typeof Priority]` means adding a key to the object automatically extends the type, and every `satisfies Record<Priority, ...>` table then fails to compile until it handles the new value."

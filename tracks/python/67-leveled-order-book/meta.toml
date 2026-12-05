@@ -1,0 +1,33 @@
+title = "Leveled interview: order book and matching engine"
+minutes = 90
+concepts = ["progressive spec", "price-time priority", "heapq with tuple keys", "lazy deletion", "partial fills", "derived state", "single matching routine"]
+hints = [
+  "Level 1: keep every order in a dict by id (ids are never reused, so a cancelled order stays there with state 'cancelled'). Best bid/ask can scan open orders for now, but a heap per side of `(key, sequence, id)` with key `-price` for buys and `price` for sells sets you up for level 2.",
+  "Level 2: `_best(side)` peeks the heap, popping entries whose order is no longer open. `_match(incoming)` loops: get the best opposite order, stop if it doesn't cross, trade `min(remaining, remaining)` at the resting price, mark whichever side hits 0 remaining as filled. Rest the incoming order only if it still has quantity left.",
+  "Level 3: append the trade string inside `_match`, with buyer and seller picked by side, not by who is incoming. Status is just `f\"{state} {filled}/{quantity}\"`.",
+  "Level 4: a market order is an order with `price=None` that always crosses; run `_match`, then cancel whatever is left. For modify, decide `keeps_priority = same price and new_quantity <= quantity`; otherwise give the order a new sequence number (making its old heap entry stale), run `_match`, and push a fresh heap entry if it is still open.",
+]
+
+[[resources]]
+title = "Python docs: heapq (priority queue implementation notes)"
+url = "https://docs.python.org/3/library/heapq.html#priority-queue-implementation-notes"
+note = "Tuple priorities, tie-breaking with a counter, and marking entries removed."
+
+[[resources]]
+title = "Wikipedia: Order matching system"
+url = "https://en.wikipedia.org/wiki/Order_matching_system"
+note = "Price-time (FIFO) priority and the other matching algorithms exchanges use."
+
+[[resources]]
+title = "Python docs: dataclasses"
+url = "https://docs.python.org/3/library/dataclasses.html"
+
+[predict]
+question = "Asks: s1 sell 5 @101 (first), s2 sell 5 @100 (second). Then b1 buys 7 @101. Which trades happen?"
+choices = ["s1 5@101, then s2 2@100 (time priority first)", "s2 5@100, then s1 2@101 (best price first, each at the resting price)", "s2 5@101, then s1 2@101 (everything at the buyer's price)"]
+answer = 1
+why = "Price beats time: the cheapest ask (s2 at 100) fills first even though s1 arrived earlier. Time priority only breaks ties at the same price. Each trade executes at the resting order's price, so the buyer gets price improvement on the first 5."
+
+[followup]
+question = "depth() and best prices are now hot paths and the book holds a million orders. How would you restructure the storage, and what would level 4's modify need from it?"
+answer = "Keep one FIFO queue (deque or intrusive linked list) per price level, levels in a sorted structure (a balanced tree or sorted list of prices with bisect; heaps of price levels with lazy deletion also work) plus a dict of price -> aggregated quantity, updated on every fill/cancel. Then best price is O(1)/O(log n) and depth is O(levels). Modify needs O(1) removal from the middle of a level's queue, so store a handle to each order's node (a doubly linked list) in the order dict; 'keep priority' becomes an in-place quantity change and 'lose priority' an unlink plus append to the new level's tail."

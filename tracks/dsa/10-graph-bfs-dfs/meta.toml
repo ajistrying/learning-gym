@@ -1,4 +1,5 @@
 title = "Graph: adjacency list, BFS and DFS"
+minutes = 25
 concepts = ["adjacency list", "visited set", "BFS with a queue", "DFS with recursion/stack", "connected components"]
 pattern = "graph traversal"
 hints = [

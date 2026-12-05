@@ -1,4 +1,5 @@
 title = "Strategy pattern, the functional way"
+minutes = 20
 concepts = ["strategy pattern", "callables", "closures as configuration", "dispatch table", "open/closed principle"]
 hints = [
   "Every branch of the `if/elif` computes 'a discount from a subtotal'. Make that a function type, write one small function per variant, and let `checkout` just call whatever function it is given.",

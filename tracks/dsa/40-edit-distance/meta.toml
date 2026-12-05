@@ -1,4 +1,5 @@
 title = "Edit distance and longest common subsequence"
+minutes = 25
 concepts = ["DP over two strings", "prefix states dp[i][j]", "insert/delete/replace", "table reconstruction"]
 pattern = "2D dynamic programming"
 hints = [

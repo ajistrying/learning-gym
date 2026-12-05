@@ -1,4 +1,5 @@
 title = "Trie (prefix tree)"
+minutes = 25
 concepts = ["prefix tree", "node per character", "end-of-word marker", "prefix queries"]
 pattern = "build the structure"
 hints = [

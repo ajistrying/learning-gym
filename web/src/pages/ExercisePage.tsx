@@ -12,6 +12,7 @@ import { Markdown } from "@/components/Markdown"
 import { PredictCard } from "@/components/PredictCard"
 import { StatusIcon } from "@/components/StatusIcon"
 import { HintsCard, ResourcesCard } from "@/components/LearningAids"
+import { TimerButton, useTimer } from "@/components/Timer"
 import { api, type CheckResult, type Exercise } from "@/lib/api"
 import { useProgress } from "@/lib/store"
 import { useMedia } from "@/lib/theme"
@@ -33,6 +34,7 @@ export function ExercisePage() {
   const [revealed, setRevealed] = useState(false)
   const [reference, setReference] = useState<{ name: string; content: string } | null>(null)
   const dirty = useRef(false)
+  const timer = useTimer(id)
   const stacked = !useMedia("(min-width: 768px)") // phones: lesson above the editor instead of beside it
 
   const load = useCallback(async () => {
@@ -74,7 +76,7 @@ export function ExercisePage() {
       const r = await api.check(id)
       setResult(r), setTab("results")
       await reload()
-      if (r.ok) setPassed(r), setRevealed(false)
+      if (r.ok) timer.stop(), setPassed(r), setRevealed(false)
     } catch (e) {
       toast.error(String(e))
     } finally {
@@ -180,6 +182,7 @@ export function ExercisePage() {
             </h1>
           </div>
           <div className="ml-auto flex flex-wrap items-center gap-2">
+            <TimerButton timer={timer} minutes={ex.minutes} />
             <Button variant="ghost" size="sm" onClick={reset} disabled={!!busy} title="Reset">
               <RotateCcw /> <span className="hidden xl:inline">Reset</span>
             </Button>
@@ -255,6 +258,7 @@ export function ExercisePage() {
             </DialogTitle>
             <DialogDescription>
               {mod && `${mod.title}: ${mod.exercises.filter((e) => e.solved).length}/${mod.exercises.length} done. `}
+              {timer.started && `Time: ${timer.fmt(timer.elapsed)}${ex.minutes ? ` (target ${ex.minutes} min)` : ""}. `}
               Next review in {passed?.next_review_days} day(s).
             </DialogDescription>
           </DialogHeader>

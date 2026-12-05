@@ -1,4 +1,5 @@
 title = "Planner-executor"
+minutes = 30
 concepts = ["plan-and-execute", "per-step loop", "accumulating results", "progress derived from state", "synthesis node"]
 hints = [
   "Progress lives in state: `past_steps` grows by one `(step, result)` pair per executor run, so its length is the index of the next step. The router only compares that length with the plan's length.",

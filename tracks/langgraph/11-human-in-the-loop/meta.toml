@@ -1,4 +1,5 @@
 title = "Human in the loop: approve tool calls"
+minutes = 30
 concepts = ["interrupt()", "Command(resume=...)", "Command(goto=..., update=...)", "checkpointer required", "editing a tool call by id", "rejection as observation"]
 hints = [
   "Put a `review` node between the agent and the tools. It pauses with `interrupt(...)`, and whatever the human sends back with `Command(resume=...)` becomes the return value of that same `interrupt` call when the node re-runs from its first line.",

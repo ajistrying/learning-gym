@@ -1,4 +1,5 @@
 title = "Observer: a tiny event system"
+minutes = 20
 concepts = ["observer pattern", "publish/subscribe", "callables as handlers", "decoupling", "decorator registration"]
 hints = [
   "The bus is just 'event name -> list of handlers, in order'. Publishing calls each handler with the payload; `register_user` only publishes and never mentions mail or audit.",

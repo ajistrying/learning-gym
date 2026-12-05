@@ -1,0 +1,32 @@
+title = "Bug hunt: receipts that crash"
+minutes = 15
+concepts = ["debugging", "method references", "callbacks", "classes"]
+hints = [
+  "The direct call works; the failing paths both hand a method to someone else (the event bus, `Array.prototype.map`) to call later. Look at exactly what is passed in `attach` and `sendDigest`.",
+  "Inside a class method, `this` is decided by how the function is *called*, not where it was defined. How does `OrderEvents.publish` call its handlers? How does `map` call its callback?",
+  "`this.onOrderPlaced` and `this.#money.formatOrder` are detached from their objects when passed along, so they run with `this === undefined` (class bodies are strict mode). Wrap each in an arrow function that calls the method on its object, or bind it.",
+]
+
+[[resources]]
+title = "MDN: this"
+url = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/this"
+note = "How `this` is chosen per call; see the callbacks and classes sections."
+
+[[resources]]
+title = "MDN: Function.prototype.bind()"
+url = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function/bind"
+
+[[resources]]
+title = "TypeScript Handbook: this parameters"
+url = "https://www.typescriptlang.org/docs/handbook/2/functions.html#declaring-this-in-a-function"
+note = "How to make the compiler reject a detached method call."
+
+[predict]
+question = "`const f = mailer.onOrderPlaced; f(order)`: inside the method, what is `this`?"
+choices = ["`mailer`, because the method was defined on its class", "`undefined`, because the call has no receiver and class code is strict", "the global object"]
+answer = 1
+why = "`this` is bound at call time from the receiver (`obj.method()`). A bare call `f()` has no receiver, and class bodies always run in strict mode, so `this` is `undefined`."
+
+[followup]
+question = "Which tooling would have caught this before production?"
+answer = "typescript-eslint's `@typescript-eslint/unbound-method` flags passing a class method as a value. TypeScript itself catches it if the method declares a `this` parameter (`onOrderPlaced(this: ReceiptMailer, order: Order)`), and a test that goes through the real event bus (not just a direct call) would have failed. Alternative designs: arrow-function class fields (`onOrderPlaced = (order) => {...}`), which capture `this` per instance."

@@ -1,0 +1,32 @@
+title = "Bug hunt: the empty sales dashboard"
+minutes = 25
+concepts = ["debugging", "reading unfamiliar code", "iteration and pagination"]
+hints = [
+  "The same `SalesReport` code is right when given a list and wrong when given what `parse_orders` returns. Compare the two inputs: what kind of object does `parse_orders` return, and how many times does `SalesReport` loop over `self._orders`? Pagination is a separate problem: trace `page(1)` and `page_count()` by hand for 5 orders, 2 per page.",
+  "`order_count()` runs first in `summary()` and is right; everything after it sees nothing. What happens when you loop over a generator a second time? For the pager: if pages start at 1, which index should page 1 start at, and what does `//` do with a partial page?",
+  "A generator is a one-shot iterator: the first `sum(...)` consumes it and every later loop gets nothing. Materialise the input once in `__init__` (the report needs it many times; the parser can stay lazy). Page `n` starts at `(n - 1) * page_size`, and the page count must round up, not down.",
+]
+
+[[resources]]
+title = "Python glossary: iterator"
+url = "https://docs.python.org/3/glossary.html#term-iterator"
+note = "Once exhausted, an iterator stays exhausted: a second pass sees an empty container."
+
+[[resources]]
+title = "Python docs: itertools.tee"
+url = "https://docs.python.org/3/library/itertools.html#itertools.tee"
+note = "When you genuinely need several passes over one stream, and why a list is often simpler."
+
+[[resources]]
+title = "Python HOWTO: Functional programming (iterators and generators)"
+url = "https://docs.python.org/3/howto/functional.html#iterators"
+
+[predict]
+question = "g = (x for x in [1, 2, 3]); a = sum(g); b = sum(g). What are a and b?"
+choices = ["6 and 6", "6 and 0", "6 and TypeError", "0 and 0"]
+answer = 1
+why = "The first sum exhausts the generator. A second sum iterates an already-exhausted iterator, which yields nothing, so it returns 0 with no error. That silence is what makes the bug nasty."
+
+[followup]
+question = "What test would have caught this, and how could the API make it impossible?"
+answer = "A test that builds the report through the real entry point (`build_report` from CSV) and calls two methods, or the same method twice. Tests that only pass lists hide the bug because lists are re-iterable. API-wise: type the parameter as `Sequence[Order]` or `Collection[Order]` instead of `Iterable[Order]` so a type checker rejects a generator, or copy to a list/tuple at the boundary as the fix does. For pagination, table tests at the boundaries (page 1, the last partial page, one past the end, exact multiples) catch off-by-ones."

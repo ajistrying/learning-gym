@@ -1,0 +1,33 @@
+title = "Leveled interview: cloud file storage"
+minutes = 70
+concepts = ["progressive spec", "multi-key sorting", "prefix/suffix search", "capacity invariants", "shared private helper", "snapshots"]
+hints = [
+  "Level 1: one dict of name -> file record. `dict.pop(name, None)` handles delete-or-missing in one step.",
+  "Level 2: filter with `startswith` and `endswith`, then sort with the key `(-size, name)`. Negating the number sorts it descending while the name stays ascending.",
+  "Level 3: give each file an `owner` and keep a dict of users with `capacity` and `used`. Create an 'admin' user with no limit in `__init__` and make `add_file` call the same private `_add(owner, name, size)` that `add_file_by` uses. Delete must subtract from the owner's `used`.",
+  "Level 4: a backup is just `{name: size}` for the user's files, stored per user. Restore: delete the user's files (collect the names first; don't mutate a dict while iterating it), then call `_add` for each backed-up file and count the successes; `_add` already refuses names someone else owns.",
+]
+
+[[resources]]
+title = "Python docs: Sorting HOWTO"
+url = "https://docs.python.org/3/howto/sorting.html"
+note = "Key functions; sorting by one field descending and another ascending."
+
+[[resources]]
+title = "Python docs: str.startswith / str.endswith"
+url = "https://docs.python.org/3/library/stdtypes.html#str.startswith"
+
+[[resources]]
+title = "Python docs: dataclasses"
+url = "https://docs.python.org/3/library/dataclasses.html"
+note = "Mutable dataclasses for the file and user records."
+
+[predict]
+question = "find_files('/', '.txt') over /a.txt (50), /c.txt (50), /b.txt (90). What is returned?"
+choices = ["['/a.txt(50)', '/b.txt(90)', '/c.txt(50)']", "['/b.txt(90)', '/a.txt(50)', '/c.txt(50)']", "['/b.txt(90)', '/c.txt(50)', '/a.txt(50)']"]
+answer = 1
+why = "Size descending first, so /b.txt (90) leads; the two 50s tie and fall back to name ascending: /a.txt before /c.txt. Sorting with `reverse=True` on (size, name) would wrongly reverse the names too."
+
+[followup]
+question = "Level 5 adds 'compress_file(user, name)': the file becomes name + '.compressed' at half the size, freeing capacity. Where does your design make this easy, and what could go wrong?"
+answer = "With one `_add` and one delete path that both maintain `used`, compress is delete + `_add` with the new name and size, so capacity stays correct automatically. The traps: the compressed name may already exist (check before deleting the original, or you lose data), only the owner may compress, and a backup made before compression still lists the original name, so restore semantics need deciding."

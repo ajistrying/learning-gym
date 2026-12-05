@@ -1,4 +1,5 @@
 title = "Big-O by counting operations"
+minutes = 25
 concepts = ["big-O", "growth rate", "counting operations", "doubling test"]
 pattern = "complexity analysis"
 hints = [

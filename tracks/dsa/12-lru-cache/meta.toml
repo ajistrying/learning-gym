@@ -1,4 +1,5 @@
 title = "LRU cache"
+minutes = 25
 concepts = ["hash map + doubly linked list", "sentinel nodes", "O(1) eviction", "recency order"]
 pattern = "build the structure"
 hints = [

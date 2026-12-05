@@ -1,4 +1,5 @@
 title = "Design interview: parking lot"
+minutes = 45
 concepts = ["domain modelling", "IntEnum", "frozen dataclasses", "strategy via Protocol", "injected clock", "avoiding a god class"]
 hints = [
   "Start with the plain data (Size, Vehicle, Spot, Ticket as frozen dataclasses), then the two pricing classes, then `ParkingLot`, which only coordinates: it picks a spot, issues tickets, and asks the injected strategy for the fee.",

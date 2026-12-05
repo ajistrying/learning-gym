@@ -1,0 +1,33 @@
+title = "Legacy rescue: split phase (calculate, then render), add Markdown"
+minutes = 40
+concepts = ["split phase", "intermediate data structure", "separate calculation from presentation", "frozen dataclasses", "derived properties", "characterization tests"]
+hints = [
+    "Read the loop and mark each line as either 'computes a number' or 'builds text'. Phase 1 keeps the first kind and appends a StatementLine instead of a text row; phase 2 keeps the second kind and reads only from StatementData.",
+    "The free desk hours are state that carries across bookings: keep a running free_left in phase 1 (max(0, hours - free_left) billable, then max(0, free_left - hours) left). Points and the pro discount are numbers too, so they belong in phase 1.",
+    "render_text is the header, one f\"  {label:<22}{hours:>3}h {money:>10}\\n\" per line, the optional discount row, then the two footer lines. render_markdown builds a list of lines and joins with \"\\n\", ending with an empty string so the text ends in exactly one newline.",
+]
+
+[[resources]]
+title = "Martin Fowler: Split Phase (refactoring catalog)"
+url = "https://refactoring.com/catalog/splitPhase.html"
+note = "The refactoring this kata is named after, with its mechanics."
+
+[[resources]]
+title = "Martin Fowler: Presentation Domain Data Layering"
+url = "https://martinfowler.com/bliki/PresentationDomainDataLayering.html"
+note = "Why presentation and domain logic belong in separate pieces."
+
+[[resources]]
+title = "Python docs: dataclasses (frozen instances)"
+url = "https://docs.python.org/3/library/dataclasses.html#frozen-instances"
+note = "The intermediate data should be immutable."
+
+[predict]
+question = "After the split, product wants a CSV export of the same statement. What do you touch?"
+choices = ["build_statement and every renderer", "Only a new render_csv(data); the pricing code and existing renderers stay as they are", "statement(), adding a format flag"]
+answer = 1
+why = "Each output format is a new phase-2 function over the same StatementData. The rules live in one place, so a new format can't introduce a pricing bug."
+
+[followup]
+question = "The portal now shows statements for 10,000 members and rendering is fast but build_statement is slow (rates come from a database). Where would you cache, and why is that easy now?"
+answer = "Cache StatementData per (member, month): it's an immutable value, so it's safe to store and share, and every renderer reuses it. Before the split, the only thing you could cache was the finished text, once per format."

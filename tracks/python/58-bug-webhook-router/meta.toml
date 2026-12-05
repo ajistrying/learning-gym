@@ -1,0 +1,32 @@
+title = "Bug hunt: webhooks going to the wrong integration"
+minutes = 20
+concepts = ["debugging", "reading unfamiliar code", "callbacks and error handling"]
+hints = [
+  "Manual `subscribe` works; only handlers created by `load_integrations` misbehave. Read that loop, then read `dispatch`'s `try`/`except`. Two separate problems.",
+  "Print what each registered handler sends: they all send the *last* integration and event type from the config. When does a function body look up a variable from its enclosing scope: when it is created, or when it is called? For the shutdown problem: which exceptions does a bare `except:` catch?",
+  "The lambda closes over the loop variables `name` and `event_type` themselves, not their values at that iteration, so every handler sees the final values once the loop ends. Bind them at creation (default arguments, or `functools.partial`). And bare `except:` also catches `KeyboardInterrupt`/`SystemExit` (BaseException); catch `Exception` instead.",
+]
+
+[[resources]]
+title = "Python FAQ: Why do lambdas defined in a loop all return the same result?"
+url = "https://docs.python.org/3/faq/programming.html#why-do-lambdas-defined-in-a-loop-with-different-values-all-return-the-same-result"
+note = "Late binding of closures, and the default-argument fix."
+
+[[resources]]
+title = "Python docs: exception hierarchy"
+url = "https://docs.python.org/3/library/exceptions.html#exception-hierarchy"
+note = "Why KeyboardInterrupt and SystemExit sit outside Exception."
+
+[[resources]]
+title = "PEP 8: Programming recommendations (bare except)"
+url = "https://peps.python.org/pep-0008/#programming-recommendations"
+
+[predict]
+question = "fs = [lambda: i for i in range(3)]. What is [f() for f in fs]?"
+choices = ["[0, 1, 2]", "[2, 2, 2]", "[3, 3, 3]", "NameError"]
+answer = 1
+why = "Each lambda looks `i` up when called, after the comprehension finished, so all see its final value 2. `lambda i=i: i` would capture each value."
+
+[followup]
+question = "What test or lint rule would have caught these?"
+answer = "Ruff/flake8-bugbear B023 (function definition does not bind loop variable) flags the lambda; E722 / Ruff E722 and B001 flag the bare `except:`. A test that loads two or more integrations and asserts on what the *fake sender* received (not just the report) catches the first; a test that raises KeyboardInterrupt in a handler catches the second. Single-integration tests pass by luck, because the last value is the only value."

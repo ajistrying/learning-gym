@@ -1,4 +1,5 @@
 title = "Order pipeline, part 3: a service layer with ports and events"
+minutes = 45
 concepts = ["service layer", "ports and adapters", "dependency injection", "domain events", "observer", "idempotency", "hand-written fakes"]
 hints = [
     "Start with the small pieces the tests import: three frozen event dataclasses, an EventBus holding a defaultdict(list) keyed by event class, and an InMemoryOrderRepository that saves deepcopy(order) and returns deepcopy(...) (translate KeyError into OrderNotFound).",

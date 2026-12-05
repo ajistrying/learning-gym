@@ -1,4 +1,5 @@
 title = "Refactoring kata: characterization tests + extract function"
+minutes = 30
 concepts = ["characterization tests", "extract function", "long method", "duplication", "pure functions", "integer money"]
 hints = [
     "Run the tests first: the characterization tests are green. Keep them green after every small step; extract one thing at a time.",

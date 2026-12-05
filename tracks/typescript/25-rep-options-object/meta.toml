@@ -1,0 +1,31 @@
+title = "Rep: long parameter list to options object"
+minutes = 15
+concepts = ["long parameter list", "options object", "default values", "destructuring defaults", "excess property checks"]
+hints = [
+  "Keep `name` and `cron` positional and replace the other five parameters with one `options: JobOptions = {}`. Then update `Job` so it includes `maxConcurrent`.",
+  "Destructure with defaults: `const { retries = 3, timeoutMs = 30_000, ... } = options`. That handles both a missing key and an explicit `undefined`.",
+  "`type Job = { name: string; cron: string } & Required<JobOptions>` keeps the returned shape in sync with the options automatically. Add `maxConcurrent = 1` to the destructuring and the return.",
+]
+
+[[resources]]
+title = "Refactoring.Guru: Long Parameter List"
+url = "https://refactoring.guru/smells/long-parameter-list"
+
+[[resources]]
+title = "MDN: Destructuring (default values)"
+url = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Destructuring_assignment"
+note = "See 'Default value': defaults apply when the property is undefined."
+
+[[resources]]
+title = "TypeScript Handbook: Object Types (optional properties)"
+url = "https://www.typescriptlang.org/docs/handbook/2/objects.html"
+
+[predict]
+question = "`const opts = { ...{ retries: 3 }, ...{ retries: undefined } }`. What is `opts.retries`?"
+choices = ["3", "undefined", "A type error"]
+answer = 1
+why = "Spread copies own properties, including ones whose value is undefined. That's the trap of `{ ...DEFAULTS, ...options }`; destructuring defaults and `??` both treat undefined as missing."
+
+[followup]
+question = "Which parameters should stay positional when you introduce an options object?"
+answer = "The required ones whose meaning is obvious from the function name and that every caller passes (here the job name and cron expression), at most two or three. Everything optional, boolean, or easy to confuse goes in the object, where it's named at the call site and can grow without breaking callers."

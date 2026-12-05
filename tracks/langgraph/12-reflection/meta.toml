@@ -1,4 +1,5 @@
 title = "Reflection: writer and critic"
+minutes = 30
 concepts = ["generator-critic loop", "self-reflection", "stop condition", "max iterations", "closures for config"]
 hints = [
   "Two nodes and a loop: the writer produces a draft, the critic judges it, and a router either ends or sends the draft back. The exit has two conditions, the approval token and the iteration budget, and the budget lives in a closure, not in state.",

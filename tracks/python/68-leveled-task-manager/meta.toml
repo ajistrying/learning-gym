@@ -1,0 +1,33 @@
+title = "Leveled interview: task manager"
+minutes = 75
+concepts = ["progressive spec", "stable ordering keys", "predicate filtering", "quotas as derived state", "cycle detection (DFS)", "topological sort (Kahn)", "heap as ready set"]
+hints = [
+  "Level 1: keep a counter for ids and store each task as a small dataclass that includes its creation number. Never derive order from the id string: 'task10' < 'task2' as strings.",
+  "Level 2: write one helper that takes a predicate, filters tasks, and sorts by `(-priority, number)`. `search` is that helper plus a slice; `filter_by_priority` is the same helper with a different predicate.",
+  "Level 3: add `assignee` and `completed` to the task. Exclude completed tasks inside the shared helper, and count a user's active tasks with the same helper (`assignee == user_id`) instead of a separate counter.",
+  "Level 4: store `prerequisites` as a set on each task. Before adding prerequisite P to task T, DFS from P through prerequisites; if you reach T, it's a cycle. For completion_order run Kahn's algorithm over uncompleted tasks only, with a heap of `((-priority, number), id)` as the ready set.",
+]
+
+[[resources]]
+title = "cp-algorithms: Topological sorting"
+url = "https://cp-algorithms.com/graph/topological-sort.html"
+note = "DFS-based version; compare with Kahn's in-degree approach used here."
+
+[[resources]]
+title = "cp-algorithms: Checking a graph for acyclicity and finding a cycle"
+url = "https://cp-algorithms.com/graph/finding-cycle.html"
+
+[[resources]]
+title = "Python docs: heapq"
+url = "https://docs.python.org/3/library/heapq.html"
+note = "The ready set in Kahn's algorithm, giving deterministic tie-breaks."
+
+[predict]
+question = "Tasks: a (priority 1), b (5), c (5), d (9); d depends on a. What does completion_order return?"
+choices = ["d, b, c, a: highest priority first", "b, c, a, d: d must wait for a, and the ready set is drained by priority", "a, d, b, c: unblock the high-priority task as soon as possible"]
+answer = 1
+why = "Initially b, c and a are ready (d is blocked). The ready heap yields b and c (priority 5, creation order), then a (1); finishing a unlocks d. The spec picks greedily among ready tasks; it doesn't look ahead to unblock high-priority work."
+
+[followup]
+question = "Product asks for 'critical path first': when choosing among ready tasks, prefer the one that unblocks the most total priority downstream. What in your design has to change?"
+answer = "Only the ready-set ordering key in completion_order. Compute, per task, the sum (or max) of priorities of everything that transitively depends on it (a DFS or a reverse topological pass), and push `(-downstream_value, -priority, number)` instead. Because the ordering key lives in one place and the graph is stored as explicit prerequisite sets, the rest (cycle checks, completion rules, quotas) is untouched."

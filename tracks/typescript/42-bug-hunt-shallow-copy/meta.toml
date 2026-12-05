@@ -1,0 +1,32 @@
+title = "Bug hunt: undo that doesn't undo"
+minutes = 20
+concepts = ["debugging", "references", "shallow copy", "immutable updates"]
+hints = [
+  "Compare the methods whose undo works (`setTheme`, `unmuteChannel`) with the ones whose undo doesn't (`setNotification`, `muteChannel`). What do the broken ones do to `next` after copying?",
+  "`{ ...obj }` creates a new outer object, but its properties still point to the *same* nested objects and arrays. Which object does `next.notifications` refer to? And what does the constructor's copy share with `DEFAULT_SETTINGS`?",
+  "`next.notifications[key] = value` and `next.mutedChannels.push(...)` mutate objects that the previous snapshot (and `DEFAULT_SETTINGS`) also hold. Build new nested values instead: a copied `notifications` object with the key changed, and `[...mutedChannels, channel]`.",
+]
+
+[[resources]]
+title = "MDN: Spread syntax"
+url = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Spread_syntax"
+note = "Spread copies one level deep; see the object spread section."
+
+[[resources]]
+title = "MDN: Shallow copy"
+url = "https://developer.mozilla.org/en-US/docs/Glossary/Shallow_copy"
+
+[[resources]]
+title = "MDN: structuredClone()"
+url = "https://developer.mozilla.org/en-US/docs/Web/API/Window/structuredClone"
+note = "The built-in deep copy, when you really need one."
+
+[predict]
+question = "`const a = { tags: [\"x\"] }; const b = { ...a }; b.tags.push(\"y\")`. What is `a.tags`?"
+choices = ["[\"x\"]", "[\"x\", \"y\"]", "It throws: `b.tags` is read-only"]
+answer = 1
+why = "Spread copies only the top level. `b.tags` is the same array object as `a.tags`, so pushing through either name changes both."
+
+[followup]
+question = "How could types or tests have prevented this?"
+answer = "Make the state deeply readonly (`readonly mutedChannels: readonly string[]`, `Readonly<...>` on nested objects, or `as const` defaults), and the compiler rejects `push` and nested assignment, forcing copy-on-write updates. `Object.freeze` on `DEFAULT_SETTINGS` (deep-freeze in tests) turns silent mutation into a TypeError in strict mode. Tests should assert old snapshots are unchanged after a later update, not just that the new value is right."

@@ -1,4 +1,5 @@
 title = "Builder with typestate"
+minutes = 25
 concepts = ["builder pattern", "fluent API", "typestate", "this parameters", "Exclude", "phantom types", "immutability"]
 hints = [
   "Add a type parameter that records what's still missing: `class RequestBuilder<Missing extends \"url\" | \"method\">`. `request()` returns `RequestBuilder<\"url\" | \"method\">`; `url()` returns `RequestBuilder<Exclude<Missing, \"url\">>`.",

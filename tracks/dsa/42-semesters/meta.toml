@@ -1,4 +1,5 @@
 title = "Fewest semesters (topological levels)"
+minutes = 25
 concepts = ["Kahn's algorithm by levels", "longest path in a DAG", "parallel scheduling"]
 pattern = "topological sort"
 hints = [

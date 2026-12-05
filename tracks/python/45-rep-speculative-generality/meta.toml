@@ -1,0 +1,33 @@
+title = "Refactoring rep: speculative generality, delete what nobody uses"
+minutes = 15
+concepts = ["speculative generality", "YAGNI", "inline class", "collapse hierarchy", "remove parameter"]
+hints = [
+    "Trace one call: `send_welcome` → `ChannelFactory.create(\"email\")` → `EmailChannel.deliver` → `before_send` (returns the dict unchanged) → `outbox.append`. Which steps actually do something?",
+    "`TemplateEngine().render(t, user)` is `t.format(**user)`. The whole delivery is `outbox.append({\"to\": ..., \"subject\": ..., \"body\": ...})`.",
+    "Delete the four classes and the `abc` import, drop the `channel`, `engine` and `options` parameters, then put an early `return False` for unsubscribed users before the append.",
+]
+
+[[resources]]
+title = "Refactoring.Guru: Speculative Generality"
+url = "https://refactoring.guru/smells/speculative-generality"
+note = "The smell and its four cures: collapse hierarchy, inline class, inline method, remove parameter."
+
+[[resources]]
+title = "Martin Fowler: Yagni"
+url = "https://martinfowler.com/bliki/Yagni.html"
+note = "The cost of building presumptive features, including the cost of carrying them, not just building them."
+
+[[resources]]
+title = "Refactoring.Guru: Collapse Hierarchy"
+url = "https://refactoring.guru/collapse-hierarchy"
+note = "The mechanics for the ABC-with-one-subclass case."
+
+[predict]
+question = "Product announces SMS welcomes next quarter. Should you keep the abstraction now?"
+choices = ["Yes, it was right all along", "No: delete it now and extract an abstraction when SMS work starts, shaped by both real channels"]
+answer = 1
+why = "Until SMS is built you don't know what it needs (no subject line, a 160-char limit, a phone number instead of an email). An abstraction extracted from two concrete cases fits both; one guessed from a single case usually has to be reworked anyway, and meanwhile it costs every reader."
+
+[followup]
+question = "How do you tell a useful seam from speculative generality?"
+answer = "Count real uses today: a second implementation, a test double that actually replaces it, or an external plugin. If the only user of the flexibility is a hypothetical future, it's speculative. `outbox` as a parameter is a real seam (tests pass a list); a factory registry with one entry is not."

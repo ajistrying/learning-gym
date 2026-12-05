@@ -1,4 +1,5 @@
 title = "Checkpointing, memory and time travel"
+minutes = 30
 concepts = ["checkpointer", "InMemorySaver", "thread_id", "get_state", "get_state_history", "StateSnapshot", "forking from a checkpoint"]
 hints = [
   "With a checkpointer the graph remembers each thread's state between calls. So `chat` sends only the new user message plus a config naming the thread; the saved history is loaded and the reducer appends to it.",

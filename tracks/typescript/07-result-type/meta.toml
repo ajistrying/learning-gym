@@ -1,4 +1,5 @@
 title = "Result instead of throwing"
+minutes = 20
 concepts = ["errors as values", "Result / Either type", "map and andThen (flatMap)", "typed error unions", "railway-oriented programming"]
 hints = [
   "`ok` and `err` just build the two object shapes. In `map` and `andThen`, check `result.ok` first; if it's a failure, return it unchanged.",

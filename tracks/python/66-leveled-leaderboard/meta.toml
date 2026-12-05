@@ -1,0 +1,33 @@
+title = "Leveled interview: leaderboard service"
+minutes = 75
+concepts = ["progressive spec", "event log vs totals", "competition ranking", "time windows", "interval overlap", "command pattern undo", "append-only audit log"]
+hints = [
+  "Level 1: store a list of `(timestamp, points)` events per player rather than just a total; the total is `sum` of the points. It costs nothing now and saves level 3.",
+  "Level 2: sort `(player, score)` pairs with the key `(-score, name)` and slice. Rank is `1 + sum(other > mine for other in scores)`, which gives ties the same rank and skips the next one.",
+  "Level 3: two half-open windows overlap iff `a.start < b.end and b.start < a.end`. For `season_top`, sum each player's points with `start <= t < end` and keep only players who had at least one such event. Reuse the level-2 sort/format helper.",
+  "Level 4: push `('add', player)` or `('remove', player, removed_events)` on a stack after each successful action. Undo add pops the player's last event (it must be the newest one, since everything newer was undone already) and deletes the player if no events remain; undo remove puts the saved list back. Keep a separate `defaultdict(list)` audit log per player that you only ever append to.",
+]
+
+[[resources]]
+title = "Martin Fowler: Event Sourcing"
+url = "https://martinfowler.com/eaaDev/EventSourcing.html"
+note = "Why storing events beats storing current state when new questions arrive later."
+
+[[resources]]
+title = "Wikipedia: Ranking (standard competition ranking, \"1224\")"
+url = "https://en.wikipedia.org/wiki/Ranking#Standard_competition_ranking_(%221224%22_ranking)"
+
+[[resources]]
+title = "Refactoring Guru: Command"
+url = "https://refactoring.guru/design-patterns/command"
+note = "Undoable operations as objects on a history stack."
+
+[predict]
+question = "Scores: ann 9, bob 5, cat 5, dan 1. What is dan's rank under competition ranking?"
+choices = ["3: the distinct scores above dan are 9 and 5", "4: three players have a strictly higher score", "2: ties are merged into one place"]
+answer = 1
+why = "Competition ranking ('1224') counts players, not distinct scores: ann 1, bob and cat share 2, so the next rank is 4. Dense ranking ('1223') would give dan 3; always confirm which one the spec wants."
+
+[followup]
+question = "Your top() sums every event for every player on each call. The interviewer says there are 10 million players and top() is called constantly. What do you change, and does undo still work?"
+answer = "Keep a cached total per player, updated in the same place events are added or removed, and an ordered index of (-score, name) (a balanced tree or skip list; in plain Python a sorted list maintained with bisect, or a heap for top-n with lazy invalidation). Undo still works as long as it goes through the same private methods that maintain the cache and index; that's the payoff of a single write path. Season queries stay event-based, possibly with per-season totals maintained incrementally for known seasons."

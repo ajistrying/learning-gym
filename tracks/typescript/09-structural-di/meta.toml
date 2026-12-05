@@ -1,4 +1,5 @@
 title = "Structural typing and dependency injection"
+minutes = 25
 concepts = ["structural typing", "interfaces owned by the consumer", "constructor injection", "fakes instead of mocks", "injecting time and randomness"]
 hints = [
   "Store `deps` in a private field in the constructor. Every call that reaches outside the class (time, token, lookup, mail) goes through `this.#deps`, never `new Date()` or `Math.random()`.",

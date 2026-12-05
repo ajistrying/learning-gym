@@ -26,3 +26,21 @@ exercises = ["31","32","33"]
 title = "Project: Order pipeline"
 project = true
 exercises = ["34","35","36","37"]
+[[module]]
+title = "Refactoring reps"
+exercises = ["38","39","40","41","42","43","44","45","46","47","48","49"]
+[[module]]
+title = "Legacy rescue"
+exercises = ["50","51","52","53"]
+[[module]]
+title = "Value objects and protocols"
+exercises = ["54","55","56"]
+[[module]]
+title = "Bug hunts"
+exercises = ["57","58","59","60","61","62"]
+[[module]]
+title = "Leveled interview problems"
+exercises = ["63","64","65","66","67","68"]
+[[module]]
+title = "Writing tests"
+exercises = ["69","70","71","72"]

@@ -1,0 +1,28 @@
+title = "Refactoring rep: duplicated code to a shared function"
+minutes = 15
+concepts = ["duplicate code", "extract function", "rule of three", "DRY", "pure functions"]
+hints = [
+    "Put `customer_row` and `partner_row` side by side: the only thing that differs in the cleaning block is which field is read. That value is your parameter.",
+    "`clean_name(raw)` is a one-liner: `\" \".join(raw.split()).title()`. `clean_email(raw)` keeps the strip/lower/count check and raises with `raw!r` in the message.",
+    "Replace one copy at a time and re-run the tests. For the plus-tag rule, split on `@` and keep `local.split(\"+\")[0]`.",
+]
+
+[[resources]]
+title = "Refactoring.Guru: Duplicate Code smell"
+url = "https://refactoring.guru/smells/duplicate-code"
+note = "The variants (same class, sibling classes, similar-but-not-equal) and which refactoring fits each."
+
+[[resources]]
+title = "Refactoring.Guru: Extract Method"
+url = "https://refactoring.guru/extract-method"
+note = "The mechanics you repeat once per copy."
+
+[predict]
+question = "Which version is the better end state?"
+choices = ["One `contact_row(record, kind)` with if/elif per kind", "Shared clean_name/clean_email plus three short row functions", "Leave the copies; they are only 5 lines each"]
+answer = 1
+why = "The duplicated part is the cleaning rule, so that is what gets shared. The rows genuinely differ, and forcing them into one function trades duplication for a type-code switch (the smell from kata 28)."
+
+[followup]
+question = "When is duplicated code acceptable to keep?"
+answer = "When the copies only look alike but represent different rules that will change for different reasons (e.g. two validation rules that happen to share a regex today). Merging those couples unrelated decisions; as Sandi Metz puts it, duplication is cheaper than the wrong abstraction. Ask: if one changes, must the other change too? If yes, share it."

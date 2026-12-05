@@ -1,4 +1,5 @@
 title = "Protocols and structural typing"
+minutes = 20
 concepts = ["typing.Protocol", "structural typing", "duck typing", "runtime_checkable", "interfaces"]
 hints = [
   "Delete `Shape` and let `Circle`/`Square` stand alone (the test checks their MRO is just `(cls, object)`). The interface lives in a Protocol that the functions depend on, not in a base class the shapes inherit.",

@@ -1,4 +1,5 @@
 title = "Generics and constraints"
+minutes = 20
 concepts = ["type parameters", "inference at call sites", "keyof and indexed access T[K]", "constraints with extends", "generic classes"]
 hints = [
   "Replace `unknown` with a type parameter wherever the same type flows in and back out. For `pluck`, the items are `T` and the key is something related to `T`.",

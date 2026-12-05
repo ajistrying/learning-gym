@@ -1,4 +1,5 @@
 title = "Type hints: Optional, unions and generics"
+minutes = 20
 concepts = ["type hints", "X | None", "unions", "generics", "def f[T]", "class C[T]"]
 hints = [
   "Each function has one 'missing' case it must turn into `None` instead of an exception: bad text for `parse_int`, an empty sequence for `first`, an empty stack for `peek`. Only `Stack.pop` is allowed to raise.",

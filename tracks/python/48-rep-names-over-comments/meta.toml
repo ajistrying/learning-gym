@@ -1,0 +1,33 @@
+title = "Refactoring rep: names instead of comments"
+minutes = 15
+concepts = ["naming", "rename", "extract variable", "comments smell", "self-documenting code"]
+hints = [
+    "Read each comment and turn it into a name: the parameter comment gives you `opened_on`, `business_days`, `holidays`; the 'skip weekend / skip holidays' comments describe `is_business_day(day, holidays)`.",
+    "With `is_business_day`, the loop becomes: step one day; if it's a business day, one fewer day remaining. `while remaining > 0` reads better than a counter compared with `n`.",
+    "The priority rule becomes `sla_business_days(priority)`, e.g. a dict `{\"p0\": 0, \"p1\": 1, \"p2\": 3}` with `.get(priority, 5)`. Then delete every `#` and rename `calc`/`f2`.",
+]
+
+[[resources]]
+title = "Refactoring.Guru: Comments smell"
+url = "https://refactoring.guru/smells/comments"
+note = "Which refactoring replaces which kind of comment, and the few comments worth keeping."
+
+[[resources]]
+title = "Refactoring.Guru: Rename Method"
+url = "https://refactoring.guru/rename-method"
+note = "Including how to rename a public function safely (keep the old name as a deprecated alias for a while)."
+
+[[resources]]
+title = "PEP 8: Naming conventions"
+url = "https://peps.python.org/pep-0008/#naming-conventions"
+note = "The Python conventions your new names should follow."
+
+[predict]
+question = "Which comment should survive a 'names over comments' refactor?"
+choices = ["# n = number of business days", "# skip Saturday and Sunday", "# Regulator requires holidays from the customer's country, not ours (ticket LEGAL-112)"]
+answer = 2
+why = "The first two describe *what* the code does, which names can say. The third records *why*, a fact no name can carry and that a future reader needs before 'simplifying' it."
+
+[followup]
+question = "`calc` is imported by three other services. How do you rename it without breaking them?"
+answer = "Add the new name, keep `calc = sla_due_date` (ideally emitting a DeprecationWarning via a thin wrapper), migrate callers, then delete the alias in a later release. Rename is a two-step change across a public boundary; inside one codebase an IDE rename does it atomically."

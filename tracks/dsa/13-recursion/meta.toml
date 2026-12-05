@@ -1,4 +1,5 @@
 title = "Recursion basics"
+minutes = 25
 concepts = ["base case", "smaller subproblem", "call stack", "divide and conquer", "recursion depth"]
 pattern = "recursion"
 hints = [

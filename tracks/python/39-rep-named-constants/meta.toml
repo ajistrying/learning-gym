@@ -1,0 +1,28 @@
+title = "Refactoring rep: magic numbers and strings to named constants"
+minutes = 15
+concepts = ["magic numbers", "named constants", "StrEnum", "derived values", "stringly typed code"]
+hints = [
+    "Go literal by literal: 5, 15, 90 and 30 are policy; 76 is not a policy, it is 90 minus a 14-day warning window. Name the policy, derive the rest.",
+    "`class AccountStatus(StrEnum)` and `class Role(StrEnum)`; StrEnum members compare equal to their string values, so the characterization tests keep passing when you return members.",
+    "Pick `max_age` first (admin or regular), then two guards: `> max_age` → EXPIRED, `> max_age - EXPIRY_WARNING_DAYS` → WARN. The admin warning falls out for free.",
+]
+
+[[resources]]
+title = "Refactoring.Guru: Replace Magic Number with Symbolic Constant"
+url = "https://refactoring.guru/replace-magic-number-with-symbolic-constant"
+note = "The basic move, and when a constant is not enough (use an enum or a class)."
+
+[[resources]]
+title = "Python docs: enum (StrEnum)"
+url = "https://docs.python.org/3/library/enum.html"
+note = "StrEnum members are real strings, which is what makes this refactor backwards compatible."
+
+[predict]
+question = "The stub has `password_age_days > 76`. What is the best replacement?"
+choices = ["PASSWORD_WARN_AFTER_DAYS = 76", "password_age_days > PASSWORD_MAX_AGE_DAYS - EXPIRY_WARNING_DAYS", "A comment: # 76 = 90 - 14"]
+answer = 1
+why = "76 is derived from two policy values. Naming it freezes the arithmetic: change the max age to 60 and a constant of 76 silently stays. Express the derivation so the code stays correct when policy changes."
+
+[followup]
+question = "Is every literal a magic number? When is a bare literal fine?"
+answer = "No. 0 and 1 in arithmetic, `// 100` for cents, `range(len(x))`, or a value used once whose meaning is obvious from the code around it are fine. A literal becomes magic when it encodes a business or policy decision, appears in more than one place, or a reader would have to ask 'why this number?'."

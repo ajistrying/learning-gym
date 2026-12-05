@@ -1,4 +1,5 @@
 title = "Paths through a grid"
+minutes = 25
 concepts = ["2D DP table", "dp[r][c] from top and left", "obstacles", "row-by-row space saving"]
 pattern = "2D dynamic programming"
 hints = [

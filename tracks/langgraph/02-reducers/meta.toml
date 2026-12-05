@@ -1,4 +1,5 @@
 title = "Reducers: how updates are merged"
+minutes = 30
 concepts = ["Annotated", "reducer", "operator.add", "custom reducer", "parallel branches", "InvalidUpdateError"]
 hints = [
   "Two nodes that start from START run in the same step and both write `log`, `total` and `tags`. With the default 'replace' behaviour LangGraph refuses that; each of those keys needs a function that says how two values combine.",

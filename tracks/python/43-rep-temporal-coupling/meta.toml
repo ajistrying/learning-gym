@@ -1,0 +1,28 @@
+title = "Refactoring rep: temporal coupling to a complete-on-construction object"
+minutes = 20
+concepts = ["temporal coupling", "constructor invariants", "encapsulation", "defensive copy", "fail fast"]
+hints = [
+    "`load_timesheets` and `set_rates` only hand data in: make them the constructor's `entries` and `rates` parameters. `tally` derives state, so it runs inside `__init__`.",
+    "Store the tallied hours in a private `self._hours` (a `collections.Counter` makes tallying two lines) and a copy of the rates: `self._rates = dict(rates)`.",
+    "After tallying, `missing = set(self._hours) - set(rates)`; raise `ValueError` naming them. `payslips` becomes a dict comprehension calling a private `_pay(hours, rate)` helper.",
+]
+
+[[resources]]
+title = "Mark Seemann: Design Smell: Temporal Coupling"
+url = "https://blog.ploeh.dk/2011/05/24/DesignSmellTemporalCoupling/"
+note = "The classic write-up: an Initialize() method that must be called first, and how constructor injection removes it."
+
+[[resources]]
+title = "Refactoring.Guru: Replace Constructor with Factory Method"
+url = "https://refactoring.guru/replace-constructor-with-factory-method"
+note = "The alternative when construction needs real work or several steps."
+
+[predict]
+question = "In the stub, what happens if a caller forgets `run.tally()`?"
+choices = ["AttributeError", "KeyError", "payslips() returns {} and nobody notices", "It tallies automatically"]
+answer = 2
+why = "`self.hours` starts as an empty dict, so the loop in payslips runs zero times. Silent wrong answers are the worst failure mode of temporal coupling, worse than a crash."
+
+[followup]
+question = "Sometimes the steps are genuinely separate in time (upload a file now, process it tomorrow). How do you avoid temporal coupling then?"
+answer = "Make each stage a different type: `upload()` returns an `UploadedFile`, and only an `UploadedFile` has `process()`. Each method is available only on the object that represents the state where it's valid (the type-state pattern), so the type system, not memory, enforces the order."

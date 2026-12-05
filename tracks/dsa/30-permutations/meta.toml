@@ -1,4 +1,5 @@
 title = "All orderings (permutations)"
+minutes = 25
 concepts = ["backtracking", "used flags", "n! leaves", "duplicate skipping in permutations"]
 pattern = "DFS / backtracking"
 hints = [

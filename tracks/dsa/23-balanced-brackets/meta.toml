@@ -1,4 +1,5 @@
 title = "Balanced brackets and postfix evaluation"
+minutes = 25
 concepts = ["stack", "matching pairs", "most recent unclosed item", "reverse Polish notation"]
 pattern = "stack"
 hints = [

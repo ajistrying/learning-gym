@@ -1,4 +1,5 @@
 title = "Mapped and utility types"
+minutes = 20
 concepts = ["Partial / Pick / Omit / Readonly / Record", "composing utility types", "mapped types [K in keyof T]", "deriving types instead of copying them"]
 hints = [
   "Every answer is one line built from `User` or `T`. Look at the utility types table in the lesson and combine them.",

@@ -1,0 +1,33 @@
+title = "Legacy rescue: nightly markdowns, from nested ifs to rule objects"
+minutes = 45
+concepts = ["characterization tests over many runs", "replace conditional with polymorphism", "strategy registry", "special cases as data", "open/closed principle", "parametrised rules"]
+hints = [
+    "Untangle one category at a time. For each one, write down what happens to days_left and price, ignoring the others. The first `if` (who ages) and the bakery `if` both mention the Sourdough starter: it simply never changes.",
+    "Give each category a class with update(item): age the item first (days_left -= 1), then apply the price rule. Produce and dairy differ only in percentages, so one class with fresh/expired percentages and a floor can serve both.",
+    "RULES maps category -> rule instance. rule_for checks the name special case first, then returns RULES.get(item.category, DEFAULT_RULE). update_inventory becomes a two-line loop: `rule_for(item).update(item)`.",
+]
+
+[[resources]]
+title = "Refactoring.Guru: Replace Conditional with Polymorphism"
+url = "https://refactoring.guru/replace-conditional-with-polymorphism"
+note = "The core move of this kata, with the mechanics."
+
+[[resources]]
+title = "Refactoring.Guru: Switch Statements smell"
+url = "https://refactoring.guru/smells/switch-statements"
+note = "Why a type-keyed if/elif chain keeps growing, and when it's fine to leave it."
+
+[[resources]]
+title = "Refactoring.Guru: Strategy"
+url = "https://refactoring.guru/design-patterns/strategy"
+note = "Rule objects with one shared method, chosen at runtime."
+
+[predict]
+question = "You replace `if item.price < 5000:` wrapping the whole cheese branch with `item.price = min(item.price + item.price // 100, 5000)`. Which item can now behave differently?"
+choices = ["None, it's equivalent", "A cheese already above 5000 (e.g. loaded at 6000): legacy leaves it alone, the rewrite clamps it down to 5000", "Any cheese past best-before"]
+answer = 1
+why = "The guard skips cheeses already over the cap entirely, while min() pulls them down to it. A test with a fresh 4900 cheese never notices the difference. Edge inputs above the cap are what catch it, which is why the solution keeps an early return."
+
+[followup]
+question = "The shop wants rules configurable per store from a JSON file (e.g. produce 10%/20% in one shop, 15%/25% in another). How does your design take that?"
+answer = "Parametrised rules like Markdown(fresh_pct, expired_pct, floor) can be built from config: a small factory maps {\"type\": \"markdown\", \"fresh\": 15, ...} to an instance, and each store gets its own RULES dict, passed in (e.g. update_inventory(items, rules)) instead of read from a global. The rule classes don't change. Only the composition (which rules, which numbers) moves into data."

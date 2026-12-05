@@ -1,4 +1,5 @@
 title = "Merge k sorted lists"
+minutes = 25
 concepts = ["k-way merge", "heap of list heads", "(value, list index, position) tuples", "streaming merge"]
 pattern = "heaps / top-k"
 hints = [

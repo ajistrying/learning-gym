@@ -1,4 +1,5 @@
 title = "Design interview: text editor with undo/redo"
+minutes = 45
 concepts = ["command pattern", "undo and redo stacks", "invertible operations", "coalescing commands", "Protocol"]
 hints = [
   "Model each edit as an object that remembers its position and its text, so it can apply and revert itself regardless of where the cursor is now. History is two stacks: undo and redo.",

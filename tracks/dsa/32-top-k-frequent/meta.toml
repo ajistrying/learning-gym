@@ -1,4 +1,5 @@
 title = "Top k: frequent words and kth largest"
+minutes = 25
 concepts = ["heap of size k", "heapq", "O(n log k)", "tie-breaking with tuples"]
 pattern = "heaps / top-k"
 hints = [

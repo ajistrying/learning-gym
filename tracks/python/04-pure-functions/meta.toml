@@ -1,4 +1,5 @@
 title = "Functions first: pure core, I/O at the edges"
+minutes = 20
 concepts = ["pure functions", "side effects", "functional core / imperative shell", "testability"]
 hints = [
   "Read `report` and label every line: reading, parsing, computing, printing. Each label becomes one function, and only `run` gets the reading and printing.",

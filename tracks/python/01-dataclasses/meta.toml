@@ -1,4 +1,5 @@
 title = "Model data with dataclasses"
+minutes = 20
 concepts = ["dataclass", "frozen", "field(default_factory)", "type hints"]
 hints = [
   "Three classes, three decisions: which ones must never change after creation (and be usable in a set), and which one has a list you append to? The tests check both immutability and that two Orders don't share one list.",

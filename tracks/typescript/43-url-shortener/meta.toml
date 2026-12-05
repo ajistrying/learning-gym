@@ -1,0 +1,29 @@
+title = "Leveled: URL shortener and link analytics"
+minutes = 75
+concepts = ["leveled interview problem", "Map as in-memory store", "shared namespace", "expiry with explicit timestamps", "comparator chains / top-k", "designing for change"]
+hints = [
+  "Level 1: one `Map<string, Link>` keyed by code, plus a separate `nextId` counter that only increments. Write a private `live(code, timestamp): Link | null` lookup now and have every method use it.",
+  "Level 2: aliases go in the same map, so 'taken' is just `live(alias, ts) !== null`. `create` keeps generating the next `\"l\" + nextId` (incrementing every time) until it finds one that `live` says is free. `listByUser` filters the map's values in insertion order.",
+  "Level 3: add `expiresAt: number | null` to Link and change only `live` to require `expiresAt === null || ts < expiresAt`. When a code is taken again, `map.delete(code)` before `map.set` so it moves to the end of the insertion order.",
+  "Level 4: a `clicks` field on Link, plus a separate `Map<user, number>` for lifetime clicks (created with 0 on a user's first link). Rank with `.sort((a, b) => b.clicks - a.clicks || (a.code < b.code ? -1 : 1))` then `.slice(0, k)`.",
+]
+
+[[resources]]
+title = "MDN: Map"
+url = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map"
+note = "Insertion-order iteration, and why delete-then-set moves a key to the end."
+
+[[resources]]
+title = "MDN: Array.prototype.sort"
+url = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort"
+note = "Comparator functions, and the guarantee that sort is stable."
+
+[predict]
+question = "A `Map` holds keys a, b, c. You call `map.set(\"a\", newValue)`. In what order does `[...map.keys()]` come out?"
+choices = ["b, c, a", "a, b, c", "It depends on the engine"]
+answer = 1
+why = "Setting an existing key updates the value in place and keeps its original position. To move it to the end, `delete` it first and then `set`, which is what level 3 needs when an expired code is taken again."
+
+[followup]
+question = "Level 5 arrives: 'clicks are counted per day, and topLinks takes a date range'. What in your design changes, and what doesn't?"
+answer = "Replace the `clicks: number` field with a list (or per-day Map) of click timestamps and compute counts in a range; `resolve` appends instead of incrementing. `live`, the namespace, aliases and expiry don't change, and `topLinks` keeps its comparator, just fed a range count. If clicks were spread over several maps or counted inline in multiple methods, you'd be editing all of them."

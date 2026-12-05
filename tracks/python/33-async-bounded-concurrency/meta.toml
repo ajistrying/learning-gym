@@ -1,4 +1,5 @@
 title = "asyncio: bounded concurrency with timeouts and retries"
+minutes = 40
 concepts = ["asyncio", "TaskGroup", "Semaphore", "asyncio.timeout", "retry with exponential backoff", "transient vs permanent errors", "injected sleep"]
 hints = [
     "Write fetch_with_retry first: a `for attempt in range(retries + 1)` loop with try/except around the fetch. Return on success; on a retryable error either re-raise (last attempt) or sleep and loop.",

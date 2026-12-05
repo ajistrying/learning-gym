@@ -1,4 +1,5 @@
 title = "State, nodes and edges"
+minutes = 30
 concepts = ["StateGraph", "TypedDict state", "nodes return partial updates", "add_edge", "START/END", "compile"]
 hints = [
   "Write and test the three node functions first, without any graph: each takes the state dict and returns a dict with exactly one key. The graph only decides the order they run in.",

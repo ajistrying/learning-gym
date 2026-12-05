@@ -1,4 +1,5 @@
 title = "Combinations that hit a target"
+minutes = 25
 concepts = ["backtracking with reuse", "start index to avoid reorderings", "pruning on sorted input"]
 pattern = "DFS / backtracking"
 hints = [

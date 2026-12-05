@@ -1,4 +1,5 @@
 title = "Kata: callbacks to async/await"
+minutes = 30
 concepts = ["promises", "async/await", "Promise.all", "promisify", "variadic tuple types", "concurrency limiting"]
 hints = [
   "Do `promisify` first: `return (...args) => new Promise((resolve, reject) => fn(...args, (err, value) => ...))`. The callback's `value` is optional, so you'll need one `as T` when resolving; that's the weakness of callback types the promise is fixing.",

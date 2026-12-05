@@ -1,4 +1,5 @@
 title = "Ports and adapters (hexagonal architecture)"
+minutes = 40
 concepts = ["ports and adapters", "hexagonal architecture", "dependency rule", "fakes", "contract tests", "composition root"]
 hints = [
     "List what the legacy function touches outside pure Python: the database (find, insert), the output (print), the id source (uuid). Each becomes a constructor argument of SignUp, typed by a Protocol.",

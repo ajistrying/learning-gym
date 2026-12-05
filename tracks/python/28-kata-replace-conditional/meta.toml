@@ -1,4 +1,5 @@
 title = "Refactoring kata: replace conditional with polymorphism"
+minutes = 30
 concepts = ["replace conditional with polymorphism", "type code", "strategy", "registry", "open/closed principle", "Protocol"]
 hints = [
     "Read the three functions column by column instead of row by row: everything under `plan == \"pro\"` belongs to one class.",

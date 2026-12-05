@@ -1,4 +1,5 @@
 title = "Order pipeline, part 2: a pricing rules engine"
+minutes = 45
 concepts = ["strategy pattern", "closures as configuration", "open/closed principle", "composite rules", "fail fast on config", "Decimal percentages"]
 hints = [
     "Each factory is two steps: validate and normalise its arguments, then define and return an inner `def rule(order): ...`. A shared `_check_pct(pct)` that returns Decimal(pct) / 100 keeps the validation in one place.",

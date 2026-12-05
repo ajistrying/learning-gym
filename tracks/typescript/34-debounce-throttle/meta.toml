@@ -1,0 +1,32 @@
+title = "Debounce and throttle"
+minutes = 25
+concepts = ["closures", "setTimeout/clearTimeout", "leading and trailing edges", "fake timers", "Object.assign for function properties"]
+hints = [
+  "Each wrapper needs two closure variables: `let timer: ReturnType<typeof setTimeout> | undefined` and `let pending: A | undefined` (the latest arguments not delivered yet). `timer === undefined` means 'no burst / window in progress'.",
+  "Debounce: on each call, if there's no timer and `leading`, call `fn` now, otherwise store the args in `pending`. Then always `clearTimeout(timer)` and start a fresh timer whose callback clears `timer`, takes `pending`, and calls `fn` with it only if `trailing` and it's set.",
+  "Throttle: if a timer is running, just store the args. Otherwise call `fn` now (if `leading`, else store the args) and open a window: `setTimeout` that clears `timer`, and if `trailing && pending` calls `fn(...pending)` and opens another window. `cancel` = `clearTimeout` + reset both variables; attach it with `Object.assign(wrapper, { cancel })`.",
+]
+
+[[resources]]
+title = "Node.js docs: test runner, mocking timers"
+url = "https://nodejs.org/api/test.html#timers"
+note = "mock.timers.enable / tick: how the tests control time."
+
+[[resources]]
+title = "MDN: setTimeout()"
+url = "https://developer.mozilla.org/en-US/docs/Web/API/Window/setTimeout"
+
+[[resources]]
+title = "CSS-Tricks: Debouncing and Throttling Explained Through Examples"
+url = "https://css-tricks.com/debouncing-throttling-explained-examples/"
+note = "Visual timelines of leading/trailing edges."
+
+[predict]
+question = "A debounced function (wait 100ms, default options) is called at t=0, 50, 120 and 400. When does `fn` run?"
+choices = ["At 100 and 500", "At 220 and 500", "At 0, 120 and 400", "Only at 500"]
+answer = 1
+why = "Each call restarts the 100ms timer: 0 -> 100, 50 -> 150, 120 -> 220 (no call before it fires, so fn runs at 220). The call at 400 starts a new burst that fires at 500."
+
+[followup]
+question = "Your search box debounces requests by 300ms, but responses can still arrive out of order and show stale results. Why doesn't debounce fix that, and what does?"
+answer = "Debounce only reduces how many requests start; it says nothing about the order they finish. Fix it on the response side: abort the previous request with an AbortController when a new one starts, or tag each request with an increasing id and ignore responses that aren't for the latest id."

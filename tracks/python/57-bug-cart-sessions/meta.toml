@@ -1,0 +1,28 @@
+title = "Bug hunt: carts leaking between sessions"
+minutes = 20
+concepts = ["debugging", "reading unfamiliar code", "object state and initialisation"]
+hints = [
+  "Two different `Cart` objects are showing the same data. Look at where a cart's `items` list and its coupon list come from: `Cart.__init__` and the top of the class body.",
+  "Ask, for each list: how many list objects exist? One per cart, or one for the whole program? Remember when a function's default values and a class body's attributes are evaluated.",
+  "The `items=[]` default is created once, when `def` runs, so every cart built without `items` appends to that same list. `applied_coupons` lives on the class, so `.append` mutates one list every instance shares. Use a `None` default and create the lists per instance inside `__init__`.",
+]
+
+[[resources]]
+title = "Python FAQ: Why are default values shared between objects?"
+url = "https://docs.python.org/3/faq/programming.html#why-are-default-values-shared-between-objects"
+note = "The mutable-default-argument gotcha and the `None` idiom."
+
+[[resources]]
+title = "Python tutorial: Class and instance variables"
+url = "https://docs.python.org/3/tutorial/classes.html#class-and-instance-variables"
+note = "The `tricks` example is exactly the coupon list bug."
+
+[predict]
+question = "def f(x, acc=[]): acc.append(x); return acc. What does f(1); f(2) return on the second call?"
+choices = ["[2]", "[1, 2]", "TypeError: mutable default", "[[1], 2]"]
+answer = 1
+why = "The default list is built once, when `def` executes, and stored on the function. Each call without `acc` reuses and mutates that same list."
+
+[followup]
+question = "What test or lint rule would have caught this before production?"
+answer = "Linters flag both: flake8-bugbear B006 / Ruff B006 (mutable default argument) and Ruff RUF012 (mutable class attribute without ClassVar). A test that creates two carts in the same process and checks they are independent catches it too; a test that only ever builds one object never will, which is why it slipped through. Using a `@dataclass` with `field(default_factory=list)` makes the safe version the default."

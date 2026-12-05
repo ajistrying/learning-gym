@@ -1,4 +1,5 @@
 title = "Smell kata: break up a god class"
+minutes = 30
 concepts = ["single responsibility", "god class", "cohesion", "refactoring under tests", "value objects"]
 hints = [
   "List the four reasons `SalesManager` changes (CSV format, statistics, report layout, storage). Each becomes its own function, and a frozen `Sale` dataclass replaces the row dicts that flow between them.",

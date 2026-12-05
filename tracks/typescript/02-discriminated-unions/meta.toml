@@ -1,4 +1,5 @@
 title = "Discriminated unions and exhaustive switches"
+minutes = 20
 concepts = ["discriminated (tagged) unions", "literal types", "exhaustiveness checking with never", "illegal states unrepresentable"]
 hints = [
   "Write one object type per status and join them with `|`. Each member gets its own literal `status` and only the fields that status needs.",

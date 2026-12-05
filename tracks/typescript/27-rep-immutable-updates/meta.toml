@@ -1,0 +1,31 @@
+title = "Rep: mutation to immutable updates"
+minutes = 20
+concepts = ["shared mutable state", "immutable updates", "spread", "map/filter", "readonly arrays", "structural sharing"]
+hints = [
+  "Start with the types: add `readonly` to every field and make `lines: readonly Line[]`. tsc will now flag each in-place mutation for you.",
+  "Fix each flagged line with the table in the lesson. `emptyCart` returns a new literal each time. For addItem, decide with `.some(...)` whether the sku exists, then either `map` the matching line to `{ ...l, qty: l.qty + qty }` or append with `[...cart.lines, { ...item, qty }]`.",
+  "Wrap each new lines array as `{ ...cart, lines }`. setQuantity: `qty <= 0` -> `removeItem(cart, sku)`, else map the matching line to `{ ...l, qty }`. totalCents can stay as is or become a `reduce`.",
+]
+
+[[resources]]
+title = "MDN: Spread syntax"
+url = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Spread_syntax"
+
+[[resources]]
+title = "TypeScript Handbook: Object Types (readonly properties and ReadonlyArray)"
+url = "https://www.typescriptlang.org/docs/handbook/2/objects.html"
+
+[[resources]]
+title = "Martin Fowler: Value Object"
+url = "https://martinfowler.com/bliki/ValueObject.html"
+note = "Why values you never mutate are safe to share."
+
+[predict]
+question = "`const next = { ...cart, coupon: 'X' }`. Is `next.lines === cart.lines`?"
+choices = ["No, spread deep-copies", "Yes, spread is shallow: nested objects are shared", "Only if lines is empty"]
+answer = 1
+why = "Spread copies only the top level. That's fine (and efficient) as long as nobody mutates the shared parts, which is exactly what the readonly types enforce."
+
+[followup]
+question = "`readonly` disappears at runtime. Why is it still worth adding?"
+answer = "It turns every accidental mutation in your own code into a compile error, at the line where it happens, for free. Runtime freezing costs time and only fails when the line runs. The usual combination is readonly types everywhere plus, if needed, freezing at trust boundaries or in tests."

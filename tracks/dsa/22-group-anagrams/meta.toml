@@ -1,4 +1,5 @@
 title = "Group anagrams"
+minutes = 25
 concepts = ["canonical key", "hash map of lists", "grouping", "sorted signature vs letter counts"]
 pattern = "prefix sums + hashing"
 hints = [

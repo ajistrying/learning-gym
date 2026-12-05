@@ -1,0 +1,30 @@
+title = "Rep: extract a generic helper"
+minutes = 20
+concepts = ["duplicate code", "extract function", "generics", "higher-order functions"]
+hints = [
+  "Diff the three functions in your head: the only differences are the key (`o.customer`, `o.product`, `o.region`) and the amount added. Those become the two callback parameters.",
+  "Copy one body into `topBy<T>`, replace `o.customer` with `keyOf(item)` and the amount with `valueOf(item)`. Then each old function is `return topBy(orders, (o) => o.product, (o) => o.units, n)`.",
+  "Sellers by number of orders: the value of every order is 1, so `valueOf` is `() => 1`. Pull `(o) => o.units * o.unitPrice` into a named `revenue` function used twice.",
+]
+
+[[resources]]
+title = "Refactoring.Guru: Duplicate Code"
+url = "https://refactoring.guru/smells/duplicate-code"
+
+[[resources]]
+title = "Refactoring.Guru: Extract Method"
+url = "https://refactoring.guru/extract-method"
+
+[[resources]]
+title = "TypeScript Handbook: Generics"
+url = "https://www.typescriptlang.org/docs/handbook/2/generics.html"
+
+[predict]
+question = "In `topBy(orders, (x) => x.region, revenue, 3)`, how does TypeScript know `x` is an Order?"
+choices = ["It doesn't: x is any", "It infers T = Order from `orders`, then types the callback's parameter as T", "You must write topBy<Order>(...)"]
+answer = 1
+why = "T is inferred from the first argument, and callbacks are contextually typed from the parameter's declared type `(item: T) => string`. That's why the type test with `x.country` fails to compile."
+
+[followup]
+question = "When is removing duplication the wrong move?"
+answer = "When the copies only look alike today but encode different rules that will change independently. Merging them creates a helper that grows flags and special cases for each caller. The test: would a change in one copy always be wanted in the others? If yes, extract; if not, tolerate the duplication (the 'rule of three' is a reasonable default)."

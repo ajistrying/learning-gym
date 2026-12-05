@@ -1,4 +1,5 @@
 title = "Kata: flags and strings to unions"
+minutes = 30
 concepts = ["remove flag argument", "replace conditional with polymorphism", "discriminated unions", "characterization tests", "satisfies"]
 hints = [
   "Write the `Shipment` type first and translate each test row by hand to the old arguments: `{ method: \"post\", weightKg: 2, speed: \"express\", zone: \"domestic\" }` was `(2, \"post\", true, false, \"\")`. `zone !== \"domestic\"` is the old `international`.",

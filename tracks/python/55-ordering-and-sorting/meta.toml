@@ -1,0 +1,33 @@
+title = "Ordering: total_ordering, order=True and multi-key sorts"
+minutes = 20
+concepts = ["rich comparisons", "NotImplemented and reflected operations", "functools.total_ordering", "dataclass(order=True)", "field(compare=False)", "stable sort for mixed directions"]
+hints = [
+    "Parse with str.partition('-') and split('.'). Pad the numbers to three. Then write one private method that returns a comparison key tuple, and have __eq__, __lt__ and __hash__ all use it.",
+    "The key (release, pre is None, pre or \"\") puts '1.0.0-rc1' before '1.0.0' because False < True. Decorate the class with @functools.total_ordering so you only write __eq__ and __lt__.",
+    "Ticket: @dataclass(order=True, frozen=True) with `title: str = field(compare=False)`. sort_releases: sort by name first, then sort that result by version with reverse=True. Stability keeps the names in order within each version.",
+]
+
+[[resources]]
+title = "Python docs: functools.total_ordering"
+url = "https://docs.python.org/3/library/functools.html#functools.total_ordering"
+note = "What it fills in, and its cost/caveats."
+
+[[resources]]
+title = "Python docs: Sorting Techniques (stability and complex sorts)"
+url = "https://docs.python.org/3/howto/sorting.html#sort-stability-and-complex-sorts"
+note = "The two-pass trick for mixed ascending/descending keys."
+
+[[resources]]
+title = "Python docs: rich comparison methods (__lt__ and friends)"
+url = "https://docs.python.org/3/reference/datamodel.html#object.__lt__"
+note = "NotImplemented, reflected operands, and why == doesn't imply anything about <=."
+
+[predict]
+question = "`Version('1.0') < 5`: __lt__ returns NotImplemented. What happens?"
+choices = ["The expression is False", "Python tries int's reflected __gt__, which also returns NotImplemented, so it raises TypeError", "It compares str(version) with 5"]
+answer = 1
+why = "NotImplemented tells Python to ask the other operand. When both sides decline an ordering comparison, Python raises TypeError. (For ==, it falls back to identity and returns False.)"
+
+[followup]
+question = "You need releases sorted by downloads descending, then version descending, then name ascending, on a list of a million items. How?"
+answer = "Two stable passes: sort by name ascending, then sort that by the key (r.downloads, r.version) with reverse=True. Both primary keys are descending, so they can share one reversed tuple key, and stability keeps names A to Z within ties. Negation (-r.downloads) only works for numbers, so it can't handle the version. Timsort is O(n log n) per pass and fast on partially ordered data."

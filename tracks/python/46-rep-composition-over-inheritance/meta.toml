@@ -1,0 +1,33 @@
+title = "Refactoring rep: deep inheritance to composition"
+minutes = 25
+concepts = ["composition over inheritance", "replace inheritance with delegation", "combinatorial explosion", "decorator pattern", "functions as parts"]
+hints = [
+    "Two axes are tangled in the class names: the format (plain/html) and the add-ons (footer/tracking). Write each leaf as a plain function: `plain(article)`, `html(article)`, `footer(text, article)`, `tracking(text, article)`.",
+    "`Exporter` can be a frozen dataclass with `format` and `extras: tuple = ()`; `render` calls `self.format(article)` and then threads the text through each extra in a loop.",
+    "`fmt, *extras = variant.split(\"+\")` then `Exporter(FORMATS[fmt], tuple(EXTRAS[e] for e in extras))`. The KeyError for unknown names comes for free. Delete the subclasses, then `draft` is one function.",
+]
+
+[[resources]]
+title = "Refactoring.Guru: Replace Inheritance with Delegation"
+url = "https://refactoring.guru/replace-inheritance-with-delegation"
+note = "The core move: hold the behaviour in a field instead of a parent class."
+
+[[resources]]
+title = "Refactoring catalog (Fowler): Replace Subclass with Delegate"
+url = "https://refactoring.com/catalog/replaceSubclassWithDelegate.html"
+note = "The 2nd-edition name, with the 'inheritance is one axis' argument."
+
+[[resources]]
+title = "Refactoring.Guru: Decorator pattern"
+url = "https://refactoring.guru/design-patterns/decorator"
+note = "The class-based version of stacking extras; compare with the functions used here."
+
+[predict]
+question = "With the stub's design, how many new classes does a 'draft' banner for every existing variant need?"
+choices = ["1", "2", "5", "0"]
+answer = 2
+why = "One draft class per existing variant (plain, html, html+footer, html+footer+tracking, plain+footer). Each new add-on multiplies the hierarchy; with composition it's one function and one dict entry."
+
+[followup]
+question = "When is inheritance still the right tool?"
+answer = "When there is a genuine is-a relationship along a single axis and subclasses honour the parent's contract (Liskov), or when a framework expects it (e.g. Exception subclasses, unittest.TestCase). Shallow, one-axis hierarchies are fine; trouble starts when a second axis gets encoded in subclass names."

@@ -1,0 +1,28 @@
+title = "Leveled: hotel booking, upgrades and waitlist"
+minutes = 85
+concepts = ["leveled interview problem", "half-open interval overlap", "multi-key sorting", "single point of decision", "waitlist promotion", "discriminated union state"]
+hints = [
+  "Level 1: two Maps (rooms, bookings) and a booking counter. The overlap test for half-open ranges is `a.checkIn < b.checkOut && b.checkIn < a.checkOut`; put it in a private `isFree(roomId, checkIn, checkOut)` helper. Cancelling can simply delete from the bookings Map.",
+  "Level 2: `availableRooms` is filter (type, isFree) then sort by `a.price - b.price || idCompare`. `bookAny` takes element [0] of that list. For `guestBookings`, `Array.prototype.sort` is stable, so sorting creation-ordered bookings by check-in alone keeps ties in booking order.",
+  "Level 3: in `bookAny`, build the list of types to try: `[type]` if it's not in the tiers, else `tiers.slice(tiers.indexOf(type))`. Give `isFree` an optional `ignoreId` so `modify` can check the new dates against every booking except itself.",
+  "Level 4: store entries in an array with a `status` union. A private `promote()` loops over entries, calls `bookAny` for each waiting one and records the booking id; call it at the end of cancel, modify, addRoom and joinWaitlist. The position is the index among `entries.filter(waiting)` plus one.",
+]
+
+[[resources]]
+title = "MDN: Array.prototype.sort (stability, comparators)"
+url = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort"
+
+[[resources]]
+title = "TypeScript Handbook: Discriminated unions"
+url = "https://www.typescriptlang.org/docs/handbook/2/narrowing.html#discriminated-unions"
+note = "For the waitlist entry status and an exhaustive switch."
+
+[predict]
+question = "Booking A covers [3, 6) and booking B covers [6, 8) in the same room. Using `a.checkIn < b.checkOut && b.checkIn < a.checkOut`, do they overlap?"
+choices = ["Yes: both include day 6", "No: A's last night is day 5, so B can start on day 6", "Only if they're for different guests"]
+answer = 1
+why = "With half-open ranges `6 < 6` is false, so the test says no overlap. Half-open ranges make back-to-back stays and adjacent intervals compose without off-by-one fixes, which is why calendars, slices and `range()` all use them."
+
+[followup]
+question = "A new requirement: 'VIP guests jump the waitlist'. Where does the change go in your design?"
+answer = "Only in the order `promote()` walks the entries: sort waiting entries by (isVip desc, join order) before the loop, and compute positions with the same ordering. `bookAny`, `isFree` and the upgrade rules don't change. If promotion logic were duplicated in `cancel` and `modify`, you'd have to change it in each place and keep them consistent."

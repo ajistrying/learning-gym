@@ -1,0 +1,31 @@
+title = "Bug hunt: the stock cache that's always empty"
+minutes = 20
+concepts = ["debugging", "async/await", "promises", "concurrency"]
+hints = [
+  "All three symptoms are about timing: a method resolves before the work it started is done. In each async method, find the promises that are created and ask who awaits them.",
+  "`forEach` ignores what its callback returns, even a promise. An array of promises is an array of objects, and every object is truthy. And calling an async function without `await` starts it but doesn't wait for it.",
+  "`refresh` must wait for all fetches (map to promises, then `Promise.all`, or a `for...of` loop with `await`). `allAvailable` must await `Promise.all(checks)` before `.every`. `close` must `await` the flush.",
+]
+
+[[resources]]
+title = "MDN: Promise.all()"
+url = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all"
+
+[[resources]]
+title = "MDN: Array.prototype.forEach()"
+url = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/forEach"
+note = "Its description warns that forEach expects a synchronous function and does not wait for promises."
+
+[[resources]]
+title = "typescript-eslint: no-floating-promises"
+url = "https://typescript-eslint.io/rules/no-floating-promises/"
+
+[predict]
+question = "`async function f() { [1, 2].forEach(async (n) => { await sleep(10); log(n) }); log(\"done\") }`. What is logged first?"
+choices = ["1", "done", "Nothing: it throws"]
+answer = 1
+why = "forEach calls each async callback, which runs until its first `await` and then returns a promise that forEach throws away. `f` carries on and logs \"done\"; 1 and 2 arrive about 10ms later."
+
+[followup]
+question = "Which lint rules or tests would have caught these bugs?"
+answer = "typescript-eslint `no-floating-promises` flags the un-awaited `this.#flush()`, and `no-misused-promises` (checksVoidReturn) flags an async callback passed where a void-returning function is expected, like forEach's. `checks.every(Boolean)` slips past most linters (`no-misused-promises` checksConditionals only covers `if (promise)`-style conditions), so a test with a sold-out item is what catches it. Tests need a fake with real latency (even 5ms) so a too-early return shows up; a fake that does its work before its first `await` would hide the un-awaited flush."

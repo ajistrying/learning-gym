@@ -1,0 +1,28 @@
+title = "Refactoring rep: shotgun surgery to one home per concept"
+minutes = 20
+concepts = ["shotgun surgery", "move field", "registry", "data over conditionals", "cohesion"]
+hints = [
+    "Write down what changes when a market launches: symbol, VAT rate, support email, and whether it uses a decimal comma. Those four are the `Market` fields.",
+    "Fill `MARKETS = {\"us\": Market(\"$\", 0, \"help@shop.com\"), ...}` from the old tables, then make each function start with `MARKETS[market]` (that also keeps the KeyError for unknown markets).",
+    "The `if market == \"de\"` in `format_price` becomes `if m.decimal_comma:`. Delete the old dicts, and Ireland is one more line in `MARKETS`.",
+]
+
+[[resources]]
+title = "Refactoring.Guru: Shotgun Surgery"
+url = "https://refactoring.guru/smells/shotgun-surgery"
+note = "The smell and its cure: Move Method / Move Field into one class."
+
+[[resources]]
+title = "Refactoring.Guru: Move Field"
+url = "https://refactoring.guru/move-field"
+note = "The step you repeat for each scattered fact."
+
+[predict]
+question = "Which change is shotgun surgery in this file?"
+choices = ["Changing the US support email", "Adding a new market", "Fixing a typo in checkout_summary"]
+answer = 1
+why = "One email is one edit. A new market touches three dicts and two if-ladders, because the concept 'market' has no single home. That is the signature of shotgun surgery."
+
+[followup]
+question = "Shotgun surgery and divergent change are often described as opposites. What is divergent change?"
+answer = "One module changes for many unrelated reasons (e.g. a class edited for tax rules, email templates and DB schema). Shotgun surgery is one reason causing edits in many modules. Both say the boundaries are drawn wrong: aim for one reason to change per module and one module per reason."

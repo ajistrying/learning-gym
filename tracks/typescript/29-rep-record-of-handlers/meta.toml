@@ -1,0 +1,30 @@
+title = "Rep: switch on type to a record of handlers"
+minutes = 25
+concepts = ["replace conditional with polymorphism", "switch statements smell", "shotgun surgery", "mapped types", "Extract", "discriminated unions"]
+hints = [
+  "Define `type Kind = Resource[\"kind\"]` and `interface Handler<R> { cost(r: R): number; describe(r: R): string; label: string }`. Then build `handlers` with one entry per kind by moving each `case` body into it.",
+  "Type the table as `{ [K in Kind]: Handler<Extract<Resource, { kind: K }>> }` so each entry's `r` is narrowed. For dispatch: `const handlerFor = (r: Resource): Handler<Resource> => handlers[r.kind]` compiles because method parameters are bivariant.",
+  "`monthlyCost = (r: Resource) => handlerFor(r).cost(r)`, and the same for describe and label. Then add the cdn variant to the union and let tsc show you the one missing table entry.",
+]
+
+[[resources]]
+title = "Refactoring.Guru: Replace Conditional with Polymorphism"
+url = "https://refactoring.guru/replace-conditional-with-polymorphism"
+
+[[resources]]
+title = "Refactoring.Guru: Switch Statements"
+url = "https://refactoring.guru/smells/switch-statements"
+
+[[resources]]
+title = "TypeScript Handbook: Mapped Types"
+url = "https://www.typescriptlang.org/docs/handbook/2/mapped-types.html"
+
+[predict]
+question = "You add the cdn variant to `Resource` in the legacy code. Which function silently gives a wrong answer instead of failing to compile?"
+choices = ["monthlyCost", "describe", "label"]
+answer = 2
+why = "The two switches have no default and a declared return type, so a missing case fails to compile ('function lacks ending return statement'). `label`'s `if` chain ends in a fallback `return \"storage\"`, which happily covers cdn with the wrong label."
+
+[followup]
+question = "When would you keep the switch instead of a handler table?"
+answer = "When there are only one or two operations over the variants, or when new operations get added more often than new variants. A table groups code by variant (easy to add a kind, harder to add an operation); a switch per function groups code by operation (the reverse). This is the expression problem: pick the axis that changes more."

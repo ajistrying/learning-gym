@@ -1,4 +1,5 @@
 title = "Shortest stretch reaching a target sum"
+minutes = 25
 concepts = ["sliding window", "shrink while valid", "positive numbers", "minimum window"]
 pattern = "sliding window"
 hints = [

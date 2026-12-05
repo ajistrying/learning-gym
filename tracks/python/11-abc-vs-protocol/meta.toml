@@ -1,4 +1,5 @@
 title = "ABCs vs Protocols"
+minutes = 20
 concepts = ["abc.ABC", "@abstractmethod", "template method", "Protocol", "nominal vs structural"]
 hints = [
   "Both exporters repeat the same empty-check and trailing newline; only the middle step (turning rows into text) differs. That shared algorithm belongs on a base class, with the varying step left abstract.",

@@ -1,0 +1,32 @@
+title = "Bug hunt: the audit that agrees with everything"
+minutes = 25
+concepts = ["debugging", "reading unfamiliar code", "copies and mutation"]
+hints = [
+  "Look at every place the internal `_stock` structure is handed out or taken in (`snapshot`, `restore`), and at the loops in `purge_empty`. The data is two levels deep: sku -> {location: qty}.",
+  "After `snap = inv.snapshot()`, check `snap['bolt'] is inv._stock['bolt']`. What does `dict(x)` copy, and what does it share? For the purge crash: what is Python protecting you from when it raises while you `del` from the dict you are looping over?",
+  "`dict(...)` is a shallow copy: a new outer dict whose values are the *same* inner dicts, so shipments mutate the snapshot too (and after `restore`, live activity mutates the caller's snapshot). Copy both levels (`copy.deepcopy` or a nested comprehension) in both directions. In `purge_empty`, iterate over a copy of the items (e.g. `list(d.items())`) while deleting from the original.",
+]
+
+[[resources]]
+title = "Python docs: copy (shallow and deep copy operations)"
+url = "https://docs.python.org/3/library/copy.html"
+note = "The difference between a shallow and a deep copy of compound objects."
+
+[[resources]]
+title = "Python FAQ: How do I copy an object in Python?"
+url = "https://docs.python.org/3/faq/programming.html#how-do-i-copy-an-object-in-python"
+
+[[resources]]
+title = "Python docs: dictionary view objects"
+url = "https://docs.python.org/3/library/stdtypes.html#dictionary-view-objects"
+note = "Iterating views while adding or deleting entries may raise a RuntimeError or skip entries."
+
+[predict]
+question = "a = {'x': {'n': 1}}; b = dict(a); b['x']['n'] = 2; b['y'] = {}. What is a now?"
+choices = ["{'x': {'n': 1}}", "{'x': {'n': 2}}", "{'x': {'n': 2}, 'y': {}}", "{'x': {'n': 1}, 'y': {}}"]
+answer = 1
+why = "dict(a) builds a new outer dict, so adding key 'y' to b doesn't touch a. But b['x'] is the same inner dict object as a['x'], so changing it is visible through both."
+
+[followup]
+question = "What test or practice would have caught these?"
+answer = "A test that takes a snapshot, mutates the live object, and asserts the snapshot didn't move (and the reverse after restore). Testing only 'snapshot equals current state right now' passes with any copy, even no copy. The purge crash needs a test with something to purge, which this code never had. Practice: return immutable data across boundaries (tuples, frozen dataclasses, MappingProxyType) or deep-copy at the boundary, and never mutate a collection while iterating it: build a list of keys to delete first, or rebuild the dict with a comprehension."

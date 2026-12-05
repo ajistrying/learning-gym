@@ -1,4 +1,5 @@
 title = "Binary search and its variants"
+minutes = 25
 concepts = ["halving the search space", "loop invariant", "lower bound", "first/last occurrence", "rotated array"]
 pattern = "binary search"
 hints = [

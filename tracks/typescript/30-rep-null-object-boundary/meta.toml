@@ -1,0 +1,30 @@
+title = "Rep: null checks to a boundary parse"
+minutes = 20
+concepts = ["introduce null object", "parse at the boundary", "optional chaining", "nullish coalescing", "unknown"]
+hints = [
+  "Start from the types: `Profile` with four required strings and a `GUEST` constant. Change the four view functions to take a `Profile`; they become one-liners (locationLine keeps its city/country rule, using `=== \"\"`).",
+  "In `parseProfile(raw: unknown)`, return `GUEST` unless `typeof raw === \"object\" && raw !== null`. Then read nested fields defensively, e.g. a tiny helper `text(v: unknown) => typeof v === \"string\" ? v : \"\"` and `(raw as Record<string, unknown>).avatar`.",
+  "name = name || email local part (`email.split(\"@\")[0]`) || \"Guest\"; avatarUrl = url || default; city and country default to \"\". Use `||` here on purpose: an empty name should fall back too.",
+]
+
+[[resources]]
+title = "Refactoring.Guru: Introduce Null Object"
+url = "https://refactoring.guru/introduce-null-object"
+
+[[resources]]
+title = "MDN: Optional chaining (?.)"
+url = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Optional_chaining"
+
+[[resources]]
+title = "MDN: Nullish coalescing (??)"
+url = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Nullish_coalescing"
+
+[predict]
+question = "`const name = raw.name ?? \"Guest\"` with `raw.name === \"\"`. What is `name`?"
+choices = ["\"Guest\"", "\"\"", "undefined"]
+answer = 1
+why = "`??` only falls back on null and undefined; an empty string is kept. The legacy code used truthiness (`u.name && ...`), so an empty name showed 'Guest': to keep that behaviour, `||` is the right operator here."
+
+[followup]
+question = "When is a Null Object the wrong choice?"
+answer = "When 'absent' must be handled differently by callers, not just rendered: e.g. a missing payment method must block checkout, not silently act as a zero-limit card. A null object hides absence; that's great for display defaults and no-op collaborators (a silent logger), dangerous when absence is a decision someone has to make. Then keep it explicit in the type (`Profile | null`, or a Result) so the compiler forces the check."

@@ -1,4 +1,5 @@
 title = "Composition over inheritance"
+minutes = 20
 concepts = ["composition", "inheritance explosion", "has-a vs is-a", "functions as building blocks"]
 hints = [
   "Look at the subclass names: each one combines a channel and some formatting. Pull those two axes apart: one object that knows how to deliver, and a list of functions that transform the text.",

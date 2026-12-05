@@ -1,4 +1,5 @@
 title = "Subgraphs"
+minutes = 30
 concepts = ["compiled graph as a node", "shared state keys", "different schemas + wrapper node", "encapsulation", "get_graph(xray=True)"]
 hints = [
   "Build the child graph on its own first and make its test pass; a compiled graph is a runnable, so the parent can use it as a node. The only question is how state crosses the boundary: shared key names, or a translating function.",

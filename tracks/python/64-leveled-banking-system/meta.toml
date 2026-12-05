@@ -1,0 +1,33 @@
+title = "Leveled interview: banking system"
+minutes = 85
+concepts = ["progressive spec", "multi-key sorting", "heapq scheduling", "lazy deletion", "temporal property", "bisect", "single write path"]
+hints = [
+  "Level 1: a dict of account id -> a small dataclass (balance, and room for more). Validate everything in `transfer` before mutating anything, so a failure changes nothing.",
+  "Level 2: add an `outgoing` counter to the account and increase it in one private `_withdraw` helper. Rank with `sorted(..., key=lambda kv: (-kv[1].outgoing, kv[0]))` and slice `[:n]`.",
+  "Level 3: a heap of `(due, sequence, payment_id)` plus a dict of payment id -> payment (account, amount, pending flag). Every public method starts with `self._process(timestamp)`, which pops while `heap[0][0] <= timestamp`, skips non-pending entries, and withdraws only if the balance covers it. Cancel just flips the flag.",
+  "Level 4: record `(time, balance)` in a per-id history every time a balance changes (create, deposit, both sides of a transfer, payments at their due time, merge) and `None` when the merged-away account disappears. `bisect_right(times, time_at) - 1` gives the entry in force; -1 means it didn't exist yet. On merge, reassign pending payments by changing their account id.",
+]
+
+[[resources]]
+title = "Python docs: heapq (priority queue implementation notes)"
+url = "https://docs.python.org/3/library/heapq.html#priority-queue-implementation-notes"
+note = "Tuples with a sequence number for stable ties, and marking entries removed instead of deleting them."
+
+[[resources]]
+title = "Martin Fowler: Temporal Property"
+url = "https://martinfowler.com/eaaDev/TemporalProperty.html"
+note = "The pattern behind get_balance at a past time."
+
+[[resources]]
+title = "Python docs: bisect"
+url = "https://docs.python.org/3/library/bisect.html"
+
+[predict]
+question = "Account a has 100. A payment of 70 is due at t=5. At t=5 you call transfer(5, 'a', 'b', 50). What happens?"
+choices = ["The transfer succeeds (returns 50), then the payment is skipped", "The payment runs first (a=30), so the transfer returns None", "Both succeed and a goes to -20"]
+answer = 1
+why = "Due payments are processed at the start of every call, before the call's own work, including payments due at exactly the call's timestamp. So the payment takes a to 30 and the 50 transfer fails for insufficient funds."
+
+[followup]
+question = "A new level 5 asks for 'top spenders within a time window [t1, t2)'. Which level-1/2 decision helps or hurts, and what would you change?"
+answer = "A running `outgoing` total can't answer windowed questions. If every withdrawal already flows through one `_withdraw` helper, add an append-only list of (timestamp, account, amount) there and sum the slice found with bisect (or keep per-account prefix sums for O(log n) per account). If withdrawals were scattered across transfer, payments and merge, you'd have to find and change each one."

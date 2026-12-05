@@ -1,4 +1,5 @@
 title = "Iterators and generators: lazy pipelines"
+minutes = 20
 concepts = ["iterator protocol", "yield", "generator expressions", "laziness", "itertools"]
 hints = [
   "The tests feed `itertools.count()` (an infinite stream), so no stage may build a list of its whole input. Each stage takes an iterable, handles one item, hands it on, and waits.",

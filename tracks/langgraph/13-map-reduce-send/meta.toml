@@ -1,4 +1,5 @@
 title = "Map-reduce with Send"
+minutes = 30
 concepts = ["Send", "dynamic fan-out", "per-branch input", "reducer as fan-in", "parallel super-step"]
 hints = [
   "The number of workers is only known after `split` runs, so you can't draw the branches with static edges. A routing function that returns a list of `Send` objects creates one task per item, each with its own private input.",

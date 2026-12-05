@@ -1,4 +1,5 @@
 title = "Design interview: plugin system and command dispatcher"
+minutes = 45
 concepts = ["registry pattern", "class decorators", "Protocol", "dependency injection by signature", "open/closed principle", "inspect.signature"]
 hints = [
   "Split it in two: a `Registry` that only maps names to classes (filled by a decorator), and a `Dispatcher` that holds services, parses a line, looks up the class, builds it, and calls `run`. Neither knows any concrete command.",

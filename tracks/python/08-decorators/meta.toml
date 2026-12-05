@@ -1,4 +1,5 @@
 title = "Decorators: wrap behaviour without touching it"
+minutes = 20
 concepts = ["higher-order functions", "closures", "functools.wraps", "decorator factories", "*args/**kwargs"]
 hints = [
   "`count_calls` already counts; the test fails because the wrapper hides the original function's `__name__`, `__doc__` and `__wrapped__`. `retry` and `timed` take arguments, so they are decorator factories: a function that returns a decorator that returns a wrapper.",

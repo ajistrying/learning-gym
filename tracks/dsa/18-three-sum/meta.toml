@@ -1,4 +1,5 @@
 title = "Triplets that sum to zero"
+minutes = 25
 concepts = ["sort first", "fix one, two-pointer the rest", "skipping duplicates", "O(n^2)"]
 pattern = "two pointers"
 hints = [

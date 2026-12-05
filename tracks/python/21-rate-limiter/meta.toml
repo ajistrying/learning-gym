@@ -1,4 +1,5 @@
 title = "Design interview: rate limiter"
+minutes = 45
 concepts = ["token bucket", "sliding-window log", "Protocol", "injected clock", "per-key state", "boundary conditions"]
 hints = [
   "Both limiters keep per-key state in a dict and read the injected clock once per `allow` call. No timers and no sleeping: everything is computed from 'now' and what you stored last time.",

@@ -1,4 +1,5 @@
 title = "A typed event emitter"
+minutes = 25
 concepts = ["observer pattern", "keyof", "indexed access types", "generic methods", "event maps"]
 hints = [
   "Every method needs to link the event *name* to its *payload*. Give the method its own type parameter `K extends keyof Events` and use `Events[K]` wherever the payload appears.",

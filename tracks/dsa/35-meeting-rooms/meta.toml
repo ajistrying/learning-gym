@@ -1,4 +1,5 @@
 title = "How many meeting rooms?"
+minutes = 25
 concepts = ["half-open intervals", "sweep line", "min-heap of end times", "maximum overlap"]
 pattern = "intervals"
 hints = [

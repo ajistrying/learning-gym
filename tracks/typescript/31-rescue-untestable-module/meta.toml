@@ -1,0 +1,32 @@
+title = "Legacy rescue: an untestable module"
+minutes = 45
+concepts = ["seams", "characterization tests", "ports and adapters", "factory with closure state", "composition root", "parsing at the boundary"]
+hints = [
+  "Don't touch the legacy functions yet. Implement `createPriceWatcher` first by copying `checkPrices`' loop into it: move `watches`, `priceCache` and `lastAlertAt` inside the factory, and replace `Date.now()` with `clock.now()`, the API call with `prices.priceCents(id)`, and the `console.log` with `await notifier.send(email, message)`.",
+  "`httpPriceSource` returns `{ async priceCents(id) { ... } }` with the body of the old `PriceApi.getPriceCents`, calling `fetchFn` instead of `fetch`. Replace `body: any` with a check: `typeof body === \"object\" && body !== null && \"priceCents\" in body`, then `Number.isInteger`.",
+  "Now replace the legacy code with wiring: a `systemClock` (`now: () => Date.now()`), a `consoleNotifier` that logs `[price-watch] ALERT ${email}: ${message}`, `const createDefault = () => createPriceWatcher({ prices: httpPriceSource(API_BASE), ... })`, `let defaultWatcher = createDefault()`, and `addWatch`/`checkPrices`/`_resetForTests` delegating to it. Delete `PriceApi` and the module-level Maps.",
+]
+
+[[resources]]
+title = "Martin Fowler: Legacy Seam"
+url = "https://martinfowler.com/bliki/LegacySeam.html"
+note = "Feathers' definition of a seam and why it unlocks testing."
+
+[[resources]]
+title = "Node.js docs: test runner, mocking"
+url = "https://nodejs.org/api/test.html#mocking"
+note = "mock.method and mock.timers: how the characterization tests patch globals."
+
+[[resources]]
+title = "Martin Fowler: Dependency Injection (constructor injection)"
+url = "https://martinfowler.com/articles/injection.html"
+
+[predict]
+question = "A module does `const cache = new Map()` at top level. Two test files import it and both run in the same Node process. What happens to `cache`?"
+choices = ["Each import gets a fresh Map", "Both share the one Map: ES modules are evaluated once and cached", "It depends on whether the import uses `.ts`"]
+answer = 1
+why = "A module body runs once per process; every importer gets the same bindings. Module-level state is a process-wide singleton, which is why the legacy code needs `_resetForTests()` and why tests that forget it leak into each other."
+
+[followup]
+question = "After this refactor, how would you make one product's API failure stop aborting the whole check, and why is that now easy to test?"
+answer = "Wrap each `currentPrice` call in try/catch inside `checkPrices`, skip that watch, and report the failure through another port (an injected logger, or return `{ alerts, failed: string[] }`). With a fake `PriceSource` that throws for one id, the test is three lines; before the refactor it needed a patched global fetch that returns 503 for one URL."

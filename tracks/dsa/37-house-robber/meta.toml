@@ -1,4 +1,5 @@
 title = "Best non-adjacent picks"
+minutes = 25
 concepts = ["take or skip", "dp[i] = max(dp[i-1], dp[i-2] + v)", "rolling variables", "circular variant by splitting"]
 pattern = "1D dynamic programming"
 hints = [

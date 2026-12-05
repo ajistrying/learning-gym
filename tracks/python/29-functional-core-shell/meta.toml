@@ -1,4 +1,5 @@
 title = "Functional core, imperative shell"
+minutes = 30
 concepts = ["functional core / imperative shell", "pure functions", "side effects at the edges", "decisions as data", "injected clock"]
 hints = [
     "Go through `main` line by line and mark each one I/O (open, write, print, datetime.now) or logic. Every logic line moves into a core function; every I/O line stays in the shell.",

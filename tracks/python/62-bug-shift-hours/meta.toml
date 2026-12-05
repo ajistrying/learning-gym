@@ -1,0 +1,32 @@
+title = "Bug hunt: night shift paid wrong twice a year"
+minutes = 25
+concepts = ["debugging", "reading unfamiliar code", "dates and time zones"]
+hints = [
+  "Two problems: the hour count in `hours_worked`, and the default `now` in `is_upcoming`. The shift datetimes themselves are fine; check with `s.start.utcoffset()` and `s.end.utcoffset()` on the March shift (they differ).",
+  "Compare `s.end - s.start` with `s.end.astimezone(timezone.utc) - s.start.astimezone(timezone.utc)` in a REPL. Read the datetime docs on subtraction when both operands have the *same* tzinfo. For the crash: what kind of datetime does `datetime.now()` return with no argument?",
+  "When both operands share the same tzinfo object, datetime subtraction ignores the UTC offsets and subtracts wall-clock times, so a DST change disappears. Convert both ends to UTC (or compare timestamps) before subtracting. `datetime.now()` is naive, and naive vs aware can't be compared: ask for an aware current time with `datetime.now(timezone.utc)`.",
+]
+
+[[resources]]
+title = "Python docs: datetime: aware and naive objects"
+url = "https://docs.python.org/3/library/datetime.html#aware-and-naive-objects"
+
+[[resources]]
+title = "Python docs: datetime objects (see the notes on subtraction and comparison)"
+url = "https://docs.python.org/3/library/datetime.html#datetime-objects"
+note = "Subtraction ignores tzinfo when both operands share the same tzinfo attribute; naive vs aware comparisons raise or are unequal."
+
+[[resources]]
+title = "Python docs: zoneinfo"
+url = "https://docs.python.org/3/library/zoneinfo.html"
+note = "IANA time zones, folds and the 'Using ZoneInfo' examples around DST."
+
+[predict]
+question = "tz = ZoneInfo('America/New_York'); a = datetime(2026,3,8,0,0,tzinfo=tz); b = datetime(2026,3,8,4,0,tzinfo=tz). What is b - a? (Clocks jump from 02:00 to 03:00 that night.)"
+choices = ["3:00:00", "4:00:00", "5:00:00", "TypeError: ambiguous time"]
+answer = 1
+why = "Both share the same tzinfo, so Python subtracts the naive wall-clock times and ignores the offsets: 4 hours. Only 3 real hours elapsed. Converting to UTC first gives 3:00:00."
+
+[followup]
+question = "What test or lint rule would have caught these?"
+answer = "Ruff's flake8-datetimez rules (DTZ005 flags `datetime.now()` without tz; DTZ001 etc. for naive constructors) catch the crash. For the arithmetic, DST-boundary test cases (spring forward, fall back, a no-DST zone) are the only reliable net; tests that inject `now` must also have one test that relies on the default. The design rule: store and compute in UTC (or compare instants), and convert to local time only for display."

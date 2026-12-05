@@ -1,0 +1,32 @@
+title = "Bug hunt: invoices a cent off"
+minutes = 25
+concepts = ["debugging", "reading unfamiliar code", "money and rounding"]
+hints = [
+  "There are three independent symptoms: one in `line_total`, one in `invoice_totals` (the tax line), one in `split_evenly`. The module already has a correct rounding helper, `to_cents`; check who goes around it.",
+  "In a REPL, print the value each function rounds: `Decimal(float('0.145') * 3)` and `round(Decimal('0.125'), 2)`. Then trace `split_evenly` by hand for 10.00 / 3: how many shares get the extra cent?",
+  "`float(...)` turns the exact catalogue string into a binary approximation just below the half cent, so rounding goes down: keep it a Decimal. Built-in `round()` on a Decimal uses the context's ROUND_HALF_EVEN, not half up: use the helper. And the loop that hands out leftover cents runs one time too few.",
+]
+
+[[resources]]
+title = "Python tutorial: Floating-point arithmetic: issues and limitations"
+url = "https://docs.python.org/3/tutorial/floatingpoint.html"
+note = "Why 0.145 and 2.675 are stored as slightly less than they look."
+
+[[resources]]
+title = "Python docs: decimal.Decimal.quantize"
+url = "https://docs.python.org/3/library/decimal.html#decimal.Decimal.quantize"
+note = "Rounding to a fixed exponent with an explicit rounding mode, e.g. ROUND_HALF_UP."
+
+[[resources]]
+title = "Python docs: round() (note on floats and banker's rounding)"
+url = "https://docs.python.org/3/library/functions.html#round"
+
+[predict]
+question = "What does Decimal(2.675).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP) return?"
+choices = ["Decimal('2.68')", "Decimal('2.67')", "Decimal('2.675')", "InvalidOperation"]
+answer = 1
+why = "Decimal(2.675) receives a float, whose exact value is 2.67499999999999982236431605997495353221893310546875, so even half-up rounding goes down. Decimal('2.675') (a string) would give 2.68."
+
+[followup]
+question = "What test or lint rule would have caught these, and what rule of thumb prevents them?"
+answer = "Rule of thumb: money never touches float. Parse strings straight into Decimal (or keep integer cents) and round in exactly one helper with an explicit mode. Ruff's flake8-bugbear doesn't catch float money, but a test table of known half-cent cases (0.125, 0.145 x 3, 2.675) does, and a property test `sum(split_evenly(t, n)) == t` for random t and n would have caught the leftover-cent bug in seconds. Some teams also ban `float(` in billing modules via a custom lint rule or code review checklist."

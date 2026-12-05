@@ -1,0 +1,33 @@
+title = "Refactoring rep: global mutable state to explicit parameters"
+minutes = 15
+concepts = ["global state", "explicit dependencies", "frozen dataclass", "thread safety", "default arguments"]
+hints = [
+    "The global dict's two keys become a frozen `StoreConfig(currency=\"$\", tax_rate=0)`. Create one module-level default instance; it's immutable, so sharing it is safe.",
+    "Give `format_money` a `currency=\"$\"` parameter and `receipt` a `config=DEFAULT_CONFIG` parameter. Inside `receipt`, pass `config.currency` down and use `config.tax_rate`.",
+    "Delete `_settings` and `configure`. A small nested `row(label, cents)` helper inside `receipt` keeps the three formatting lines identical.",
+]
+
+[[resources]]
+title = "Python docs: the global statement"
+url = "https://docs.python.org/3/reference/simple_stmts.html#the-global-statement"
+note = "What `global` actually does (and why mutating a module-level dict doesn't even need it)."
+
+[[resources]]
+title = "Python docs: contextvars"
+url = "https://docs.python.org/3/library/contextvars.html"
+note = "The right tool when you really need per-request ambient context, instead of a module global."
+
+[[resources]]
+title = "Python docs: dataclasses (frozen instances)"
+url = "https://docs.python.org/3/library/dataclasses.html#frozen-instances"
+note = "Why a frozen config can be shared across threads."
+
+[predict]
+question = "The stub has no `global` keyword anywhere. Is it free of global mutable state?"
+choices = ["Yes: without `global`, nothing module-level can change", "No: `_settings[...] = ...` mutates a module-level dict without needing `global`"]
+answer = 1
+why = "`global` is only needed to *rebind* a module-level name. Mutating a module-level dict, list or object in place needs no keyword, which is why this smell is easy to miss in review."
+
+[followup]
+question = "Using a mutable default like `def receipt(items, config={})` would reintroduce the problem. Why is `config=StoreConfig()` safe?"
+answer = "Defaults are evaluated once, at def time, and shared by every call. A shared dict can be mutated by one call and seen by the next; a frozen dataclass can't be mutated at all, so sharing the single default instance is harmless."

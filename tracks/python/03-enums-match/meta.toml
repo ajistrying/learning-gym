@@ -1,4 +1,5 @@
 title = "Enums and structural pattern matching"
+minutes = 20
 concepts = ["Enum", "StrEnum", "match", "class patterns", "sequence patterns", "guards"]
 hints = [
   "Match on the shape of the data: a `(status, event)` tuple for transitions, the object's class for shapes, and the list of words from `text.split()` for commands. Everything that does not fit ends in one `case _:`.",

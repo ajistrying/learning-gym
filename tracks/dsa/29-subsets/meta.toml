@@ -1,4 +1,5 @@
 title = "All subsets (backtracking)"
+minutes = 25
 concepts = ["decision tree", "choose / explore / un-choose", "copying the partial answer", "skipping duplicates"]
 pattern = "DFS / backtracking"
 hints = [

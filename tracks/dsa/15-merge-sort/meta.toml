@@ -1,4 +1,5 @@
 title = "Merge sort"
+minutes = 25
 concepts = ["divide and conquer", "merging sorted lists", "stability", "O(n log n) recurrence"]
 pattern = "sorting"
 hints = [

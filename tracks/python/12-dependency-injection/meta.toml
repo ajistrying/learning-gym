@@ -1,4 +1,5 @@
 title = "Dependency injection: pass collaborators in"
+minutes = 20
 concepts = ["dependency injection", "Protocol", "fakes vs mocks", "injecting the clock", "constructor injection"]
 hints = [
   "`SignupService` has two hidden dependencies: it builds its own `SmtpMailer` and it calls `datetime.now()` directly. Both should arrive through `__init__`, so a test can hand in a fake mailer and a fixed clock.",

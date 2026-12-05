@@ -1,0 +1,33 @@
+title = "Legacy rescue: untangle a CLI into layers with one-way dependencies"
+minutes = 50
+concepts = ["layered architecture", "dependency rule", "presentation/domain/data separation", "errors as exceptions until the edge", "injectable clock", "persistence mapping", "characterization tests"]
+hints = [
+    "Sort every line of the legacy code into four piles: rules (member checks, due dates, fines), JSON reading/writing, load-apply-save sequencing, and argv/print/exit codes. Each pile becomes one section, and every print + sys.exit(1) in a rule becomes `raise LoanError(<message without 'error: '>)`.",
+    "Domain first: Book/Library dataclasses, then borrow/return_book that mutate a Library and return Loan/Returned. Keep the check order (member before book) so the error messages match. JsonLibraryStore converts the JSON dicts to Book objects (date.fromisoformat for due) and back.",
+    "LibraryService needs one private helper: load, call the domain function, save, return the result (an exception skips the save for free). main: split off --date, check the command and its argument count (else USAGE, 2), parse the date (else 2), then call the service inside try/except LoanError -> print, return 1. Build the store as `store or JsonLibraryStore(DB_PATH)` inside main.",
+]
+
+[[resources]]
+title = "Martin Fowler: Presentation Domain Data Layering"
+url = "https://martinfowler.com/bliki/PresentationDomainDataLayering.html"
+note = "The three layers and why the domain shouldn't depend on presentation or data."
+
+[[resources]]
+title = "Martin Fowler: Dependency Composition"
+url = "https://martinfowler.com/articles/dependency-composition.html"
+note = "Wiring dependencies from the outside so inner code stays testable."
+
+[[resources]]
+title = "Python docs: ast (walking a module's syntax tree)"
+url = "https://docs.python.org/3/library/ast.html"
+note = "How the structural tests find which names each function references."
+
+[predict]
+question = "A new web endpoint must let members borrow books. With the layered version, what does it call?"
+choices = ["main([\"borrow\", ...]) and parse stdout", "LibraryService(store).borrow(isbn, member, today) and turn Loan/LoanError into an HTTP response", "The domain borrow() plus its own json.load/json.dump"]
+answer = 1
+why = "The service is the use-case API. The web layer is just another presentation layer next to the CLI: it maps inputs in and results or LoanErrors out. Calling main would couple it to text output, and calling the domain directly would duplicate the load/save sequencing."
+
+[followup]
+question = "Two librarians run `borrow` on the same book at the same moment. What goes wrong, and which layer should fix it?"
+answer = "Both load the JSON, both see the book available, both save: last write wins and one loan silently disappears (a lost update). It's a storage/service concern, not a domain rule: lock the file around load-apply-save, use a database transaction with a conditional update, or add a version number and reject a stale save. The domain borrow() stays unchanged."

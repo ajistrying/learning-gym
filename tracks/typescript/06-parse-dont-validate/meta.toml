@@ -1,4 +1,5 @@
 title = "Parse, don't validate"
+minutes = 20
 concepts = ["unknown at the boundary", "type predicates (x is T)", "assertion functions (asserts x is T)", "parsing into a typed value once"]
 hints = [
   "Narrow step by step: first prove it's a record, then pull each field out as `unknown` and narrow that field. The compiler tracks each narrowed variable.",

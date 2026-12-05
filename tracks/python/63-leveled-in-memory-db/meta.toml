@@ -1,0 +1,34 @@
+title = "Leveled interview: in-memory database"
+minutes = 75
+concepts = ["progressive spec", "nested dicts", "sorted scans", "TTL with explicit timestamps", "half-open intervals", "snapshots", "bisect"]
+hints = [
+  "Level 1: `dict[str, dict[str, ...]]`, record key -> field -> value. Use `setdefault` to create records on first set. For `delete`, check membership first so you can return the bool; dropping a record when its last field goes keeps scans simple.",
+  "Level 2: `sorted()` over the field names of one record, filter with `str.startswith`, then format. `scan` is just `scan_by_prefix` with an empty prefix.",
+  "Level 3: store `(value, expires_at)` per field, `expires_at = None` for no TTL. Write one helper that returns only the fields alive at `timestamp` (`expires_at is None or timestamp < expires_at`) and route get/delete/scan through it.",
+  "Level 4: keep two parallel lists, backup times and snapshots. A snapshot stores the *remaining* ttl (`expires_at - timestamp`), not the absolute expiry. `bisect_right(times, t) - 1` is the latest backup at or before `t`; -1 means none. Build fresh dicts on restore so the stored backup can't be mutated.",
+]
+
+[[resources]]
+title = "Python docs: bisect (searching sorted lists)"
+url = "https://docs.python.org/3/library/bisect.html#searching-sorted-lists"
+note = "The 'rightmost value less than or equal to x' recipe is exactly the restore lookup."
+
+[[resources]]
+title = "Python docs: Sorting HOWTO"
+url = "https://docs.python.org/3/howto/sorting.html"
+note = "Key functions and stable multi-key sorts, used in every level-2 'sorted by' requirement."
+
+[[resources]]
+title = "Python docs: dataclasses"
+url = "https://docs.python.org/3/library/dataclasses.html"
+note = "A frozen dataclass is a cheap value object for (value, expires_at)."
+
+[predict]
+question = "set_with_ttl(10, 'a', 'x', 'v', 5); backup(12); restore(50, 12). When does 'x' expire?"
+choices = ["15: the original expiry is kept", "53: the 3 ticks left at backup time count from the restore", "55: the full ttl restarts at the restore", "Never: restored fields are permanent"]
+answer = 1
+why = "At backup time (12) the field had 15 - 12 = 3 ticks left. The spec re-anchors that remaining time to the restore timestamp, so 50 + 3 = 53. Storing the remaining ttl in the snapshot (not the absolute expiry) makes this a one-line computation."
+
+[followup]
+question = "Level 4 copied the whole database on every backup. If backups were frequent and the data large, how would you change the design, and which earlier decision makes that easy or hard?"
+answer = "Keep a timestamped change log (or a per-field version history) and reconstruct state at a time by replaying or binary-searching versions, taking occasional full snapshots so replay stays short. It's easy if every mutation already goes through one private write method (one place to append to the log); hard if `set`, `delete` and `set_with_ttl` each mutate the dicts directly."

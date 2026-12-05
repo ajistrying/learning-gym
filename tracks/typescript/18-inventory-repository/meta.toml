@@ -1,4 +1,5 @@
 title = "Inventory, part 2: repository"
+minutes = 45
 concepts = ["repository pattern", "ports and adapters", "structural interfaces", "async interfaces", "defensive copies", "contract tests"]
 hints = [
   "Write the interface first, method by method from the lesson; every method returns a `Promise`. The type-level tests will tell you if a signature is too loose.",

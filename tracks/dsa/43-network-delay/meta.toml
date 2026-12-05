@@ -1,4 +1,5 @@
 title = "Dijkstra: how long until everyone hears?"
+minutes = 25
 concepts = ["weighted shortest paths", "min-heap of (distance, node)", "lazy deletion of stale entries", "non-negative weights"]
 pattern = "Dijkstra"
 hints = [

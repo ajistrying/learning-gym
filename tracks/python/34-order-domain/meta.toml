@@ -1,4 +1,5 @@
 title = "Order pipeline, part 1: a domain model you can trust"
+minutes = 45
 concepts = ["value objects", "entities", "Decimal money", "operator overloading", "total_ordering", "enum state machine", "domain exceptions"]
 hints = [
     "Write Money first; everything else uses it. In __post_init__ convert the amount with Decimal(...), check it, then store the rounded value with object.__setattr__ (the dataclass is frozen).",

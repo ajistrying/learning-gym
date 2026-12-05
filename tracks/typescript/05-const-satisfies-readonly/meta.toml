@@ -1,4 +1,5 @@
 title = "as const, satisfies and readonly"
+minutes = 20
 concepts = ["literal widening", "as const", "satisfies vs type annotations", "readonly properties and ReadonlyArray", "immutable updates"]
 hints = [
   "Each fix is small: one keyword on `ROLES`, a different operator on `ROUTES`, and `readonly` in the right places on `Cart` and `Item`.",

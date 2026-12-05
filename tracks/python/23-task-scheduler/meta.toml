@@ -1,4 +1,5 @@
 title = "Design interview: task scheduler with retries"
+minutes = 45
 concepts = ["heapq", "priority queue", "stable ordering with sequence numbers", "exponential backoff", "dead-letter queue", "injected clock"]
 hints = [
   "There are two orderings: 'when is it due' (time) and 'who runs first among the due ones' (priority, then FIFO). A single sorted structure can't serve both well; read the clock once per `tick`, move everything due into a second structure, then drain it.",

@@ -1,0 +1,33 @@
+title = "Equality and hashing: value objects vs entities"
+minutes = 20
+concepts = ["__eq__/__hash__ contract", "NotImplemented", "identity vs equality", "value objects", "entities", "frozen dataclasses", "dict.fromkeys dedupe"]
+hints = [
+    "Normalise in __init__ and store the result in a private attribute; `value` is a property with no setter. str.partition('@') gives you local, '@', domain in one call.",
+    "__eq__: `if not isinstance(other, EmailAddress): return NotImplemented`, then compare the normalised strings. __hash__ hashes that same string. For Customer, use @dataclass(eq=False) so the dataclass doesn't generate an __eq__ that compares every field, then write __eq__/__hash__ on id.",
+    "unique_customers: a dict keeps the first key it sees and preserves insertion order, so `list(dict.fromkeys(customers))` dedupes using your __eq__/__hash__. mailing_list is a set comprehension over c.email.",
+]
+
+[[resources]]
+title = "Python docs: object.__hash__ (data model)"
+url = "https://docs.python.org/3/reference/datamodel.html#object.__hash__"
+note = "The contract, and why defining __eq__ alone makes a class unhashable."
+
+[[resources]]
+title = "Martin Fowler: Value Object"
+url = "https://martinfowler.com/bliki/ValueObject.html"
+note = "Equality by value vs by identity, and why value objects should be immutable."
+
+[[resources]]
+title = "Martin Fowler: Evans Classification"
+url = "https://martinfowler.com/bliki/EvansClassification.html"
+note = "Entities, value objects and services in a few paragraphs."
+
+[predict]
+question = "A class defines __eq__ (comparing two fields) but no __hash__. What does `{obj}` do?"
+choices = ["Works, using the default identity hash", "Raises TypeError: unhashable type", "Works, hashing the two fields automatically"]
+answer = 1
+why = "Defining __eq__ sets __hash__ to None. Otherwise the identity hash would give equal objects different hashes and break every dict and set they're put in."
+
+[followup]
+question = "A teammate makes Customer hash by (id, name) \"to be more precise\". What breaks?"
+answer = "A customer put in a set or used as a dict key can't be found after a rename: the hash changed, so the lookup checks the wrong bucket. And equal customers (same id, different name) would hash differently, breaking the contract. Hash only immutable fields that __eq__ uses: here, the id."

@@ -1,4 +1,5 @@
 title = "Strategy: records of functions"
+minutes = 25
 concepts = ["strategy pattern", "function types as interfaces", "dispatch tables (Record of functions)", "closures for configured strategies", "deriving a union from object keys"]
 hints = [
   "Move each `case` body into its own function inside an object literal, keyed by method name. Then the type of the method name can come from that object.",

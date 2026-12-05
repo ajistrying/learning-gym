@@ -1,6 +1,7 @@
 """Web UI backend: a thin HTTP/WebSocket layer over gym.py. Run with `gym ui`."""
 
 import datetime as dt
+import os
 import tomllib
 
 from fastapi import FastAPI, HTTPException
@@ -83,7 +84,7 @@ async def exercise(ex_id: str):
     return {"id": ex["id"], "track": ex["track"], "kind": ex["kind"], "title": meta["title"],
             "concepts": meta.get("concepts", []), "lesson": (ex["src"] / "lesson.md").read_text(),
             "predict": meta.get("predict"), "followup": meta.get("followup"), "files": files,
-            "hints": meta.get("hints", []), "resources": meta.get("resources", []),
+            "hints": meta.get("hints", []), "resources": meta.get("resources", []), "minutes": meta.get("minutes"),
             **_status(ex["id"], gym.progress(), dt.date.today().isoformat())}
 
 
@@ -122,6 +123,77 @@ async def tutor(ex_id: str, mode: str):
     if mode == "review" and not ok:
         return {"text": "Make it pass first, then ask for a review."}
     return {"text": await run_in_threadpool(ask, mode, ex, gym.ws(ex), output)}
+
+
+# ---------- editor intelligence ----------
+# TypeScript runs fully in the browser (Monaco's TS worker); it only needs Node's type declarations.
+# Python has no in-browser service, so completions/hover/signatures come from Jedi and diagnostics from Pyright.
+
+@app.get("/api/ts/types")
+def ts_types():
+    base = gym.ROOT / "node_modules" / "@types" / "node"
+    return [{"path": f"file:///node_modules/@types/node/{p.relative_to(base)}", "content": p.read_text()}
+            for p in sorted(base.rglob("*.d.ts")) if "ts5.6" not in p.parts]
+
+
+class PySource(BaseModel):
+    source: str
+    line: int = 1    # 1-based, like Monaco
+    column: int = 1  # 1-based
+
+
+def _script(ex_id: str, body: PySource):
+    import jedi
+    w = gym.ws(_ex(ex_id))
+    return jedi.Script(body.source, path=w / "exercise.py", project=jedi.Project(w))
+
+
+@app.post("/api/py/{ex_id:path}/complete")
+def py_complete(ex_id: str, body: PySource):
+    out = []
+    for c in _script(ex_id, body).complete(body.line, body.column - 1)[:200]:
+        out.append({"label": c.name, "kind": c.type, "detail": c.description})
+    return out
+
+
+@app.post("/api/py/{ex_id:path}/hover")
+def py_hover(ex_id: str, body: PySource):
+    for n in _script(ex_id, body).help(body.line, body.column - 1):
+        sig = "\n".join(s.to_string() for s in n.get_signatures()) or n.description
+        doc = n.docstring(raw=True).strip()
+        return {"markdown": f"```python\n{sig}\n```" + (f"\n\n{doc[:1500]}" if doc else "")}
+    return {"markdown": ""}
+
+
+@app.post("/api/py/{ex_id:path}/signature")
+def py_signature(ex_id: str, body: PySource):
+    sigs = _script(ex_id, body).get_signatures(body.line, body.column - 1)
+    return [{"label": s.to_string(), "params": [p.to_string() for p in s.params], "active": s.index,
+             "doc": s.docstring(raw=True)[:800]} for s in sigs]
+
+
+@app.post("/api/py/{ex_id:path}/diagnostics")
+def py_diagnostics(ex_id: str, body: PySource):
+    """Pyright on the unsaved buffer, checked beside the real files so sibling imports resolve."""
+    import json
+    import subprocess
+    import tempfile
+    pyright = gym.ROOT / "node_modules" / ".bin" / "pyright"
+    if not pyright.exists():
+        return []
+    w = gym.ws(_ex(ex_id))
+    with tempfile.NamedTemporaryFile("w", suffix=".py", prefix="_gymcheck_", dir=w, delete=False) as f:
+        f.write(body.source)
+    try:
+        r = subprocess.run([str(pyright), "--outputjson", "--pythonpath", gym.sys.executable, f.name],
+                           capture_output=True, text=True, timeout=30, cwd=w)
+        diags = json.loads(r.stdout or "{}").get("generalDiagnostics", [])
+    except (subprocess.TimeoutExpired, json.JSONDecodeError):
+        diags = []
+    finally:
+        os.unlink(f.name)
+    return [{"severity": d["severity"], "message": d["message"], "rule": d.get("rule"),
+             "start": d["range"]["start"], "end": d["range"]["end"]} for d in diags]
 
 
 dist = gym.ROOT / "web" / "dist"

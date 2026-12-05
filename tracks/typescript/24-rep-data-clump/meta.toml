@@ -1,0 +1,30 @@
+title = "Rep: data clump to an object type"
+minutes = 20
+concepts = ["data clumps", "introduce parameter object", "value objects", "validate once", "readonly"]
+hints = [
+  "Write `type Stay` and `stay()` first, moving the validation from `nights` into it. Then change one function signature at a time and let tsc show you the callers.",
+  "`nights(s)` no longer needs to validate: it computes from `s.checkIn` / `s.checkOut`. `price` can call `nights(s)` instead of repeating the arithmetic.",
+  "`overlaps(a, b)` is the same expression with `a.checkIn` etc. `isAvailable` is `!booked.some((b) => overlaps(requested, b))`.",
+]
+
+[[resources]]
+title = "Refactoring.Guru: Data Clumps"
+url = "https://refactoring.guru/smells/data-clumps"
+
+[[resources]]
+title = "Refactoring.Guru: Introduce Parameter Object"
+url = "https://refactoring.guru/introduce-parameter-object"
+
+[[resources]]
+title = "Martin Fowler: Data Clump"
+url = "https://martinfowler.com/bliki/DataClump.html"
+
+[predict]
+question = "After the refactor, can `nights()` still receive a stay whose check-out is before its check-in?"
+choices = ["Yes, nothing changed at runtime", "Only if someone builds the object literal by hand instead of calling stay()", "No, TypeScript makes it impossible"]
+answer = 1
+why = "`Stay` is a structural type, so `{ checkIn: 'b', checkOut: 'a' }` still type-checks if written by hand. Routing creation through `stay()` closes that in practice; a brand (TS 08) closes it in the type system."
+
+[followup]
+question = "What's the difference between this and simply using an options object for the parameters?"
+answer = "An options object just bundles unrelated settings to name them at the call site. A parameter object for a data clump names a domain concept with its own invariants (check-out after check-in) and behaviour (nights, overlap). It's the first step toward a value object: validate once at construction, then trust it everywhere."

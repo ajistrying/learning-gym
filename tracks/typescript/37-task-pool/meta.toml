@@ -1,0 +1,31 @@
+title = "Task pool: concurrency, priorities, onIdle"
+minutes = 30
+concepts = ["promise queue", "concurrency limit", "capturing resolvers", "stable priority order", "private class fields", "idle detection"]
+hints = [
+  "State: `#queue: { priority: number; start: () => void }[]`, `#running = 0`, `#idleWaiters: (() => void)[]`. Write a `#drain()` that starts queued jobs while `#running < #concurrency`, and call it at the end of `add` and whenever a task finishes.",
+  "`add` returns `new Promise<T>((resolve, reject) => { ... })`. Inside, build `start = () => { this.#running++; Promise.resolve().then(task).then(resolve, reject).finally(() => { this.#running--; this.#drain() }) }`, insert `{ priority, start }` into the queue, then drain.",
+  "Insert at `findIndex(job => job.priority < priority)` (or at the end when that's -1): it lands after all equal priorities, which keeps FIFO order. In `#drain`, after starting jobs, if nothing is running or queued, call and clear every stored idle resolver. `onIdle` returns `Promise.resolve()` when already idle.",
+]
+
+[[resources]]
+title = "MDN: Promise() constructor"
+url = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/Promise"
+note = "The executor's resolve/reject can be stored and called later."
+
+[[resources]]
+title = "MDN: Promise.prototype.finally()"
+url = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/finally"
+
+[[resources]]
+title = "MDN: Private class features"
+url = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes/Private_properties"
+
+[predict]
+question = "`pool.add(fetchUser(id))` is called on a pool with concurrency 1 whose `add` accepts a promise. Does the pool limit when the request starts?"
+choices = ["Yes, the pool awaits it when a slot frees up", "No, the request started when `fetchUser(id)` was called, before the pool saw it", "Only if fetchUser is an async function"]
+answer = 1
+why = "Calling an async function starts its work immediately and returns a promise for the result. To control when work starts, the pool must receive a function it can call later: `pool.add(() => fetchUser(id))`."
+
+[followup]
+question = "How would you add a per-task timeout and `pool.clear()` that rejects every waiting task?"
+answer = "Timeout: compose rather than build in: `pool.add(() => withTimeout(task(), ms))`, or pass each task an AbortSignal that the pool aborts on a timer. `clear()`: store each job's `reject` next to its `start`, then empty the queue and call every stored reject with an `AbortError`; running tasks are unaffected (they hold their slot until they finish), and drain runs so onIdle waiters can resolve when they do."

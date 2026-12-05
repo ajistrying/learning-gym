@@ -1,4 +1,5 @@
 title = "Union-find (disjoint set union)"
+minutes = 25
 concepts = ["disjoint sets", "representative/root", "path compression", "union by rank", "inverse Ackermann"]
 pattern = "build the structure"
 hints = [

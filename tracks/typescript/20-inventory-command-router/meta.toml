@@ -1,4 +1,5 @@
 title = "Inventory, part 4: command router"
+minutes = 45
 concepts = ["parsing unknown input", "command objects", "exhaustive dispatch", "middleware / decorator", "open-closed principle", "composition"]
 hints = [
   "Parse in layers: first prove `input` is a non-null, non-array object (then one `as Record<string, unknown>` is fine), then check `type` against the five known names, then the `sku`. Small helpers like `text(o, key): Result<string, CommandError>` and `quantity(o, key): Result<Quantity, CommandError>` keep the per-command cases short.",

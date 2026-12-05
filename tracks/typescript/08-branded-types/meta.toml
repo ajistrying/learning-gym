@@ -1,4 +1,5 @@
 title = "Branded types against primitive obsession"
+minutes = 20
 concepts = ["structural vs nominal typing", "branded (opaque) types", "smart constructors", "primitive obsession"]
 hints = [
   "A type alias is just another name for `string`. You need something a plain string doesn't have: intersect `string` with an object type holding a property only your type has.",

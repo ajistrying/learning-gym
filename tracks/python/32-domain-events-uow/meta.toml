@@ -1,4 +1,5 @@
 title = "Domain events + unit of work"
+minutes = 40
 concepts = ["aggregate", "domain events", "unit of work", "message bus", "publish after commit", "atomicity"]
 hints = [
     "Build bottom-up and run the tests as you go: Account first (pure), then MessageBus (a dict lookup and a loop), then AccountRepository, UnitOfWork, and transfer last.",

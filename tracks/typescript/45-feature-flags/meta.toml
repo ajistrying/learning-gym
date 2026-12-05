@@ -1,0 +1,33 @@
+title = "Leveled: feature-flag service with rollouts and rollback"
+minutes = 75
+concepts = ["leveled interview problem", "rule evaluation order", "deterministic hashing / sticky rollouts", "immutable snapshots", "audit log and point-in-time restore", "readonly types"]
+hints = [
+  "Level 1: decide now how you'll do level 4. Keep a `Map<string, Version[]>` where each version holds `{ timestamp, action, config }` and `config` is a whole immutable object (or null once deleted). The current state is the last version's config.",
+  "Level 2: rules are an array checked in order with a `for...of` that returns on the first match; overrides are a `ReadonlyMap<userId, boolean>`. Check them in the order kill switch, override, rules, default. Each change builds a new config with spread: `{ ...c, rules: [...c.rules, rule] }`.",
+  "Level 3: add `rollout: 100` to the initial config and make the default step `bucket(name, userId) < c.rollout`. Validate with `Number.isInteger(percent)` (which also rejects NaN) and the 0-100 range.",
+  "Level 4: `history` maps versions to strings. `rollback` uses `versions.findLast(v => v.timestamp <= toTimestamp)` and appends `{ timestamp, action: \"rollback\", config: target.config }`; sharing the old config object is safe because nothing mutates configs.",
+]
+
+[[resources]]
+title = "Martin Fowler: Feature Toggles"
+url = "https://martinfowler.com/articles/feature-toggles.html"
+note = "Release, experiment, ops and permission toggles, and why toggle logic should be centralized."
+
+[[resources]]
+title = "MDN: Array.prototype.findLast"
+url = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/findLast"
+
+[[resources]]
+title = "Martin Fowler: Event Sourcing"
+url = "https://martinfowler.com/eaaDev/EventSourcing.html"
+note = "Rebuilding state from a log of changes; rollback to a timestamp is a 'temporal query'."
+
+[predict]
+question = "A flag is at 20% rollout and user u7 is in. You raise it to 50%. Using `bucket(name, user) < percent`, what happens to u7?"
+choices = ["Stays in: its bucket is below 20, so also below 50", "Re-rolled: 50% chance to stay in", "Out until the cache refreshes"]
+answer = 0
+why = "The bucket is a pure function of flag and user, so it never changes; any bucket < 20 is also < 50. That stickiness is why rollouts hash instead of using randomness: users don't flicker between variants, and every server agrees."
+
+[followup]
+question = "Product asks for 'scheduled changes: turn the flag on at 09:00 tomorrow'. How does your versioned design accommodate it?"
+answer = "Store versions with an effective time and let `current(name, timestamp)` pick the last version effective at or before the query timestamp (the same `findLast` as rollback). `isEnabled` already receives a timestamp, so it can evaluate as of that moment. Scheduling becomes appending a version with a future timestamp; nothing about rules, overrides or rollouts changes."

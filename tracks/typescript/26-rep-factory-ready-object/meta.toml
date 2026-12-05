@@ -1,0 +1,26 @@
+title = "Rep: temporal coupling to a factory"
+minutes = 20
+concepts = ["temporal coupling", "factory function", "closures", "illegal states", "immutable snapshot"]
+hints = [
+  "Move the body of `build()` into a function `createSearchIndex(docs)` that builds the postings map in a local variable. It never needs to be null.",
+  "Return an object literal: `{ size: docs.length, search(query) { ... } }`. `search` closes over the local `postings` map; nothing outside can reach it. Since you never keep `docs`, mutations to the input array can't leak in.",
+  "Multi-word: split the query with the same word regex, take the ids for the first word, and keep those where every other word's set `.has(id)`. Return `[]` when there are no words.",
+]
+
+[[resources]]
+title = "Refactoring.Guru: Replace Constructor with Factory Method"
+url = "https://refactoring.guru/replace-constructor-with-factory-method"
+
+[[resources]]
+title = "Refactoring.Guru: Factory Method"
+url = "https://refactoring.guru/design-patterns/factory-method"
+
+[predict]
+question = "In the legacy class, what is the type of `postings` inside `search()` before the null check?"
+choices = ["Map<string, Set<string>>", "Map<string, Set<string>> | null", "unknown"]
+answer = 1
+why = "The class can exist before build(), so its type has to admit the unbuilt state, and every method must check for it. The factory's local `postings` is simply a Map: the unready state no longer exists."
+
+[followup]
+question = "When would you still want a separate build/start step instead of a factory?"
+answer = "When setup is expensive or async and the caller must control when it happens (e.g. connecting to a database at app start, not at import). Even then, prefer an async factory (`await createIndex(docs)`) returning a ready object over a public mutable object with a separate `init()`; the type then still never exposes the unready state."

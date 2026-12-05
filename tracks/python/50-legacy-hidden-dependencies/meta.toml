@@ -1,0 +1,33 @@
+title = "Legacy rescue: break hidden dependencies with seams"
+minutes = 45
+concepts = ["hidden dependencies", "seams", "dependency injection", "composition root", "injectable clock", "characterization tests", "fakes vs monkeypatching"]
+hints = [
+    "List everything send_reminders reaches for that its caller can't see: the singleton, the clock, the env var, the inline client. Each one becomes either a constructor parameter or a detail of build_reminder_service.",
+    "Move the per-invoice decision out first: reminder_for(invoice, today) returns a Reminder or None, built from the same branches. A small table of (days-late threshold, subject prefix, fee), most severe first, plus next(...) replaces the nested if.",
+    "The service loop becomes: today = self.today(); bail out at weekends or holidays; for each invoice ask reminder_for, send, mark_reminded, count finals. build_reminder_service passes Database.get(), the HttpEmailClient and `lambda: datetime.now().date()`; run_nightly_reminders just calls it.",
+]
+
+[[resources]]
+title = "Martin Fowler: Legacy Seam"
+url = "https://martinfowler.com/bliki/LegacySeam.html"
+note = "What a seam is and why you create them before changing legacy code."
+
+[[resources]]
+title = "Martin Fowler: Inversion of Control Containers and the Dependency Injection pattern"
+url = "https://martinfowler.com/articles/injection.html"
+note = "Constructor injection vs service locators (the singleton is a service locator in disguise)."
+
+[[resources]]
+title = "Python docs: unittest.mock, where to patch"
+url = "https://docs.python.org/3/library/unittest.mock.html#where-to-patch"
+note = "Why the patching tests are fragile: you must patch where a name is looked up, not where it's defined."
+
+[predict]
+question = "The legacy test patches `exercise.datetime`. A teammate changes the import to `import datetime as dt` and calls `dt.datetime.now()`. What happens to that test?"
+choices = ["Nothing, the patch still applies", "It silently runs on the real date (and fails on some days), because the patched name is no longer the one the code looks up", "Python raises ImportError"]
+answer = 1
+why = "Patching replaces a name in one namespace. When the code looks the clock up under a different name, the patch misses and the test depends on the real calendar. An injected clock has no such coupling."
+
+[followup]
+question = "Finance now wants reminders sent by SMS for customers who opted in. What changes in your design?"
+answer = "Add an SMS adapter that satisfies a notifier port (or a second port) and choose the channel per invoice. Either reminder_for returns the channel too, or a small router Mailer picks email or SMS. ReminderService barely changes, and the fakes in the tests grow by a few lines. build_reminder_service is the only place that learns about the SMS gateway."

@@ -366,6 +366,8 @@ def validate_code(ex: dict) -> list[str]:
 def validate_meta(ex: dict) -> list[str]:
     """Every exercise ships 2+ progressive hints and 1+ free reference link."""
     m, problems = ex["meta"], []
+    if not isinstance(m.get("minutes"), int):
+        problems.append("needs minutes = <target time>")
     if len(m.get("hints", [])) < 2:
         problems.append("needs 2+ hints")
     res = m.get("resources", [])

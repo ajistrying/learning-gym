@@ -1,4 +1,5 @@
 title = "Smell kata: primitive obsession and long parameter lists"
+minutes = 30
 concepts = ["value objects", "primitive obsession", "long parameter list", "parameter object", "validation at construction"]
 hints = [
   "Group the eleven parameters into the things they describe: who it goes to, what is being sent, and how. Each group becomes a frozen dataclass that refuses to exist in an invalid state.",

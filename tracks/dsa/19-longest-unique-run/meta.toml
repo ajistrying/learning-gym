@@ -1,4 +1,5 @@
 title = "Longest run without repeats"
+minutes = 25
 concepts = ["sliding window", "variable-size window", "last-seen index map", "O(n) amortized"]
 pattern = "sliding window"
 hints = [

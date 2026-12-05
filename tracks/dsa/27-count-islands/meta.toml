@@ -1,4 +1,5 @@
 title = "Count islands in a grid"
+minutes = 25
 concepts = ["grid as implicit graph", "flood fill", "visited set", "iterative DFS/BFS", "4-directional neighbors"]
 pattern = "graph traversal on a grid"
 hints = [

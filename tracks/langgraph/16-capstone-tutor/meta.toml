@@ -1,4 +1,5 @@
 title = "Capstone: the gym tutor"
+minutes = 30
 concepts = ["supervisor over specialists", "subgraph reuse", "guard node", "structural output constraints", "bounded retry", "provider-agnostic model injection"]
 hints = [
   "Most of the graph is given; what's left is pure-Python logic: two text checks (`find_violations`, `redact`) and two routing nodes (`guard`, `supervisor`) that return `Command`s. Test the text functions alone first; they are where the edge cases are.",

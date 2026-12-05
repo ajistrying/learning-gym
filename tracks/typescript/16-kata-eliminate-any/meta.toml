@@ -1,4 +1,5 @@
 title = "Kata: eliminate any"
+minutes = 30
 concepts = ["any vs unknown", "generics", "keyof and Pick", "mapped types", "typing legacy code", "contained casts"]
 hints = [
   "Work one function at a time and start from the signature in the lesson. Hover the test's `byTeam`, `picked`, `mapped` in your editor: when the hover shows the expected type instead of `any`, that function is done.",

@@ -1,4 +1,5 @@
 title = "Shortest path in a maze (BFS)"
+minutes = 25
 concepts = ["BFS layers", "unweighted shortest path", "distance map", "multi-source BFS"]
 pattern = "BFS shortest path"
 hints = [

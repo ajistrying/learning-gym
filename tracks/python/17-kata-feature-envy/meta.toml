@@ -1,4 +1,5 @@
 title = "Smell kata: feature envy and the Law of Demeter"
+minutes = 30
 concepts = ["tell, don't ask", "Law of Demeter", "feature envy", "encapsulation", "moving behaviour to data"]
 hints = [
   "Find every place one object reads another's data to make a decision (`customer.wallet.balance`, `line.product.price * line.qty`). Move that decision into the object that owns the data and expose one small method instead.",

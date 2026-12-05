@@ -1,4 +1,5 @@
 title = "Supervisor: routing between specialists"
+minutes = 30
 concepts = ["supervisor pattern", "structured routing decision", "Command(goto=...)", "specialist agents", "message name attribution", "turn budget"]
 hints = [
   "The supervisor is the only place that decides; specialists just answer and hand control back. Because the decision and the state update happen together, the supervisor returns a `Command` instead of using a conditional edge.",

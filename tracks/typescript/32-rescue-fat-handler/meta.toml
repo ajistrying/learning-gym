@@ -1,0 +1,31 @@
+title = "Legacy rescue: the fat request handler"
+minutes = 50
+concepts = ["layered architecture", "service layer", "repository", "parse at the boundary", "errors as values", "characterization tests"]
+hints = [
+  "Start with `parseCreateBooking`: move the validation block out of the handler, replace each `res.status(400).json({ error })` with `return err(\"...\")`, and finish with `return ok({ roomId, title, start, end })`. Narrow `body` once with `typeof body === \"object\" && body !== null && !Array.isArray(body)`, then `const b = body as Record<string, unknown>`. Call it from the legacy handler and rerun the tests.",
+  "The repository class takes the `Db` in its constructor and converts rows to `Booking` with one `toBooking(row)` helper (`new Date(row.starts_at)` etc.). The service then needs no rows: `findRoom`, check the minutes limit, `(await repo.bookingsInRoom(id)).find(b => b.start < input.end && input.start < b.end)`, then `repo.add(...)`.",
+  "In the routes, share an `authenticate(req, res, repo): Promise<User | undefined>` that answers 401 itself, and one `STATUS: Record<BookingError[\"kind\"], number>` plus an `errorBody(error)` switch for the messages. Each handler becomes: user = authenticate; parse (or 400); call the service; map the error, or format the success (201 JSON / 204 end).",
+]
+
+[[resources]]
+title = "Martin Fowler: Service Layer"
+url = "https://martinfowler.com/eaaCatalog/serviceLayer.html"
+
+[[resources]]
+title = "Martin Fowler: Repository"
+url = "https://martinfowler.com/eaaCatalog/repository.html"
+
+[[resources]]
+title = "Alexis King: Parse, don't validate"
+url = "https://lexi-lambda.github.io/blog/2019/11/05/parse-don-t-validate/"
+note = "Why returning a typed value beats checking and moving on."
+
+[predict]
+question = "Where should 'guests may book at most 60 minutes' live after the refactor?"
+choices = ["In the handler, next to the other 4xx responses", "In parseCreateBooking, with the field checks", "In BookingService, because it depends on who the user is and is a business rule", "In the repository, as a query filter"]
+answer = 2
+why = "The parser checks that input is well-formed on its own terms (no user, no storage). Whether this user may book this long is a business rule: it belongs in the service, returned as an error value the handler maps to 422."
+
+[followup]
+question = "The service checks for overlaps and then inserts. What goes wrong with two simultaneous requests for the same slot, and how would a real system prevent it?"
+answer = "Both requests read 'no conflict' before either inserts, so both succeed (a check-then-act race). Fix it where the data lives: a transaction with an appropriate isolation level or row lock, or a database constraint (PostgreSQL's exclusion constraint on a time range) so the second insert fails and the repository maps that failure to a `conflict` error."

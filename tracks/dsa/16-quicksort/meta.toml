@@ -1,4 +1,5 @@
 title = "Quicksort"
+minutes = 25
 concepts = ["partitioning", "pivot choice", "in-place sorting", "expected vs worst case", "randomization"]
 pattern = "sorting"
 hints = [

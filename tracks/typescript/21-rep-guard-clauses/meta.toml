@@ -1,0 +1,27 @@
+title = "Rep: guard clauses"
+minutes = 15
+concepts = ["replace nested conditional with guard clauses", "early return", "characterization tests"]
+hints = [
+  "Read the nesting from the outside in: each `if` that wraps the rest is a precondition. Its `else` branch is the guard's return value.",
+  "Negate each wrapping condition: `if (e.employeeActive) {...} else {X}` becomes `if (!e.employeeActive) return X`. `e.hasReceipt || e.amount < 25` negates to `!e.hasReceipt && e.amount >= 25`.",
+  "Final order: inactive, too old (> 90), invalid amount (<= 0), receipt required, meals over 75, equipment over 500 (new), over 1000, approved. Drop the `let result` entirely.",
+]
+
+[[resources]]
+title = "Refactoring.Guru: Replace Nested Conditional with Guard Clauses"
+url = "https://refactoring.guru/replace-nested-conditional-with-guard-clauses"
+
+[[resources]]
+title = "TypeScript Handbook: Narrowing"
+url = "https://www.typescriptlang.org/docs/handbook/2/narrowing.html"
+note = "Guards also narrow types: after `if (x === null) return`, x is non-null below."
+
+[predict]
+question = "Expense: inactive employee, amount -5. The nested code says 'inactive employee'. If your guards check the amount before the employee, what do you get?"
+choices = ["Still 'rejected: inactive employee'", "'rejected: invalid amount'", "A type error"]
+answer = 1
+why = "Guards return at the first failing check, so their order is behaviour. The nested version checked the employee first; the flattened version must too."
+
+[followup]
+question = "Some style guides say 'one return per function'. Why do guard clauses break that rule on purpose?"
+answer = "Single-exit made sense when functions had to release resources at one exit point (C without RAII or finally). With GC and try/finally, the cost of many exits is gone, while the benefit of guards stays: each precondition is stated and dismissed next to its outcome, and the main path reads top to bottom without nesting."

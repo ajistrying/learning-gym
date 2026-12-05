@@ -5,6 +5,7 @@
   "description": "Toolchain for the TypeScript track: tsc type-checks, node --test runs the tests.",
   "devDependencies": {
     "@types/node": "^22.18.0",
+    "pyright": "^1.1.414",
     "typescript": "^5.9.0"
   }
 }

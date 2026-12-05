@@ -1,4 +1,5 @@
 title = "Layered app, part 1: a pure domain core"
+minutes = 45
 concepts = ["domain model", "layered architecture", "money as integer cents", "Decimal parsing", "validation in __post_init__", "pure functions"]
 hints = [
   "Everything here is pure: no files, no printing. Put the rules in the types (`Expense` validates itself) and keep money as integer cents from the moment text is parsed.",

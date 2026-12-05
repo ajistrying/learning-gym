@@ -1,4 +1,5 @@
 title = "Exceptions done right"
+minutes = 20
 concepts = ["custom exception hierarchy", "raise ... from", "__cause__", "don't swallow", "atomic operations"]
 hints = [
   "Start from the callers: what do they need to tell apart? A missing account, too little money, and a bad amount are different situations, and a failed `transfer` must leave every balance exactly as it was.",

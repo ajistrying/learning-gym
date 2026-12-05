@@ -1,0 +1,28 @@
+title = "Bug hunt: the leaderboard that reshuffles the roster"
+minutes = 15
+concepts = ["debugging", "sorting", "mutation", "comparators"]
+hints = [
+  "Every symptom involves a `.sort(...)` call. Read each one and ask two questions: what order does it produce, and which array does it change?",
+  "`sort()` with no comparator doesn't compare numbers as numbers; think about why single-digit scores hide it. And `sort` doesn't return a new array.",
+  "Default `sort()` converts elements to strings and compares them (\"100\" < \"25\" < \"9\"); pass a numeric comparator like `(a, b) => a - b`. `players.sort(...)` sorts the caller's array in place and returns that same array: sort a copy (`[...players]` or `toSorted`).",
+]
+
+[[resources]]
+title = "MDN: Array.prototype.sort()"
+url = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort"
+note = "The description: default order converts to strings; sort is in place."
+
+[[resources]]
+title = "MDN: Array.prototype.toSorted()"
+url = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/toSorted"
+note = "The copying version (ES2023)."
+
+[predict]
+question = "What does `[10, 9, 1, 100].sort()` return?"
+choices = ["[1, 9, 10, 100]", "[1, 10, 100, 9]", "[100, 10, 9, 1]"]
+answer = 1
+why = "Without a comparator, sort converts each element to a string and compares UTF-16 code units: \"1\" < \"10\" < \"100\" < \"9\"."
+
+[followup]
+question = "How could the type system or a linter have caught these?"
+answer = "Typing inputs as `readonly Player[]` makes `players.sort(...)` a compile error, which forces a copy (`toSorted` or a spread). typescript-eslint's `@typescript-eslint/require-array-sort-compare` flags `sort()`/`toSorted()` without a comparator (by default it ignores arrays of strings). A test with multi-digit numbers, and one that checks the input array after the call, would catch both at runtime."

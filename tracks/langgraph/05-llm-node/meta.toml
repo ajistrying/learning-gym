@@ -1,4 +1,5 @@
 title = "A single LLM node"
+minutes = 30
 concepts = ["chat model as a node", "dependency injection", "SystemMessage", "fake models for tests", "message.text"]
 hints = [
   "An LLM node is an ordinary node: read state, call something, return `{\"messages\": [reply]}`. The model comes in as a parameter, so the node has to be defined inside `build_chatbot` where it can see `model` and `system_prompt` (a closure).",

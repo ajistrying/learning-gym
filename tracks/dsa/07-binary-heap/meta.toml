@@ -1,4 +1,5 @@
 title = "Binary min-heap"
+minutes = 25
 concepts = ["complete binary tree in an array", "sift up", "sift down", "bottom-up heapify"]
 pattern = "build the structure"
 hints = [

@@ -1,4 +1,5 @@
 title = "Unions and narrowing"
+minutes = 20
 concepts = ["union types", "typeof / in / instanceof narrowing", "control-flow analysis", "unknown vs any"]
 hints = [
   "Each branch of an `if` narrows the type for the code inside it. Hover a variable in the editor after a `typeof` check to see its narrowed type.",

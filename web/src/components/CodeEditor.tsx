@@ -5,15 +5,14 @@ import TsWorker from "monaco-editor/language/typescript/ts.worker?worker"
 import { Lock } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import type { FileEntry } from "@/lib/api"
+import { checkPython, fileUri, setupLanguages } from "@/lib/languages"
 import { useDark } from "@/lib/theme"
 import { cn } from "@/lib/utils"
 
 // Bundle Monaco locally instead of the default CDN, so the editor works offline.
 self.MonacoEnvironment = { getWorker: (_, label) => (label === "typescript" || label === "javascript" ? new TsWorker() : new EditorWorker()) }
 loader.config({ monaco })
-// The real type-check runs on the server (tsc --strict); in the browser, imports like "./exercise.ts" and
-// "node:test" can't resolve, so keep syntax errors but skip semantic diagnostics to avoid false red squiggles.
-monaco.typescript.typescriptDefaults.setDiagnosticsOptions({ noSemanticValidation: true })
+setupLanguages()
 
 type Props = {
   exerciseId: string
@@ -31,6 +30,29 @@ export function CodeEditor({ exerciseId, files, value, onChange, onRun, onSave }
   const keys = useRef({ onRun, onSave })
   keys.current = { onRun, onSave }
   useEffect(() => setActive(files[0]?.name), [exerciseId, files])
+
+  // One model per file so cross-file imports, go-to-definition and type errors work across tabs.
+  useEffect(() => {
+    for (const f of files) {
+      const uri = fileUri(exerciseId, f.name)
+      const lang = f.name.endsWith(".ts") ? "typescript" : "python"
+      const m = monaco.editor.getModel(uri) ?? monaco.editor.createModel(f.editable ? value : f.content, lang, uri)
+      if (!f.editable && m.getValue() !== f.content) m.setValue(f.content)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- value is synced by <Editor>; this only seeds models
+  }, [exerciseId, files])
+
+  // Pyright squiggles for the Python file you're editing, shortly after you stop typing.
+  const editable = files.find((f) => f.editable)
+  useEffect(() => {
+    if (!editable?.name.endsWith(".py")) return
+    const t = setTimeout(() => {
+      const m = monaco.editor.getModel(fileUri(exerciseId, editable.name))
+      if (m) checkPython(m)
+    }, 500)
+    return () => clearTimeout(t)
+  }, [exerciseId, editable?.name, value])
+
   const file = files.find((f) => f.name === active) ?? files[0]
   if (!file) return null
 
@@ -52,7 +74,7 @@ export function CodeEditor({ exerciseId, files, value, onChange, onRun, onSave }
       </div>
       <div className="min-h-0 flex-1">
         <Editor
-          path={`${exerciseId}/${file.name}`}
+          path={fileUri(exerciseId, file.name).toString()}
           language={file.name.endsWith(".ts") ? "typescript" : "python"}
           theme={dark ? "vs-dark" : "light"}
           value={file.editable ? value : file.content}
@@ -60,7 +82,9 @@ export function CodeEditor({ exerciseId, files, value, onChange, onRun, onSave }
           options={{
             readOnly: !file.editable, minimap: { enabled: false }, fontSize: 13, tabSize: file.name.endsWith(".ts") ? 2 : 4,
             scrollBeyondLastLine: false, automaticLayout: true, padding: { top: 12 },
-            renderLineHighlight: "line", fontLigatures: true,
+            renderLineHighlight: "line", fontLigatures: true, fixedOverflowWidgets: true,
+            quickSuggestions: { other: true, comments: false, strings: false }, suggestOnTriggerCharacters: true,
+            parameterHints: { enabled: true }, hover: { enabled: "on", delay: 300 },
           }}
           onMount={(ed) => {
             ed.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => keys.current.onRun())

@@ -1,4 +1,5 @@
 title = "Count subarrays with sum k"
+minutes = 25
 concepts = ["prefix sums", "hash map of counts", "sum(i..j) = P[j+1] - P[i]", "works with negatives"]
 pattern = "prefix sums + hashing"
 hints = [

@@ -1,4 +1,5 @@
 title = "Capstone: an expense tracker CLI, wired properly"
+minutes = 45
 concepts = ["argparse subcommands", "composition root", "dependency injection", "repository Protocol", "testing through the public interface", "capsys", "tmp_path"]
 hints = [
   "Build the repositories first (they mirror the previous lessons), then a parser, then one small function per command. `main` only parses, picks the repository, dispatches, and turns a `ValueError` into `error: ...` on stderr plus exit code 1.",

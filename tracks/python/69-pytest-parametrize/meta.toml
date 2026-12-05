@@ -1,0 +1,28 @@
+title = "Writing tests: pytest basics and parametrize"
+minutes = 20
+concepts = ["writing tests", "pytest", "parametrize", "boundary value testing", "mutation testing"]
+hints = [
+  "Every `if` in impl.py is a boundary. For each one, test the last value on one side and the first value on the other (2 and 3, 12 and 13, ...). A test in the middle of a band catches almost nothing.",
+  "Put the band table in one `@pytest.mark.parametrize((\"age\", \"expected\"), [...])` test. Then write a second table for `student=True`: one row where the discount applies, and rows in the other bands where it must not.",
+  "Validation needs both ends: one age just below 0 and one just above 120, each inside `with pytest.raises(ValueError):`. A senior student is the row most suites forget.",
+]
+
+[[resources]]
+title = "pytest docs: How to parametrize fixtures and test functions"
+url = "https://docs.pytest.org/en/stable/how-to/parametrize.html"
+note = "The @pytest.mark.parametrize section; skip the fixture parametrization part for now."
+
+[[resources]]
+title = "pytest docs: Assertions about expected exceptions"
+url = "https://docs.pytest.org/en/stable/how-to/assert.html"
+note = "pytest.raises and its match= argument."
+
+[predict]
+question = "A suite tests ticket_price(1) == 0, ticket_price(8) == 800 and ticket_price(40) == 1400. Someone changes `age < 13` to `age <= 13`. Does the suite notice?"
+choices = ["Yes, the child test fails", "Yes, the adult test fails", "No: no test uses age 13, so every test still passes"]
+answer = 2
+why = "Mid-band values agree with both versions. Only a test right at the boundary (12 and 13) tells `<` from `<=`. That is the whole idea of boundary value testing."
+
+[followup]
+question = "Your suite killed every mutant. Does that prove ticket_price is correct?"
+answer = "No. It proves the suite would catch those specific faults. Mutation testing measures how sensitive the tests are, not whether the spec itself is right or complete. Tools like mutmut generate hundreds of mutants automatically; surviving ones point at untested behaviour."

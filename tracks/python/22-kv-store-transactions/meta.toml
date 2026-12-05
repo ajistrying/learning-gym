@@ -1,4 +1,5 @@
 title = "Design interview: key-value store with transactions"
+minutes = 45
 concepts = ["undo log", "nested transactions", "O(1) secondary index", "Counter", "sentinel values", "invariants"]
 hints = [
   "Keep one live `dict` that is always the current state, so `get` is trivial. Transactions don't hold copies of the data; each one only remembers what it needs to undo. `count` reads a second dict (value -> how many keys) that you keep in sync.",

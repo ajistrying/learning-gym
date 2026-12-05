@@ -1,4 +1,5 @@
 title = "Inventory, part 1: domain types"
+minutes = 45
 concepts = ["branded types", "smart constructors", "Result with discriminated errors", "event union", "fold / reduce", "pure domain core"]
 hints = [
   "Start with the types. `type Sku = Brand<string, \"Sku\">`; the only `as Sku` in the file goes in `parseSku`, right after the regex test passes. Same for `Quantity` in `parseQuantity` (`Number.isInteger(n) && n >= 0`).",

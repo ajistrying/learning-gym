@@ -1,0 +1,33 @@
+title = "Refactoring rep: split phase (parse, compute, render)"
+minutes = 25
+concepts = ["split phase", "split loop", "intermediate data structure", "pipeline", "separation of concerns"]
+hints = [
+    "Draw the data flow first: lines → list[Hit] → summary dict → text. Write the `Hit` dataclass and `parse_hits` (it only splits, checks for 5 fields and converts to int).",
+    "`summarize` filters bots into a `humans` list, then accumulates `paths[path] = (count + 1, max(slowest, ms))`; errors are a separate `sum(...)` over humans, and bots are `len(hits) - len(humans)`.",
+    "`render_report` is the stub's formatting code reading from the summary dict (sort key `(-count, path)`). `traffic_report` becomes one line; `traffic_json` is `json.dumps(summarize(parse_hits(lines)))`.",
+]
+
+[[resources]]
+title = "Refactoring catalog (Fowler): Split Phase"
+url = "https://refactoring.com/catalog/splitPhase.html"
+note = "The move, with the intermediate data structure between phases."
+
+[[resources]]
+title = "Refactoring catalog (Fowler): Split Loop"
+url = "https://refactoring.com/catalog/splitLoop.html"
+note = "Why one loop per job is usually worth the extra pass."
+
+[[resources]]
+title = "Martin Fowler: Refactoring with Loops and Collection Pipelines"
+url = "https://martinfowler.com/articles/refactoring-pipelines.html"
+note = "Turning accumulate-everything loops into pipelines, step by step."
+
+[predict]
+question = "Splitting the one loop into a filter pass, a counting pass and an error-counting pass makes the code walk the hits three times. Is that a problem?"
+choices = ["Yes, always keep one loop for performance", "Usually not: it's still O(n), and clarity wins unless profiling says otherwise"]
+answer = 1
+why = "Three linear passes are still linear, and for a nightly report the difference is noise. Split for clarity; if a profile ever shows the passes matter, fuse them back deliberately, with the phases' tests as a safety net."
+
+[followup]
+question = "The log grows to 50 GB. How does the split-phase design adapt?"
+answer = "Make parse_hits a generator (yield Hit per line) and make summarize consume an iterable in a single streaming pass (or fold), so memory stays constant. The phase boundaries and the Hit contract stay the same; only the plumbing between them becomes lazy."

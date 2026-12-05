@@ -1,4 +1,5 @@
 title = "Refactoring kata: flag arguments and long parameter lists"
+minutes = 30
 concepts = ["remove flag argument", "introduce parameter object", "keyword-only arguments", "validation in __post_init__", "long parameter list"]
 hints = [
     "Which parameters describe *what to export* (shared by both formats) and which one picks *how*? The first group becomes the dataclass; the `as_csv` flag becomes two function names.",

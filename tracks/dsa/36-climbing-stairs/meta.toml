@@ -1,4 +1,5 @@
 title = "Counting ways up the stairs"
+minutes = 25
 concepts = ["overlapping subproblems", "recurrence", "memoization", "tabulation", "O(1) rolling state"]
 pattern = "1D dynamic programming"
 hints = [

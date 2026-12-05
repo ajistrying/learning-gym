@@ -1,0 +1,28 @@
+title = "Refactoring rep: nested conditionals to guard clauses"
+minutes = 15
+concepts = ["guard clauses", "arrow code", "early return", "invert condition", "nesting"]
+hints = [
+    "List every `return \"denied: ...\"` in order of how deep it sits. Each one becomes a top-level `if ...: return ...` near the top of the function.",
+    "Status first: `refunded` → already refunded, then anything that is not `paid` → not paid. Then invert the window check (`> REFUND_WINDOW_DAYS`) and the amount check (`<= 0`).",
+    "The approvals collapse into one guard (`items_returned or tier == \"vip\"` → full) and a final `return \"approved: partial\"`. Slot the chargeback guard right after the status guards.",
+]
+
+[[resources]]
+title = "Refactoring.Guru: Replace Nested Conditional with Guard Clauses"
+url = "https://refactoring.guru/replace-nested-conditional-with-guard-clauses"
+note = "The mechanics of this rep, with a before/after."
+
+[[resources]]
+title = "Refactoring catalog (Fowler): Replace Nested Conditional with Guard Clauses"
+url = "https://refactoring.com/catalog/replaceNestedConditionalWithGuardClauses.html"
+note = "Fowler's short catalog entry: the sketch and the name to use in code review."
+
+[predict]
+question = "You lift `if days <= 30:` (which wrapped the happy path) out as a guard clause. What does the guard test?"
+choices = ["days <= 30", "days > 30", "days >= 30", "not days"]
+answer = 1
+why = "A guard exits on the *exceptional* case, so the condition is inverted: the old branch continued when days <= 30, so the guard returns when days > 30. Getting the boundary wrong here is the classic refactoring bug; the 30/31-day tests catch it."
+
+[followup]
+question = "Some teams have a 'single return' rule. What would you say in that code review?"
+answer = "Single exit came from languages with manual cleanup (C, goto). In Python, cleanup lives in with/finally, so early returns are safe, and guard clauses make the rules a readable list. A single return forces a result variable plus nesting, which is exactly the arrow code this rep removes."

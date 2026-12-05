@@ -1,4 +1,5 @@
 title = "Context managers: guaranteed setup and teardown"
+minutes = 20
 concepts = ["with", "__enter__/__exit__", "contextlib.contextmanager", "try/finally", "exception suppression"]
 hints = [
   "All three need code that runs after the block no matter how it ends. Think about what each one must do on success, on an exception, and what it must return from enter.",

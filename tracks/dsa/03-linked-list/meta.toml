@@ -1,4 +1,5 @@
 title = "Singly linked list"
+minutes = 25
 concepts = ["nodes and pointers", "head/tail", "O(1) insert at ends", "in-place reversal"]
 pattern = "build the structure"
 hints = [

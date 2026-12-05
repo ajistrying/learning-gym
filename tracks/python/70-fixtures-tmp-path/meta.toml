@@ -1,0 +1,27 @@
+title = "Writing tests: fixtures and tmp_path"
+minutes = 25
+concepts = ["writing tests", "pytest fixtures", "tmp_path", "testing file I/O", "test isolation"]
+hints = [
+  "Never touch real files: every test takes `tmp_path` (a fresh empty folder) and builds paths under it. A fixture like `def path(tmp_path): return tmp_path / \"settings.json\"` removes the repetition; another fixture can write a file that overrides just one key.",
+  "Think about what each function promises beyond its return value. Load-with-no-file returns a *copy*: change the result and check DEFAULTS didn't move. Save works in folders that don't exist yet, and afterwards the folder holds exactly one file (`list(folder.iterdir())`).",
+  "Round-trip through the disk: `update_setting(...)` then `load_settings(...)` again, so a change that is only returned (not saved) fails. A corrupt file is `path.write_text(\"{not json\")` plus `pytest.raises(ValueError, match=\"settings.json\")`. Unknown keys: `pytest.raises(KeyError)`.",
+]
+
+[[resources]]
+title = "pytest docs: How to use temporary directories and files in tests"
+url = "https://docs.pytest.org/en/stable/how-to/tmp_path.html"
+
+[[resources]]
+title = "pytest docs: How to use fixtures"
+url = "https://docs.pytest.org/en/stable/how-to/fixtures.html"
+note = "Read 'Fixtures can request other fixtures' and the yield-fixture teardown section."
+
+[predict]
+question = "Two tests both request the `tmp_path` fixture. What do they get?"
+choices = ["The same folder, so the second test sees the first test's files", "A different empty folder each, so they can't interfere", "The current working directory"]
+answer = 1
+why = "Fixtures are function-scoped by default: each test gets its own fresh value. tmp_path is a new, unique, empty directory per test, which is what makes file tests isolated and order-independent."
+
+[followup]
+question = "When would you use `scope=\"module\"` or `scope=\"session\"` on a fixture, and what is the risk?"
+answer = "For expensive setup shared by many tests (a database container, a large parsed file). The risk is shared mutable state: one test changes it and another test's result now depends on run order. Keep wide-scoped fixtures read-only, or reset them in a yield-fixture teardown."

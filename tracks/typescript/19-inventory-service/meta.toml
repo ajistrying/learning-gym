@@ -1,4 +1,5 @@
 title = "Inventory, part 3: service layer"
+minutes = 45
 concepts = ["application service", "dependency injection", "ports and fakes", "Result-typed errors", "deterministic tests"]
 hints = [
   "Declare the three port interfaces and `Deps` first, then give the class `readonly #deps: Deps` set in `constructor(deps: Deps)`. Replace `this.#repo` with `this.#deps.repo`, `new Date()` with `this.#deps.clock.now()`, `randomUUID()` with `this.#deps.ids.next()`, `console.log` with `await this.#deps.notifier.notify(...)`.",

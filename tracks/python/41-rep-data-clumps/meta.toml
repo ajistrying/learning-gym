@@ -1,0 +1,33 @@
+title = "Refactoring rep: data clumps to a dataclass"
+minutes = 20
+concepts = ["data clumps", "introduce parameter object", "frozen dataclass", "__post_init__", "move function to class"]
+hints = [
+    "Start with the type: `@dataclass(frozen=True) class Booking` with room, day, start, end. Then make `parse_booking` return `Booking(...)` instead of a tuple.",
+    "`overlaps` only ever uses two bookings' fields, so it becomes `def overlaps(self, other)`. Comparing `(self.room, self.day) == (other.room, other.day)` keeps it short. Same for `describe(self)`.",
+    "`conflict_report` becomes a comprehension over pairs: `for i, a in enumerate(bookings) for b in bookings[i + 1:] if a.overlaps(b)`. The new rule is a `__post_init__` that raises `ValueError` when `end <= start`.",
+]
+
+[[resources]]
+title = "Refactoring.Guru: Data Clumps"
+url = "https://refactoring.guru/smells/data-clumps"
+note = "The test for a clump: delete one value; do the others still make sense on their own?"
+
+[[resources]]
+title = "Refactoring.Guru: Introduce Parameter Object"
+url = "https://refactoring.guru/introduce-parameter-object"
+note = "The move, and the payoff: behaviour can follow the data into the new class."
+
+[[resources]]
+title = "Python docs: dataclasses (frozen, __post_init__)"
+url = "https://docs.python.org/3/library/dataclasses.html"
+note = "Read the frozen instances and post-init processing sections."
+
+[predict]
+question = "Where should the 'end must be after start' check live after this refactor?"
+choices = ["In conflict_report, before the loop", "In Booking.__post_init__", "In every function that reads start and end"]
+answer = 1
+why = "Validating at construction means an invalid Booking can never exist, so no consumer has to re-check. Checking in conflict_report protects one caller and leaves every future caller exposed."
+
+[followup]
+question = "Why frozen=True rather than a plain dataclass here?"
+answer = "A booking is a value: two bookings with the same fields are the same booking. Frozen makes it hashable (usable in sets and as dict keys), safe to share between lists without defensive copies, and guarantees the __post_init__ invariant can't be broken later by `b.end = 0`."

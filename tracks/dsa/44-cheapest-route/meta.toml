@@ -1,4 +1,5 @@
 title = "Cheapest route with the path itself"
+minutes = 25
 concepts = ["Dijkstra with predecessors", "path reconstruction", "early exit at the target", "named nodes"]
 pattern = "Dijkstra"
 hints = [

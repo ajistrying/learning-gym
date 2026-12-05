@@ -1,4 +1,5 @@
 title = "Merge and insert intervals"
+minutes = 25
 concepts = ["sort by start", "sweep", "overlap test", "touching endpoints"]
 pattern = "intervals"
 hints = [

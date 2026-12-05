@@ -1,4 +1,5 @@
 title = "Course order (topological sort)"
+minutes = 25
 concepts = ["DAG", "in-degree", "Kahn's algorithm", "cycle detection"]
 pattern = "topological sort"
 hints = [

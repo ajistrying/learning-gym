@@ -1,4 +1,5 @@
 title = "Order pipeline, part 4: refactor the legacy checkout, then extend it"
+minutes = 45
 concepts = ["characterization tests", "refactor vs extend", "replace conditional with table", "separate calculation from presentation", "open/closed principle", "float to Decimal at the boundary"]
 hints = [
     "Read legacy.checkout and list its steps: subtotal, bulk discount, coupon, cap, shipping, tax, print. Each step becomes one small function or one table; price_cart just calls them in that order.",

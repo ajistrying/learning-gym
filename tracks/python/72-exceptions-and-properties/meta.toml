@@ -1,0 +1,32 @@
+title = "Writing tests: exceptions, edge cases and properties"
+minutes = 30
+concepts = ["writing tests", "pytest.raises", "edge cases", "property-based testing", "round-trip property", "seeded randomness"]
+hints = [
+  "List the edges before writing anything: 0, the first value of each unit (60, 3600), a value with a zero unit in the middle, values whose minutes would overflow 59, negative input. Each becomes a row in a parametrized table.",
+  "For errors, `with pytest.raises(ValueError, match=\"...\")` checks the message too (`match` is a regex searched in str(exc), so anchor with ^...$ when the exact text matters). Malformed text deserves its own table: unknown unit, a unit with no number, units out of order, a repeated unit, the empty string.",
+  "The property is a round trip: for every s, `parse_duration(format_duration(s)) == s`. Loop over `range(0, 4 * 3600)` plus a couple of thousand `random.Random(<seed>).randrange(...)` values, and put `s` in the assert message so a failure tells you which input broke.",
+]
+
+[[resources]]
+title = "pytest docs: Assertions about expected exceptions"
+url = "https://docs.pytest.org/en/stable/how-to/assert.html"
+note = "pytest.raises, match=, and inspecting excinfo."
+
+[[resources]]
+title = "pytest docs: How to parametrize fixtures and test functions"
+url = "https://docs.pytest.org/en/stable/how-to/parametrize.html"
+
+[[resources]]
+title = "Python docs: random (seeded generators)"
+url = "https://docs.python.org/3/library/random.html"
+note = "random.Random(seed) gives a private, reproducible generator."
+
+[predict]
+question = "`with pytest.raises(ValueError): parse_duration(\"\")` passes. The code later changes to raise ValueError(\"invalid duration: ''\") instead of \"empty duration\". Does that test notice?"
+choices = ["Yes, the message changed", "No: any ValueError satisfies it; you need match= to pin the message", "No, pytest.raises only checks that something was raised"]
+answer = 1
+why = "pytest.raises(E) only checks the type (and subclasses). It does fail if nothing is raised, but to tell two different ValueErrors apart you need match= (or assert on excinfo.value)."
+
+[followup]
+question = "How is your seeded-random round-trip test different from a real property-based testing library like Hypothesis?"
+answer = "Same idea (a rule checked over many generated inputs), but Hypothesis generates smarter inputs (it targets edges like 0 and huge numbers), shrinks a failing input to the smallest example that still fails, and remembers failures in a database to replay them. The hand-rolled version is fine when you can't add a dependency; the fixed seed keeps it reproducible."

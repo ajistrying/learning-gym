@@ -14,7 +14,7 @@ Every exercise follows the same loop:
 
 ```bash
 uv sync                      # Python 3.12 venv with langgraph, pytest, rich, typer
-npm install                  # TypeScript track toolchain (tsc + @types/node); needs Node 22.18+
+npm install                  # tsc + @types/node (TypeScript track) and pyright (editor type-checking); Node 22.18+
 echo "ANTHROPIC_API_KEY=..." > .env  # only for the AI tutor; git-ignored, loaded automatically
 ```
 
@@ -33,6 +33,9 @@ uv run gym ui                                     # opens http://localhost:8765
   one at a time only if you ask) and **Read more** (free, vetted docs for that exercise's concepts). On the right,
   a Monaco editor (the editor from VS Code) with your `exercise.py` / `exercise.ts` editable and tests as
   read-only tabs.
+  The editor has real language support: TypeScript uses Monaco's built-in TS service with the grader's strict
+  flags (autocomplete, hover types, parameter hints, red squiggles, cross-file imports); Python gets completions,
+  hover docs and parameter hints from Jedi and type-check squiggles from Pyright, both run by the local server.
 - Below the editor: test results and the AI tutor (**Ask tutor** nudges about your actual code). ⌘S saves (it also autosaves), ⌘↵ runs the tests.
   Passing shows the follow-up question and a "Next exercise" button. Once solved, a **Reference** tab
   shows one model answer (hidden again while a review is due, so reviews stay from memory).
@@ -76,6 +79,7 @@ Modules and projects are defined per track in `tracks/<track>/track.toml`. An ex
 
 ```toml
 title = "..."
+minutes = 20                   # target time; the UI's interview timer shows it
 concepts = ["..."]
 hints = ["a nudge", "a bigger nudge", "nearly the answer"]   # top-level, before any [table]; 2-4, progressive
 
@@ -94,6 +98,19 @@ why = "..."
 question = "..."
 answer = "..."
 ```
+
+Exercise shapes beyond "implement this":
+
+- **Refactoring reps / legacy rescue:** the stub is working-but-smelly code. Characterization tests pin the
+  behaviour (they pass on the stub); structural tests (ast checks, function length, new names exist) fail until
+  the refactor is done. Usually ends with a small new requirement that the refactor makes easy.
+- **Bug hunts:** the stub is plausible code with 1-3 realistic bugs; the tests fail. The lesson describes the
+  symptom (a bug report), never the cause. Hints walk from "where to look" to "what's wrong".
+- **Leveled interview problems:** one spec in 4 levels, each adding requirements to the same code (like timed
+  industry coding assessments). Tests are grouped and ordered by level (`TestLevel1`..`TestLevel4` in pytest,
+  `describe("level 1")`.. in TS), and the lesson reveals all levels, with a suggested time per level.
+- **Writing tests:** the learner writes pytest tests in `exercise.py` against a provided module. `test_exercise.py`
+  runs those tests against the correct implementation (must pass) and against planted mutants (each must fail).
 
 `uv run gym validate [track]` checks that every stub fails, every reference solution passes, and every exercise
 has hints and resources. `uv run gym links [track]` checks every resource URL answers.

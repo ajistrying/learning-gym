@@ -1,0 +1,28 @@
+title = "Container protocols: a custom collection that feels built-in"
+minutes = 20
+concepts = ["__len__/__getitem__/__contains__/__iter__", "slice objects", "collections.abc.Sequence mixins", "iterable vs iterator", "NotImplemented for operators", "unhashable mutable containers"]
+hints = [
+    "Store a private list copy (list(tracks)) and delegate to it. `class Playlist(Sequence[str])` plus __len__ and __getitem__ already gives you iteration, `in`, index, count and reversed. Then override what needs to differ.",
+    "In __getitem__, check `isinstance(index, slice)` first and wrap the sliced list in a new Playlist. Raise TypeError for anything that isn't an int. Let the list raise IndexError for you.",
+    "__contains__: return False for non-str, else compare casefold() versions with any(...). __iter__ returns iter(self._tracks). __eq__ and __add__ start with `if not isinstance(other, Playlist): return NotImplemented`.",
+]
+
+[[resources]]
+title = "Python docs: collections.abc (abstract methods and mixins table)"
+url = "https://docs.python.org/3/library/collections.abc.html#collections-abstract-base-classes"
+note = "Which methods you write and which ones Sequence gives you."
+
+[[resources]]
+title = "Python docs: Emulating container types"
+url = "https://docs.python.org/3/reference/datamodel.html#emulating-container-types"
+note = "__len__, __getitem__ with slices, __iter__, __contains__ and their fallbacks."
+
+[predict]
+question = "A class defines only __getitem__ (raising IndexError past the end), no __iter__ or __contains__. What do `for x in obj` and `3 in obj` do?"
+choices = ["Both raise TypeError: not iterable", "Both work: Python falls back to calling __getitem__ with 0, 1, 2, ... until IndexError", "`for` works, `in` raises TypeError"]
+answer = 1
+why = "The old sequence protocol: iteration and membership fall back to indexing from 0 until IndexError. It works, but it's implicit and O(n) for `in`, which is why you usually define __iter__/__contains__ or inherit Sequence."
+
+[followup]
+question = "Why might you choose `class Playlist(list)` instead, and what goes wrong?"
+answer = "Subclassing list gives everything at once, but you inherit dozens of methods you didn't design (sort, insert, __setitem__, extend, ...), slicing and + return plain lists rather than Playlists, and many list methods bypass your overrides (e.g. extend doesn't call your append), so invariants leak. Composition plus Sequence (or MutableSequence) gives a deliberate, smaller API."

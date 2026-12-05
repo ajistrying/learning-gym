@@ -1,4 +1,5 @@
 title = "Dynamic array with amortized growth"
+minutes = 25
 concepts = ["contiguous memory", "resize by doubling", "amortized O(1)", "capacity vs size"]
 pattern = "build the structure"
 hints = [

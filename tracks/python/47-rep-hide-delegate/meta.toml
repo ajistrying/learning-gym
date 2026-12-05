@@ -1,0 +1,33 @@
+title = "Refactoring rep: message chains to hide delegate"
+minutes = 20
+concepts = ["message chains", "hide delegate", "Law of Demeter", "middle man", "encapsulation"]
+hints = [
+    "What do the three functions keep asking? 'Where does it go?' (an Address) and 'Who gets it?' (a name). Those are your two methods, on both Order and Shipment.",
+    "Each method takes one step: `Shipment.destination()` returns `self.order.destination()`; `Order.destination()` returns `self.customer.address`. Then replace the chains in the three functions.",
+    "For gift orders, add the defaulted field and a private `_recipient()` on Order returning `self.gift_recipient or self.customer`; `destination()` and `recipient_name()` both go through it.",
+]
+
+[[resources]]
+title = "Refactoring.Guru: Message Chains"
+url = "https://refactoring.guru/smells/message-chains"
+note = "The smell, and the warning about overdoing the fix (Middle Man)."
+
+[[resources]]
+title = "Refactoring.Guru: Hide Delegate"
+url = "https://refactoring.guru/hide-delegate"
+note = "The mechanics of this rep."
+
+[[resources]]
+title = "Refactoring catalog (Fowler): Hide Delegate"
+url = "https://refactoring.com/catalog/hideDelegate.html"
+note = "Fowler's sketch; its inverse, Remove Middle Man, is linked from there."
+
+[predict]
+question = "After the refactor, gift orders arrive. How many of the three dispatch functions must change?"
+choices = ["All three", "Only label", "None: only Order's recipient logic changes"]
+answer = 2
+why = "The functions ask `shipment.destination()` and `shipment.recipient_name()`. The rule for who receives a parcel lives once, in Order, so that's the only edit."
+
+[followup]
+question = "Is `shipment.destination().country` still a Law of Demeter violation?"
+answer = "Strictly, yes (it calls a method on a returned object), but Address is a plain value object, and reading a field of a value is not the coupling the law worries about. The law targets navigating through objects with behaviour and identity. Pragmatically: hide paths through your domain graph, don't wrap every field of a value."

@@ -1,4 +1,5 @@
 title = "Smallest truck that ships on time"
+minutes = 25
 concepts = ["binary search on answer", "greedy feasibility check", "search bounds", "monotonicity"]
 pattern = "binary search on answer"
 hints = [

@@ -1,0 +1,32 @@
+title = "Retry with backoff, jitter, abort and timeout"
+minutes = 30
+concepts = ["exponential backoff", "jitter", "AbortController / AbortSignal", "Promise.race", "timeouts", "injected sleep"]
+hints = [
+  "Start with `backoffDelay` (one line) and `defaultSleep`: `new Promise((resolve, reject) => { ... })` that rejects at once if `signal.aborted`, otherwise sets a timer and adds an `abort` listener that clears the timer and rejects with `signal.reason`.",
+  "`retry` is a `for (let attempt = 1; ; attempt++)` loop: `signal.throwIfAborted()`, `try { return await runAttempt(...) } catch (e) { if (signal.aborted) throw signal.reason; if (attempt > retries || !shouldRetry(e, attempt)) throw e }`, then `await sleep(jitter(backoffDelay(attempt, ...)), signal)`. Default `signal` to `new AbortController().signal` so it's never undefined.",
+  "In the attempt helper: `const finished = new AbortController(); const signal = AbortSignal.any([outer, finished.signal])`. Race `fn(attempt, signal)`, a promise that rejects when `signal` aborts, and (if `timeoutMs`) `sleep(timeoutMs, signal).then(() => { throw new TimeoutError(...) })`. Wrap the `await Promise.race(...)` in `try/finally { finished.abort() }`.",
+]
+
+[[resources]]
+title = "MDN: AbortController"
+url = "https://developer.mozilla.org/en-US/docs/Web/API/AbortController"
+
+[[resources]]
+title = "MDN: AbortSignal.any()"
+url = "https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal/any_static"
+note = "Combining the caller's signal with a per-attempt one."
+
+[[resources]]
+title = "AWS Architecture Blog: Exponential Backoff And Jitter"
+url = "https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/"
+note = "Why full jitter beats plain backoff, with simulations."
+
+[predict]
+question = "`await Promise.race([fetchData(), timeout(50)])` and the timeout wins. What happens to the fetch?"
+choices = ["It is cancelled automatically", "It keeps running; its result (or error) is ignored by the race", "Promise.race throws an AggregateError"]
+answer = 1
+why = "Promises have no built-in cancellation. The race only settles with the first result; the losing work continues and holds its sockets and timers. That's why you pass an AbortSignal into the work and abort it when the attempt is over."
+
+[followup]
+question = "Which errors should `shouldRetry` reject for an HTTP client, and why is retrying a POST risky?"
+answer = "Retry network errors, timeouts, 429 (honouring Retry-After) and 5xx like 502/503/504; don't retry other 4xx, which will fail identically. A POST that timed out may have succeeded on the server, so retrying can charge a card twice. Only retry non-idempotent requests when the server supports an idempotency key that makes duplicates safe."

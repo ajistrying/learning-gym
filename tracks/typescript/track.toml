@@ -13,3 +13,18 @@ exercises = ["14","15","16"]
 title = "Project: Inventory service"
 project = true
 exercises = ["17","18","19","20"]
+[[module]]
+title = "Refactoring reps"
+exercises = ["21","22","23","24","25","26","27","28","29","30"]
+[[module]]
+title = "Legacy rescue"
+exercises = ["31","32","33"]
+[[module]]
+title = "Async utilities"
+exercises = ["34","35","36","37"]
+[[module]]
+title = "Bug hunts"
+exercises = ["38","39","40","41","42"]
+[[module]]
+title = "Leveled interview problems"
+exercises = ["43","44","45","46","47"]

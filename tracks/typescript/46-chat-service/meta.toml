@@ -1,0 +1,28 @@
+title = "Leveled: chat service with threads and unread counts"
+minutes = 80
+concepts = ["leveled interview problem", "one store, many views", "soft delete", "version history", "regex matchAll", "read cursors"]
+hints = [
+  "Level 1: `Map<channelId, Map<userId, number>>` for channels and members (the number becomes the read position at level 4), and one `Map<messageId, Message>` for messages. Render through a single private `render(m)`.",
+  "Level 2: give Message a `root: string | null`. A reply's root is `parent.root ?? parent.id`, which flattens replies-to-replies. For mentions, `[...text.matchAll(/@(\\w+)/g)].some(m => m[1] === userId)`, skipping the author's own messages and channels the user isn't in.",
+  "Level 3: store `versions: string[]` and `deleted: boolean`. Edit pushes, history copies the array, render checks `deleted` first and adds \" (edited)\" when `versions.length > 1`. Make the mention check read `versions.at(-1)` and return false for deleted messages.",
+  "Level 4: `join` and `markRead` set the member's read position. A private `unread(userId, channelId)` filters messages by channel, not deleted, not by the user, `postedAt > lastRead`; `unreadCount` is its length and `unreadMentions` sums the mention-filtered lengths over the user's channels.",
+]
+
+[[resources]]
+title = "MDN: String.prototype.matchAll"
+url = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/matchAll"
+note = "Why the regex needs the g flag, and reading capture groups from each match."
+
+[[resources]]
+title = "MDN: Map"
+url = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map"
+
+[predict]
+question = "Messages m1 (top-level), m2 (reply to m1) and m3 (reply to m2) exist. With `root = parent.root ?? parent.id`, what is m3's root?"
+choices = ["m2", "m1", "null"]
+answer = 1
+why = "m2's root is m1 (its parent m1 has root null, so `?? parent.id` gives m1). m3's parent is m2, whose root is m1, so `parent.root ?? ...` gives m1 directly. One line flattens arbitrarily deep reply chains into a single thread."
+
+[followup]
+question = "Unread counts rescan every message on each call. A channel with millions of messages makes that too slow. What would you change, and what stays the same?"
+answer = "Keep per-(user, channel) counters, or per-channel message lists with a binary search on postedAt since messages arrive in time order. Posting increments counters for other members; markRead resets one; delete decrements counters for users who hadn't read it (which needs postedAt vs. each read position). The public API and level 1-3 behaviour stay the same, which is the point of keeping the counting behind `unreadCount` rather than letting callers scan."

@@ -1,4 +1,5 @@
 title = "Conditional edges and loops"
+minutes = 30
 concepts = ["add_conditional_edges", "routing function", "path map", "cycles", "recursion_limit", "GraphRecursionError"]
 hints = [
   "The graph has a single real node, `step`. Everything else is routing: after START and after every `step`, the same function decides 'go again' or 'stop'. A loop is just a conditional edge that can point back at `step`.",

@@ -1,4 +1,5 @@
 title = "Binary search tree"
+minutes = 25
 concepts = ["BST invariant", "recursive insert/search", "deletion cases", "in-order traversal", "height"]
 pattern = "build the structure"
 hints = [
