@@ -36,7 +36,11 @@ uv run gym ui                                     # opens http://localhost:8765
   The editor has real language support: TypeScript uses Monaco's built-in TS service with the grader's strict
   flags (autocomplete, hover types, parameter hints, red squiggles, cross-file imports); Python gets completions,
   hover docs and parameter hints from Jedi and type-check squiggles from Pyright, both run by the local server.
-- Below the editor: test results and the AI tutor (**Ask tutor** nudges about your actual code). ⌘S saves (it also autosaves), ⌘↵ runs the tests.
+- Below the editor: test results and the **Mentor**, a chat with an engineering mentor (Claude) about the
+  exercise. It sees the lesson, your current code and the latest test output on every turn; it guides with
+  questions and escalating hints instead of handing over the solution, explains concepts and trade-offs, and
+  reviews your code when asked. Conversations are kept per exercise in your browser. **Ask mentor** and
+  **Review** in the header start one with a ready-made question. ⌘S saves (it also autosaves), ⌘↵ runs the tests.
   Passing shows the follow-up question and a "Next exercise" button. Once solved, a **Reference** tab
   shows one model answer (hidden again while a review is due, so reviews stay from memory).
 

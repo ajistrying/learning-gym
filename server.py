@@ -125,6 +125,24 @@ async def tutor(ex_id: str, mode: str):
     return {"text": await run_in_threadpool(ask, mode, ex, gym.ws(ex), output)}
 
 
+class ChatBody(BaseModel):
+    messages: list[dict]   # [{"role": "user"|"assistant", "content": str}, ...], last one from the user
+    test_output: str = ""
+
+
+@app.post("/api/exercise/{ex_id:path}/chat")
+def chat(ex_id: str, body: ChatBody):
+    """Multi-turn mentor conversation about this exercise, streamed as plain text."""
+    from fastapi.responses import StreamingResponse
+    from tutor import chat as mentor
+    ex = _ex(ex_id)
+    msgs = [{"role": m["role"], "content": str(m["content"])} for m in body.messages
+            if m.get("role") in ("user", "assistant") and m.get("content")][-40:]
+    if not msgs or msgs[-1]["role"] != "user":
+        raise HTTPException(400, "last message must be from the user")
+    return StreamingResponse(mentor(ex, gym.ws(ex), msgs, body.test_output), media_type="text/plain; charset=utf-8")
+
+
 # ---------- editor intelligence ----------
 # TypeScript runs fully in the browser (Monaco's TS worker); it only needs Node's type declarations.
 # Python has no in-browser service, so completions/hover/signatures come from Jedi and diagnostics from Pyright.

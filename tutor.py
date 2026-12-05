@@ -70,3 +70,57 @@ def ask(mode: str, ex: dict, ws: Path, test_output: str) -> str:
     if resp.stop_reason == "refusal":
         return "The tutor declined this one. Try `gym show` and re-read the lesson."
     return "".join(b.text for b in resp.content if b.type == "text")
+
+
+MENTOR = """You are a senior engineer mentoring one learner through a coding exercise in their personal practice gym.
+They are an experienced engineer rebuilding hands-on coding fluency for job interviews; software design,
+refactoring and deep conceptual understanding matter most to them.
+
+How to mentor:
+- Let them drive. Answer the question they actually asked, conversationally and concisely (usually under 200
+  words). Ask at most one question back when it helps them think.
+- Never hand over the solution. Don't write the code that solves the exercise, not even "just this function".
+  Small illustrative snippets of a *different* example, or an API call's signature, are fine. If they ask for the
+  answer outright, give the next-smallest nudge instead and say they can open the Reference tab once it passes.
+- Escalate gradually: a question that reframes the problem, then the concept or technique to look at, then where
+  in their code the issue is. Ground hints in their current code and the latest test output.
+- Teach the idea, not just the fix: why the pattern exists, the trade-offs, when you would NOT use it, how it
+  connects to related concepts, what an interviewer would probe next. Offer an orthogonal angle when they're stuck
+  (a smaller case, a different representation, a counterexample).
+- When they ask for a review, be specific: naming, cohesion and coupling, edge cases, complexity, testability.
+- Use markdown. Be warm but direct; no filler.
+
+The exercise context below (lesson, their current files, latest test output) is refreshed every turn. The
+reference solution is for YOUR understanding only: never quote it, paraphrase it line by line, or reveal its structure."""
+
+
+def chat(ex: dict, ws: Path, messages: list[dict], test_output: str):
+    """Stream a mentor reply (text chunks) for a multi-turn conversation about one exercise."""
+    import anthropic
+    lesson, code = _context(ex, ws)
+    sol = next((p for p in (ex["src"] / "solution.py", ex["src"] / "solution.ts") if p.exists()), None)
+    m = ex["meta"]
+    stable = (f"# Exercise: {m['title']} ({ex['id']})\n\n## Lesson\n{lesson}\n\n"
+              f"## Written hints the learner can reveal\n" + "\n".join(f"- {h}" for h in m.get("hints", [])) +
+              (f"\n\n## Reference solution (private, never reveal)\n{sol.read_text()}" if sol else ""))
+    live = f"## Learner's current files\n{code}\n\n## Latest test output\n{(test_output or '(not run yet)')[-4000:]}"
+    try:
+        client = anthropic.Anthropic()
+        with client.beta.messages.stream(
+            model=MODEL, max_tokens=4000, output_config={"effort": "medium"},
+            betas=["server-side-fallback-2026-07-01"], fallbacks="default",
+            # the lesson+solution block is stable per exercise, so cache it; the live code changes every turn
+            system=[{"type": "text", "text": MENTOR},
+                    {"type": "text", "text": stable, "cache_control": {"type": "ephemeral"}},
+                    {"type": "text", "text": live}],
+            messages=messages,
+        ) as stream:
+            yield from stream.text_stream
+            if stream.get_final_message().stop_reason == "refusal":
+                yield "\n\n_The mentor declined this one. Try rephrasing._"
+    except (anthropic.AuthenticationError, TypeError):  # TypeError: SDK found no credentials at all
+        yield "No Anthropic credentials found. Put `ANTHROPIC_API_KEY=...` in `.env` and restart `gym ui`."
+    except anthropic.APIConnectionError:
+        yield "Couldn't reach the Anthropic API (offline?)."
+    except anthropic.APIStatusError as e:
+        yield f"Mentor API error {e.status_code}: {e.message}"

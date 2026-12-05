@@ -12,6 +12,7 @@ import { Markdown } from "@/components/Markdown"
 import { PredictCard } from "@/components/PredictCard"
 import { StatusIcon } from "@/components/StatusIcon"
 import { HintsCard, ResourcesCard } from "@/components/LearningAids"
+import { MentorChat, type MentorHandle } from "@/components/MentorChat"
 import { TimerButton, useTimer } from "@/components/Timer"
 import { api, type CheckResult, type Exercise } from "@/lib/api"
 import { useProgress } from "@/lib/store"
@@ -26,9 +27,9 @@ export function ExercisePage() {
   const [ex, setEx] = useState<Exercise | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [code, setCode] = useState("")
-  const [busy, setBusy] = useState<null | "check" | "hint" | "review" | "reset">(null)
+  const [busy, setBusy] = useState<null | "check" | "reset">(null)
   const [result, setResult] = useState<CheckResult | null>(null)
-  const [tutorText, setTutorText] = useState("")
+  const mentor = useRef<MentorHandle>(null)
   const [tab, setTab] = useState("results")
   const [passed, setPassed] = useState<CheckResult | null>(null)
   const [revealed, setRevealed] = useState(false)
@@ -38,7 +39,7 @@ export function ExercisePage() {
   const stacked = !useMedia("(min-width: 768px)") // phones: lesson above the editor instead of beside it
 
   const load = useCallback(async () => {
-    setEx(null), setLoadError(null), setResult(null), setTutorText(""), setTab("results"), setReference(null)
+    setEx(null), setLoadError(null), setResult(null), setTab("results"), setReference(null)
     try {
       const e = await api.exercise(id)
       setEx(e)
@@ -84,16 +85,10 @@ export function ExercisePage() {
     }
   }
 
-  const tutor = async (mode: "hint" | "review") => {
-    setBusy(mode), setTab("tutor"), setTutorText("")
-    try {
-      await save()
-      setTutorText((await api.tutor(id, mode)).text)
-    } catch (e) {
-      setTutorText(`**Error:** ${e}`)
-    } finally {
-      setBusy(null)
-    }
+  // Header buttons and the pass dialog start a mentor conversation with a ready-made question.
+  const ask = (text: string) => {
+    setTab("mentor")
+    setTimeout(() => mentor.current?.send(text)) // after the tab has mounted the chat
   }
 
   const showReference = async () => {
@@ -120,8 +115,8 @@ export function ExercisePage() {
             {result ? (result.ok ? <CheckCircle2 className="text-emerald-500" /> : <XCircle className="text-rose-500" />) : null}
             Test results
           </TabsTrigger>
-          <TabsTrigger value="tutor">
-            <Sparkles /> Tutor
+          <TabsTrigger value="mentor">
+            <Sparkles /> Mentor
           </TabsTrigger>
           {live?.solved && !live.review_due && (
             <TabsTrigger value="reference" onClick={showReference}>
@@ -152,14 +147,8 @@ export function ExercisePage() {
           <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" /> Loading…</p>
         )}
       </TabsContent>
-      <TabsContent value="tutor" className="min-h-0 flex-1 overflow-auto p-4">
-        {busy === "hint" || busy === "review" ? (
-          <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" /> Thinking…</p>
-        ) : tutorText ? (
-          <Markdown>{tutorText}</Markdown>
-        ) : (
-          <p className="text-sm text-muted-foreground">Stuck? The written hints under the lesson come first. Ask the tutor for a nudge about your actual code, or, once it passes, for a design review.</p>
-        )}
+      <TabsContent value="mentor" keepMounted className="min-h-0 flex-1 data-[hidden]:hidden">
+        <MentorChat ref={mentor} id={id} beforeSend={save} testOutput={result?.output ?? ""} />
       </TabsContent>
     </Tabs>
   )
@@ -186,10 +175,10 @@ export function ExercisePage() {
             <Button variant="ghost" size="sm" onClick={reset} disabled={!!busy} title="Reset">
               <RotateCcw /> <span className="hidden xl:inline">Reset</span>
             </Button>
-            <Button variant="outline" size="sm" onClick={() => tutor("hint")} disabled={!!busy} title="Ask the AI tutor for a nudge about your code">
-              <MessageSquareText /> <span className="hidden xl:inline">Ask tutor</span>
+            <Button variant="outline" size="sm" onClick={() => ask("Give me a small hint based on my current code.")} disabled={!!busy} title="Ask the mentor for a hint about your code">
+              <MessageSquareText /> <span className="hidden xl:inline">Ask mentor</span>
             </Button>
-            <Button variant="outline" size="sm" onClick={() => tutor("review")} disabled={!!busy} title="Design review">
+            <Button variant="outline" size="sm" onClick={() => ask("Review my current solution: design, naming, edge cases, complexity.")} disabled={!!busy} title="Design review">
               <Sparkles /> <span className="hidden xl:inline">Review</span>
             </Button>
             <Button size="sm" onClick={check} disabled={!!busy}>
@@ -277,7 +266,7 @@ export function ExercisePage() {
             <Button variant="outline" onClick={() => (setPassed(null), showReference())}>
               <BookOpenCheck /> Reference solution
             </Button>
-            <Button variant="outline" onClick={() => (setPassed(null), tutor("review"))}>
+            <Button variant="outline" onClick={() => (setPassed(null), ask("I passed. Review my solution and tell me what an interviewer would probe next."))}>
               <Sparkles /> Get a review
             </Button>
             {nextId && (
