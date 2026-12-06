@@ -1,0 +1,34 @@
+title = "Path sums: root-to-leaf, count k-paths, maximum path"
+minutes = 35
+concepts = ["pass state down", "prefix sums on the recursion path", "undo on return (backtracking)", "global best vs returned gain", "negative values"]
+pattern = "tree recursion (both directions)"
+hints = [
+  "Three different flows. Root-to-leaf: carry what is left of the target down. Any downward path: it is a subarray of a root-to-node path, so the subarray-sum-equals-k trick applies. Max path: a path bends at one highest node, and what a node can offer its parent is different from the best path through it.",
+  "count_paths: a Counter of running sums on the current root-to-node path, seeded with {0: 1}. At each node, add counter[running - k], then add running to the counter, recurse, and remove it again when you return. max_path_sum: a helper returns the best downward gain from a node and updates a nonlocal best.",
+  "max_path_sum: left = max(gain(left), 0) and the same on the right; best = max(best, val + left + right); return val + max(left, right). Start best at root.val, not 0, for all-negative trees. has_path_sum: only test 'remainder == 0' at a node with no children.",
+]
+
+[[resources]]
+title = "Prefix sum (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Prefix_sum"
+note = "Why the sum of a slice is a difference of two prefix sums, the heart of count_paths."
+
+[[resources]]
+title = "Maximum subarray problem (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Maximum_subarray_problem"
+note = "Kadane's 'drop a negative prefix' idea, which max_path_sum applies to branches."
+
+[[resources]]
+title = "Tree traversal (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Tree_traversal"
+note = "Pre-order to pass state down, post-order to bring results up."
+
+[predict]
+question = "In max_path_sum, the helper returns node.val + max(left_gain, right_gain) to its parent instead of node.val + left_gain + right_gain. Why?"
+choices = ["It is faster", "A path through the parent can continue into only one of the node's branches; taking both would make it fork", "To handle negative values", "It is a bug; both should be returned"]
+answer = 1
+why = "A path visits each node once and cannot branch. The two-sided sum is a complete path bending at this node, so it only updates the global best; the parent gets a one-sided extension."
+
+[followup]
+question = "Why must count_paths remove the current running sum from the counter before returning, and what would go wrong without it?"
+answer = "The counter must hold exactly the prefixes on the current root-to-node path. Without the removal, a node's prefix would still be there while exploring its sibling's subtree, so a 'path' jumping from one branch into the other would be counted. Removing it on return (backtracking) keeps it O(n) and correct."

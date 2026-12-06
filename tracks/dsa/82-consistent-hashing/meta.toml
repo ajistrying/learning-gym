@@ -1,0 +1,38 @@
+title = "Consistent hashing ring with virtual nodes"
+minutes = 35
+concepts = ["consistent hashing", "virtual nodes", "binary search on a ring", "partitioning", "replica preference list"]
+pattern = "build the structure"
+hints = [
+  "The ring is just a sorted list of integer positions plus a map from position to physical node. Each physical node contributes `vnodes` positions, hashed from labels like `node#0`, `node#1`, ... with the provided `stable_hash`.",
+  "A key belongs to the first position that is >= the key's hash. `bisect_left` on the sorted positions gives that index in O(log n); if it equals the length, wrap around to index 0 (a modulo does it). Keep the list sorted on add with `insort`, and on remove find each position with `bisect_left` and delete it.",
+  "For `get_nodes`, start at the same index and keep stepping clockwise (wrapping), appending each position's owner only if it is not already in the result, until you have `count` nodes or have visited every position. Validate: empty ring -> LookupError, duplicate add -> ValueError, unknown remove -> KeyError.",
+]
+
+[[resources]]
+title = "Dynamo: Amazon's Highly Available Key-value Store (SOSP 2007)"
+url = "https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf"
+note = "Section 4.2 (partitioning with virtual nodes) and 4.3 (replication via the preference list) are this exercise."
+
+[[resources]]
+title = "Wikipedia: Consistent hashing"
+url = "https://en.wikipedia.org/wiki/Consistent_hashing"
+note = "The 1/n movement argument and the variance that virtual nodes fix."
+
+[[resources]]
+title = "Apache Cassandra: Dynamo architecture (tokens and vnodes)"
+url = "https://cassandra.apache.org/doc/latest/cassandra/architecture/dynamo.html"
+note = "How a production database assigns token ranges and why num_tokens matters."
+
+[[resources]]
+title = "Python docs: bisect"
+url = "https://docs.python.org/3/library/bisect.html"
+
+[predict]
+question = "A cluster of 9 nodes uses consistent hashing. You add a 10th. Roughly what fraction of keys change owner? (With plain `hash(key) % n`, it would be about 90%.)"
+choices = ["About 90%, same as modulo", "About 10%", "About 50%", "None: existing keys never move"]
+answer = 1
+why = "Only keys that fall in the arcs the new node takes over move, and they all move to the new node. With balanced load the new node ends up with ~1/10 of the keyspace, so ~10% of keys move. Modulo hashing reshuffles almost everything because changing n changes every key's remainder."
+
+[followup]
+question = "Why do real systems use virtual nodes instead of one position per server?"
+answer = "With one position per server, arc lengths are random, so load is badly skewed (in this setup, one point each gives the busiest of 10 nodes ~3.4x the mean; 200 vnodes brings it to ~1.2x). Many vnodes average out the arcs. They also spread the work of a join or failure: a new node takes small slices from every existing node instead of one big slice from a single neighbour, and a failed node's load lands on many survivors. Weighted capacity falls out too: give a bigger machine more vnodes. The costs are a bigger ring to store and gossip (Cassandra lowered its default num_tokens from 256 to 16 for this reason) and more ranges to repair."

@@ -1,0 +1,39 @@
+title = "DP on trees and bitmasks"
+minutes = 40
+concepts = ["tree DP: return a tuple per subtree", "post-order as the DP order", "bitmask as a set state", "dp[mask] over 2^n subsets", "when 2^n * n is feasible"]
+pattern = "Tree DP / bitmask DP"
+hints = [
+  "Tree: the state is a node plus one bit, 'is this node robbed?'. Return BOTH answers for a subtree as a pair (rob, skip). Assignment: the state is the SET of tasks already handed out; with n <= 12 a set fits in an int bitmask (2^12 = 4,096 states). Person number = how many bits are set.",
+  "Tree transition: rob = val + left.skip + right.skip; skip = max(left) + max(right) (a skipped node leaves each child free to be robbed or not). None returns (0, 0). Bitmask transition: from mask, person k = popcount(mask) takes any task t not in mask: dp[mask | 1 << t] = min(itself, dp[mask] + cost[k][t]).",
+  "Tree: a post-order recursion (children first) returning the pair, answer max(pair at root). No memo dict needed, each node is visited once. Bitmask: dp = [inf] * (1 << n), dp[0] = 0, loop mask upward (adding a bit always makes a larger number, so mask order is a valid order), answer dp[(1 << n) - 1]; n == 0 -> 0. Use mask.bit_count().",
+]
+
+[[resources]]
+title = "cp-algorithms: Enumerating submasks of a bitmask"
+url = "https://cp-algorithms.com/algebra/all-submasks.html"
+note = "Bitmask manipulation idioms and the 3^n submask DP that comes next."
+
+[[resources]]
+title = "Held-Karp algorithm (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Held%E2%80%93Karp_algorithm"
+note = "The famous bitmask DP: travelling salesman in O(2^n * n^2) instead of n!."
+
+[[resources]]
+title = "Independent set (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Independent_set_(graph_theory)"
+note = "House robber on a tree is maximum-weight independent set: NP-hard on graphs, linear on trees."
+
+[[resources]]
+title = "Assignment problem (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Assignment_problem"
+note = "The Hungarian algorithm solves it in O(n^3); bitmask DP is the interview-sized version."
+
+[predict]
+question = "For which n is a dp[mask] table with an O(n) loop per mask (2^n * n steps) comfortable in Python within a second?"
+choices = ["n up to about 16-18", "n up to about 40", "n up to about 1,000", "Only n <= 8"]
+answer = 0
+why = "2^16 * 16 is about 10^6 and 2^18 * 18 about 5 * 10^6 steps: fine. At n = 25 it is about 8 * 10^8: too slow in Python. Constraints like n <= 12..20 are the hint that the intended solution is a bitmask over subsets."
+
+[followup]
+question = "What are the time and space complexities of rob_tree and min_assignment_cost, and what limits rob_tree on a very deep tree?"
+answer = "rob_tree: O(n) time, each node visited once, O(h) stack for tree height h. A degenerate (path-like) tree of 10^5 nodes exceeds Python's recursion limit, so convert to an iterative post-order (push nodes, process in reverse order, keep pairs in a dict). min_assignment_cost: O(2^n * n) time, O(2^n) space."

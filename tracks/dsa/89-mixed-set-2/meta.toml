@@ -1,0 +1,34 @@
+title = "Mixed set 2"
+minutes = 50
+concepts = ["mixed practice", "pattern recognition", "timed"]
+pattern = "mixed practice"
+hints = [
+  "Families. A: hashing (a set). B: graph traversal on a grid, breadth first. C: binary search, but on the answer rather than on the input.",
+  "A: a run is only worth walking from its smallest member, the value v with v - 1 absent; that makes the total walking O(n). B: all infected servers spread at once, so start the search from all of them together; the minute a server gets infected is its BFS distance. C: if capacity X works, any larger capacity works too, and checking one capacity is a single greedy pass.",
+  "A: s = set(nums); for v in s with v - 1 not in s, count up while v + k in s; keep the max. B: queue every '#' at time 0, BFS to healthy neighbours recording time, count healthy servers reached; -1 if any remain, else the last time (0 if none). C: lo = max(tracks), hi = sum(tracks); feasible(cap) greedily fills discs and counts them; find the first cap with count <= discs.",
+]
+
+[[resources]]
+title = "How to Solve It (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/How_to_Solve_It"
+note = "Polya's understand / plan / carry out / look back: the root of every interview method like UMPIRE."
+
+[[resources]]
+title = "NeetCode roadmap"
+url = "https://neetcode.io/roadmap"
+note = "After the set: find the family of each problem and do one more from it."
+
+[[resources]]
+title = "cp-algorithms: Binary Search"
+url = "https://cp-algorithms.com/num_methods/binary_search.html"
+note = "Read after attempting: the section on searching over a monotone predicate."
+
+[predict]
+question = "A problem asks for 'the smallest X such that the task can be done', and checking a single X takes O(n). What is the usual shape of the solution?"
+choices = ["Binary search over X, O(n log range)", "Try every X from 1 upwards, O(n · range)", "Sort the input, then a single pass", "Dynamic programming over X and n"]
+answer = 0
+why = "If feasibility is monotone in X (bigger X never hurts), the feasible X form a suffix and binary search finds its start."
+
+[followup]
+question = "Name the pattern behind each problem and the clue in the statement that points to it."
+answer = "A, hash set (22, 06): 'consecutive values' in an unsorted list with an O(n) target rules out sorting; start counting only at run starts, O(n). B, multi-source BFS (28): spreading one step per minute from several sources at once is BFS layers started from all sources, O(rows·cols). C, binary search on the answer (25, 26): 'minimize the maximum' with a greedy O(n) feasibility check that is monotone in the capacity, O(n log sum)."

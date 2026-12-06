@@ -1,0 +1,39 @@
+title = "Bipartite check and Bellman-Ford (k stops, negative cycles)"
+minutes = 35
+concepts = ["2-coloring with BFS", "odd cycle", "edge relaxation rounds", "hop-limited shortest paths", "negative-cycle detection", "early exit"]
+pattern = "BFS / Bellman-Ford"
+hints = [
+  "Bipartite: a graph splits into two sides with every edge crossing iff it has no odd cycle, and BFS finds that by coloring neighbors the opposite color. Bellman-Ford: after round i of relaxing every edge, every node's distance is at least as good as the best path using at most i edges. A shortest simple path has at most n - 1 edges, so n - 1 rounds suffice, unless a negative cycle keeps improving things forever.",
+  "is_bipartite: color = [-1] * n; for every uncolored start (components!), BFS with a deque, giving each new neighbor 1 - color[u]; a neighbor with the same color as u means False (a self-loop is that case). bellman_ford: dist = [inf] * n, dist[src] = 0; repeat rounds of 'for (u, v, w): if dist[u] + w < dist[v]: update'; if a round changes nothing, stop and return dist. If the n-th round still changes something, there is a reachable negative cycle.",
+  "cheapest_within_k_stops: k stops means k + 1 edges, so exactly k + 1 rounds, and inside a round read from a copy of the previous round's distances (prev = dist[:]; relax with prev[u] + w into dist[v]). Relaxing in place lets one round chain several edges and break the hop limit. Return -1 if dist[dst] is still infinity. Unreachable negative cycles never change dist (inf + w stays inf), so they are correctly ignored.",
+]
+
+[[resources]]
+title = "cp-algorithms: Bellman-Ford"
+url = "https://cp-algorithms.com/graph/bellman_ford.html"
+note = "Rounds of relaxation, the early-exit optimization, and negative-cycle detection."
+
+[[resources]]
+title = "cp-algorithms: Check whether a graph is bipartite"
+url = "https://cp-algorithms.com/graph/bipartite-check.html"
+note = "BFS 2-coloring across all components."
+
+[[resources]]
+title = "VisuAlgo: Single-Source Shortest Paths"
+url = "https://visualgo.net/en/sssp"
+note = "Run Bellman-Ford and Dijkstra on a graph with a negative edge and watch Dijkstra go wrong."
+
+[[resources]]
+title = "Bipartite graph (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Bipartite_graph"
+note = "Why 'no odd cycle' and 'two-colorable' are the same thing."
+
+[predict]
+question = "You run Bellman-Ford for k + 1 rounds to find the cheapest flight with at most k stops, but you update `dist` in place instead of reading a copy of the previous round. What goes wrong?"
+choices = ["Nothing; in-place is just faster", "Answers can use more than k + 1 flights, because one round can chain several edges in edge-list order", "It misses some valid routes", "It loops forever"]
+answer = 1
+why = "Plain Bellman-Ford doesn't care how many edges a round adds, so in-place is fine there. With a hop limit, if (0,1) is relaxed before (1,2) in the same round, dist[2] already uses two flights after round 1. Reading prev[u] guarantees round i only extends paths of at most i - 1 edges."
+
+[followup]
+question = "When would you pick BFS, Dijkstra, or Bellman-Ford for shortest paths, and what do they cost?"
+answer = "BFS when every edge costs the same: O(V + E). Dijkstra when weights are non-negative: O(E log V) with a heap. Bellman-Ford when weights can be negative, when you must detect negative cycles, or when the number of edges is limited (k stops): O(V * E), or O(k * E) with a hop limit. (0-1 BFS with a deque handles weights in {0, 1} in O(V + E).)"

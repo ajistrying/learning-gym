@@ -1,0 +1,34 @@
+title = "0/1 knapsack: subset sums"
+minutes = 35
+concepts = ["0/1 knapsack", "1D table iterated backwards", "subset sum", "reduce to subset sum (target sum)", "pseudo-polynomial time"]
+pattern = "Knapsack dynamic programming"
+hints = [
+  "State: dp[c] over capacities/sums, built item by item. For max_value, dp[c] = best value with weight <= c using the items processed so far; for subset problems dp[s] = can I / how many ways to hit sum s exactly.",
+  "Transition per item (w, v): dp[c] = max(dp[c], dp[c - w] + v). Each item may be used once, so dp[c - w] must still mean 'without this item': loop c from capacity DOWN to w. Going up would reuse the item (that is coin change, 38).",
+  "can_partition: odd total -> False, else subset sum to total // 2 with dp[0] = True. count_target_sum: the + group P and - group N satisfy P - N = target and P + N = total, so count subsets summing to (total + target) / 2 (0 if odd or |target| > total), with dp[0] = 1 and dp[s] += dp[s - x] backwards.",
+]
+
+[[resources]]
+title = "cp-algorithms: Knapsack Problem"
+url = "https://cp-algorithms.com/dynamic_programming/knapsack.html"
+note = "0/1 vs unbounded, and why the 1D 0/1 loop runs backwards."
+
+[[resources]]
+title = "MIT 6.006 Lecture 18: Rods, Subset Sum, Pseudopolynomial"
+url = "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-18-dynamic-programming-part-4-rods-subset-sum-pseudopolynomial/"
+note = "Subset sum as DP, and why O(n * S) is not 'polynomial'."
+
+[[resources]]
+title = "Partition problem (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Partition_problem"
+note = "The equal-split problem, its DP, and why it is NP-hard in general."
+
+[predict]
+question = "Items with weights [1, 5], capacity sums table dp = [True, False, ...]. You process weight 1 with s going UP: for s in 1..3: dp[s] |= dp[s - 1]. What is dp[0..3] afterwards?"
+choices = ["[T, T, F, F]", "[T, T, T, T]", "[T, F, F, F]", "[T, T, F, T]"]
+answer = 1
+why = "Going up, dp[1] becomes True, then dp[2] reads the NEW dp[1] and becomes True, and so on: the single 1 got used three times. That is the unbounded (coin change) loop. Backwards, dp[2] reads dp[1] before it is updated, so only dp[1] flips."
+
+[followup]
+question = "What is the complexity of can_partition, and is it polynomial?"
+answer = "O(n * S) time and O(S) space, S = total / 2. That is pseudo-polynomial: polynomial in the numeric value S, but S can be exponential in the number of bits of input, and partition is NP-hard. When S is huge but n is small (n <= 40), meet-in-the-middle over 2^(n/2) subset sums wins instead."

@@ -1,0 +1,34 @@
+title = "Union-find in action: components, redundant edge, accounts merge"
+minutes = 30
+concepts = ["connected components", "first edge that closes a cycle", "mapping keys to ids", "grouping by root", "union by size"]
+pattern = "union-find"
+hints = [
+  "All three are 'which things end up in the same group?' while links arrive one at a time. Every union that actually merges two groups lowers the group count by one; a union whose ends are already connected is an edge that closes a cycle.",
+  "count_components: start at n and subtract one for every successful union. redundant_connection: process edges in order; the first edge whose endpoints already share a root is the answer (it is also the last cycle edge in input order, because before it the graph was a forest). accounts_merge: the union-find elements are account indices; an email links the current account to the first account that mentioned it (a dict email -> index).",
+  "accounts_merge, finishing: after all unions, walk the email -> index dict, group emails by find(index), and emit [name of the root account, *sorted(emails)]. Duplicate emails inside one account are absorbed by the dict. Names are labels, never merge keys. Write find iteratively with path compression, and union by size or rank.",
+]
+
+[[resources]]
+title = "cp-algorithms: Disjoint Set Union"
+url = "https://cp-algorithms.com/data_structures/disjoint_set_union.html"
+note = "The 'Applications' section: connected components, cycles, offline queries."
+
+[[resources]]
+title = "VisuAlgo: Union-Find Disjoint Sets"
+url = "https://visualgo.net/en/ufds"
+note = "Step through unions and finds to see when a union is a no-op."
+
+[[resources]]
+title = "cp-algorithms: Search for connected components"
+url = "https://cp-algorithms.com/graph/search-for-connected-components.html"
+note = "The DFS/BFS alternative, to compare with union-find."
+
+[predict]
+question = "You union the endpoints of each edge of an undirected graph. union(u, v) returns False for one edge. What does that edge do?"
+choices = ["Nothing special", "It connects two different components", "It closes a cycle: u and v were already connected by other edges", "It is a self-loop, always"]
+answer = 2
+why = "union returns False when u and v already share a root, so a path between them exists; adding (u, v) makes a cycle. A self-loop is one special case, not the only one."
+
+[followup]
+question = "What is the complexity of accounts_merge with A accounts and E total emails, and when would you pick DFS over union-find for components?"
+answer = "O(E * alpha(A)) for the unions plus O(E log E) to sort the emails, O(E) space. For a static graph you can read in full, DFS/BFS is equally linear and simpler to reason about; union-find wins when edges stream in and you need answers in between (dynamic connectivity without deletions), or when the 'graph' is implicit, like shared emails."

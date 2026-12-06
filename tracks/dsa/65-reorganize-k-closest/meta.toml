@@ -1,0 +1,39 @@
+title = "Greedy with a heap: reorganize string and k closest points"
+minutes = 35
+concepts = ["greedy choice with a max-heap", "cooldown / hold-out slot", "feasibility bound (n + 1) // 2", "size-k max-heap", "tuple keys for ties"]
+pattern = "heaps / top-k"
+hints = [
+  "reorganize: the most frequent character is the one that can get stuck, so place it as early and as often as allowed. It is impossible exactly when some count exceeds (n + 1) // 2. k_closest: you only need the k best, so never keep more than k candidates.",
+  "reorganize: a max-heap of (-count, char). Pop the most frequent char, append it, and hold it out for one turn so it can't be picked twice in a row; push the previously held char back first. k_closest: a MAX-heap of size k keyed by distance (negate the key), so the worst of your current k is on top and gets evicted.",
+  "reorganize loop: pop (neg, ch); append ch; if held: push held; held = (neg + 1, ch) if neg + 1 < 0 else None. If the heap runs dry while something is still held, return ''. k_closest: key = (-(x*x + y*y), -x, -y); push while len < k, else heapreplace when key > heap[0]; finally sort the k survivors by (distance, x, y). Compare squared distances: no sqrt needed.",
+]
+
+[[resources]]
+title = "Python docs: heapq"
+url = "https://docs.python.org/3/library/heapq.html"
+note = "heapify, heappush/heappop, heapreplace; tuples compare element by element, which gives free tie-breaking."
+
+[[resources]]
+title = "Python docs: collections.Counter"
+url = "https://docs.python.org/3/library/collections.html#collections.Counter"
+note = "Counting characters for reorganize."
+
+[[resources]]
+title = "Greedy algorithm (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Greedy_algorithm"
+note = "What a greedy choice is, and why it needs an argument (here: the most frequent item is the bottleneck)."
+
+[[resources]]
+title = "NeetCode roadmap (Heap / Priority Queue)"
+url = "https://neetcode.io/roadmap"
+note = "'K Closest Points to Origin' and 'Task Scheduler' (reorganize's sibling) are in the Heap / Priority Queue node, with free videos."
+
+[predict]
+question = "s has length 7. What is the largest count a single character can have so that no two equal characters are adjacent?"
+choices = ["3", "4", "5", "7 // 2 = 3, rounded down"]
+answer = 1
+why = "Put the frequent character in every other slot starting at 0: positions 0, 2, 4, 6. That is (7 + 1) // 2 = 4. One more copy would force two of them next to each other."
+
+[followup]
+question = "What is the time and space complexity of reorganize and k_closest?"
+answer = "reorganize: O(n log a) time, where a is the number of distinct characters (at most 26 here, so effectively O(n)); O(a) heap space plus the O(n) output. k_closest: O(n log k) time with a size-k heap and O(k) space; sorting all points would be O(n log n), and quickselect gives O(n) average but loses the streaming property."

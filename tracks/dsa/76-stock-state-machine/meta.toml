@@ -1,0 +1,34 @@
+title = "State-machine DP: stock trading"
+minutes = 30
+concepts = ["state machine DP", "one value per state per day", "simultaneous update", "-inf for unreachable states", "cooldown and fee as transitions"]
+pattern = "State-machine dynamic programming"
+hints = [
+  "Index alone is not enough state: what you may do today depends on whether you hold a share and whether you sold yesterday. Keep, for each day, the best cash you can have in each situation: hold, sold (sold today), rest (no share, free to buy).",
+  "Cooldown transitions: hold = max(hold, rest - p) (buying only from rest is the cooldown), sold = hold + p, rest = max(rest, sold). Fee: two states, hold = max(hold, free - p), free = max(free, hold + p - fee). Start with hold = -inf (impossible before any buy).",
+  "Update all states from YESTERDAY's values in one tuple assignment (or temporaries), otherwise a buy and a sell can happen on the same day. Answer: max of the not-holding states at the end (for cooldown: max(sold, rest)). O(1) space, one pass.",
+]
+
+[[resources]]
+title = "Finite-state machine (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Finite-state_machine"
+note = "The states-and-transitions picture; this DP walks it one day at a time."
+
+[[resources]]
+title = "cp-algorithms: Introduction to Dynamic Programming"
+url = "https://cp-algorithms.com/dynamic_programming/intro-to-dp.html"
+note = "States, transitions and why adding a dimension to the state fixes a 'greedy almost works' problem."
+
+[[resources]]
+title = "MIT 6.006 Lecture 15: Dynamic Programming, Part 1"
+url = "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-15-dynamic-programming-part-1-srtbot-fib-dags-bowling/"
+note = "SRTBOT: here the subproblem is (day, state) and the topological order is by day."
+
+[predict]
+question = "Prices [1, 2, 3, 0, 2] with a one-day cooldown after each sale. Best profit?"
+choices = ["2", "3", "4", "1"]
+answer = 1
+why = "Buy at 1, sell at 2 (+1), cooldown on day 2, buy at 0, sell at 2 (+2): 3. The tempting 1 -> 3 then 0 -> 2 (= 4) is illegal: selling at 3 on day 2 makes day 3 (price 0) a cooldown day."
+
+[followup]
+question = "How would you extend the state machine to 'at most k transactions', and what does it cost?"
+answer = "Add the transaction count to the state: hold[j] and free[j] for j = 0..k (transactions started). hold[j] = max(hold[j], free[j-1] - p), free[j] = max(free[j], hold[j] + p). O(n * k) time, O(k) space. If k >= n / 2 the limit never binds and it reduces to 'take every rise'."

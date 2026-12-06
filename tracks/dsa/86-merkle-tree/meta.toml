@@ -1,0 +1,37 @@
+title = "Merkle tree for replica anti-entropy"
+minutes = 40
+concepts = ["Merkle tree", "anti-entropy repair", "key ranges", "heap-indexed tree", "pruned tree comparison", "incremental rehash"]
+pattern = "build the structure"
+hints = [
+  "Bucket the data first: a list of `num_ranges` dicts, each key placed with the provided `range_of`. Then store the whole tree in one flat list of 2·num_ranges hashes, heap style: index 1 is the root, the children of i are 2i and 2i+1, and leaf r sits at num_ranges + r. Build leaves first, then internal nodes from the last internal index down to 1.",
+  "A leaf hash must depend only on the range's contents, not on insertion order, and must not be fooled by where a key ends and its value begins: hash an encoding of the range's items sorted by key that keeps the pairs separate (the repr of the sorted item list works). An internal node hashes its two children's 32-byte digests concatenated. `set`/`delete` change one range, so recompute that leaf and walk i //= 2 up to the root.",
+  "`diff`: one comparison for the roots; equal means done. Otherwise keep a stack of node indexes known to differ. Pop one: if it is a leaf, record its range number; else compare each of its two children (count each comparison) and push the ones that differ. Return the sorted ranges and the count. Different num_ranges -> ValueError.",
+]
+
+[[resources]]
+title = "Dynamo: Amazon's Highly Available Key-value Store (SOSP 2007)"
+url = "https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf"
+note = "Section 4.7 'Handling permanent failures: Replica synchronization' is this exercise: one Merkle tree per key range."
+
+[[resources]]
+title = "Wikipedia: Merkle tree"
+url = "https://en.wikipedia.org/wiki/Merkle_tree"
+
+[[resources]]
+title = "Apache Cassandra: Repair"
+url = "https://cassandra.apache.org/doc/latest/cassandra/managing/operating/repair.html"
+note = "How a production database runs anti-entropy repair, full vs incremental."
+
+[[resources]]
+title = "Python docs: hashlib"
+url = "https://docs.python.org/3/library/hashlib.html"
+
+[predict]
+question = "Two replicas each hold 1,000,000 rows split into 1,024 ranges. Exactly one row differs. With a Merkle tree, roughly how many hashes must the replicas exchange to find the differing range?"
+choices = ["About 1,000,000: every row must be compared", "1,024: every leaf", "About 21: the root, then two children per level down one path", "1: the roots differ, that is enough"]
+answer = 2
+why = "Equal subtrees are pruned with one comparison. Only the path to the changed leaf differs, and at each of the log2(1024) = 10 levels you compare both children of the differing node: 1 + 2·10 = 21. Then only that range's rows are streamed."
+
+[followup]
+question = "Why not just hash each replica's entire dataset and compare one hash, or send every leaf hash?"
+answer = "One whole-dataset hash says only 'something differs', and then you must ship everything. Sending every leaf hash is O(num_ranges) per repair even when nothing differs. The tree gives both: one comparison when the replicas agree (the common case), and O(d·log n) comparisons to locate d differing ranges, after which only those ranges' rows are transferred. The trade-offs: leaves cover ranges, so one changed row forces streaming its whole range (more ranges = finer repair but a bigger tree); building the tree means reading the data (Cassandra's validation compaction is expensive, which is why incremental repair exists); and any write invalidates a leaf-to-root path, so trees are either rebuilt per repair or updated incrementally like your set()."

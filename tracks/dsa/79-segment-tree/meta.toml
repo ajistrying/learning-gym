@@ -1,0 +1,34 @@
+title = "Segment tree: range min/sum with point updates"
+minutes = 35
+concepts = ["segment tree", "associative combine + identity", "canonical ranges", "bottom-up array layout", "lazy propagation (stretch)"]
+pattern = "advanced structures"
+hints = [
+  "Bottom-up layout: tree = [identity] * n + list(values); for i from n-1 down to 1, tree[i] = combine(tree[2i], tree[2i+1]). Leaf for element i lives at i + n, its parent at (i + n) // 2.",
+  "update: set tree[i + n] = value, then while i > 1: i //= 2 and recompute tree[i] from its two children. query: lo += n, hi += n; while lo < hi, an odd lo is taken and stepped right, an odd hi is stepped left and taken; then halve both.",
+  "For order: keep left and right accumulators. `if lo & 1: left = combine(left, tree[lo]); lo += 1`, `if hi & 1: hi -= 1; right = combine(tree[hi], right)`, then `lo //= 2; hi //= 2`; return combine(left, right). Empty range returns identity naturally.",
+]
+
+[[resources]]
+title = "cp-algorithms: Segment Tree"
+url = "https://cp-algorithms.com/data_structures/segment_tree.html"
+note = "Recursive version, many query types, and lazy propagation for range updates."
+
+[[resources]]
+title = "VisuAlgo: Segment Tree"
+url = "https://visualgo.net/en/segmenttree"
+note = "Watch which nodes a range-min query visits and how updates climb."
+
+[[resources]]
+title = "Segment tree (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Segment_tree"
+note = "Structure and complexity proofs (note: the classic stabbing-query variant is a close cousin)."
+
+[predict]
+question = "On a segment tree over 1,000,000 elements, roughly how many nodes does one range query combine?"
+choices = ["About 40", "About 1,000", "About 500,000", "Exactly 2"]
+answer = 0
+why = "Any range splits into at most ~2 canonical nodes per level, and there are ~20 levels: about 2·log2(n) ≈ 40."
+
+[followup]
+question = "Complexities, and why a Fenwick tree can't do range min but a segment tree can?"
+answer = "Build O(n), update and query O(log n), space O(n) (2n here). A Fenwick tree derives ranges as prefix(hi) - prefix(lo), which needs an inverse operation; min has none. A segment tree only combines disjoint canonical ranges, so associativity plus an identity is enough. For range updates add lazy tags pushed down on demand."

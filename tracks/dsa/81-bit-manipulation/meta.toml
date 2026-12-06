@@ -1,0 +1,39 @@
+title = "Bit manipulation"
+minutes = 25
+concepts = ["XOR cancellation", "n & (n - 1)", "lowbit n & -n", "popcount DP", "subsets as bitmasks", "fixed-width bit reversal"]
+pattern = "bit manipulation"
+hints = [
+  "Each function is one or two lines of the bit tricks table in the lesson. Think of the int as a row of bits: what does x ^ x do, what does n & (n - 1) remove, and what is i >> 1 relative to i?",
+  "single_number: fold XOR over the list. count_bits: bits[i] = bits[i >> 1] + (i & 1), filled from 1 up. is_power_of_two: positive with exactly one bit set. lowest_set_bit: n & -n.",
+  "subsets: for mask in range(1 << n), take items[i] where mask >> i & 1. reverse_bits: loop width times: out = (out << 1) | (n & 1); n >>= 1.",
+]
+
+[[resources]]
+title = "cp-algorithms: Bit manipulation"
+url = "https://cp-algorithms.com/algebra/bit-manipulation.html"
+note = "Set/clear/flip, n & (n-1), lowbit, and iterating submasks."
+
+[[resources]]
+title = "Bit Twiddling Hacks (Stanford)"
+url = "https://graphics.stanford.edu/~seander/bithacks.html"
+note = "The classic catalogue, including reversing bits and counting set bits."
+
+[[resources]]
+title = "Python docs: int.bit_count and bitwise operations"
+url = "https://docs.python.org/3/library/stdtypes.html#bitwise-operations-on-integer-types"
+note = "How Python's unbounded ints treat negatives, plus int.bit_count() for real code."
+
+[[resources]]
+title = "Hamming weight (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Hamming_weight"
+note = "Popcount algorithms and where they show up."
+
+[predict]
+question = "What is 40 & (40 - 1)? (40 = 0b101000)"
+choices = ["32", "8", "39", "0"]
+answer = 0
+why = "Subtracting 1 flips the lowest set bit and every zero below it (101000 -> 100111); AND keeps 100000 = 32. It drops the lowest set bit."
+
+[followup]
+question = "Give the complexity of each function, and one interview problem where a bitmask beats a set or recursion."
+answer = "single_number O(n) time O(1) space; count_bits O(n); power-of-two and lowbit O(1) (for machine-size ints); subsets O(n·2^n); reverse_bits O(width). Bitmasks win when the state is a small set (n <= ~20): visited-cities in travelling-salesman DP, assigning tasks to workers, or memoizing 'which items are used' as an int key instead of a frozenset."

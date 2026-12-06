@@ -1,0 +1,34 @@
+title = "Serialize a tree, and build one from preorder + inorder"
+minutes = 30
+concepts = ["encoding the gaps", "preorder with null markers", "token iterator", "preorder + inorder reconstruction", "index map instead of slicing"]
+pattern = "tree construction"
+hints = [
+  "A traversal of values alone loses the shape: many trees share a preorder. Either record where children are missing, or pair two traversals that together pin the shape down (preorder says who the root is, inorder says what is on each side).",
+  "Serialize: preorder, writing a marker for every None, joined with commas. Deserialize: an iterator over the tokens and a recursive build() that takes one token, returns None on the marker, else makes a node and builds left then right. build_tree: dict value -> inorder index, and a recursive build(lo, hi) over inorder ranges.",
+  "In build(lo, hi): if lo >= hi return None; take the next preorder value as the root (one shared iterator or index), find its inorder position mid, then left = build(lo, mid) and right = build(mid + 1, hi), in that order. No slices and no list.index, or the 20,000-node line takes seconds.",
+]
+
+[[resources]]
+title = "Binary tree: encodings (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Binary_tree#Encodings"
+note = "Succinct and pointer-free ways to write a binary tree down, including preorder with markers."
+
+[[resources]]
+title = "Tree traversal (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Tree_traversal"
+note = "What each order records, and why one order alone is not enough to rebuild a tree."
+
+[[resources]]
+title = "Python docs: sys.setrecursionlimit"
+url = "https://docs.python.org/3/library/sys.html#sys.setrecursionlimit"
+note = "What the limit protects, before you raise it for deep trees."
+
+[predict]
+question = "Which pair of traversals is NOT always enough to rebuild a binary tree with distinct values?"
+choices = ["preorder + inorder", "postorder + inorder", "preorder + postorder", "level order + inorder"]
+answer = 2
+why = "Without inorder you cannot tell which side a single child is on: root 1 with only a left child 2, and root 1 with only a right child 2, both have preorder [1, 2] and postorder [2, 1]."
+
+[followup]
+question = "How would you serialize a binary SEARCH tree more compactly, and why does that work?"
+answer = "Write just the preorder values, no null markers. To rebuild, pass bounds down (like validating a BST): a value belongs to the current subtree only if it fits the (low, high) bounds, so each subtree ends at the first value that does not fit. O(n) with a shared index into the preorder list."

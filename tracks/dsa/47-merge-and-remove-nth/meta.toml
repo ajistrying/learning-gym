@@ -1,0 +1,34 @@
+title = "Merge two sorted lists and remove the nth from the end"
+minutes = 25
+concepts = ["dummy node", "splicing nodes", "stable merge", "two pointers with a gap", "O(1) space"]
+pattern = "linked list"
+hints = [
+  "Both problems get easier if the result always has a node in front of the real head, so that the first node and the head being removed are not special cases. For the second problem, think about two walkers that are always the same distance apart.",
+  "Merge: dummy = tail = a new node; while both inputs remain, attach the smaller head to tail.next and advance it; then attach whatever is left. Remove: start lead and trail at a dummy before head, advance lead n times, then advance both until lead.next is None.",
+  "Merge ties: take from b only when b.val < a.val, so a wins ties (stable). Leftovers need one assignment, not a loop. In remove, trail ends on the node before the target: trail.next = trail.next.next, return dummy.next. Iterative, not recursive: the tests use 200,000 nodes.",
+]
+
+[[resources]]
+title = "NeetCode roadmap (Linked List)"
+url = "https://neetcode.io/roadmap"
+note = "'Merge Two Sorted Lists' and 'Remove Nth Node From End of List' have free videos."
+
+[[resources]]
+title = "Merge algorithm (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Merge_algorithm"
+note = "Merging two sorted sequences, its use in merge sort, and k-way merging."
+
+[[resources]]
+title = "Python docs: sys.getrecursionlimit"
+url = "https://docs.python.org/3/library/sys.html#sys.getrecursionlimit"
+note = "Why a recursive merge of a long list fails in Python: the default limit is about 1000 frames."
+
+[predict]
+question = "In remove_nth_from_end, why start both pointers at a dummy node before head instead of at head?"
+choices = ["It makes the loop run faster", "So that removing the head (n == length) needs no special case", "Because head might be None", "To keep the merge stable"]
+answer = 1
+why = "To delete a node you need the node before it. For the head there is none, unless a dummy provides it; trail then stays on the dummy and dummy.next skips the old head."
+
+[followup]
+question = "What are the time and space costs of your merge, and what changes if you write it recursively?"
+answer = "Iterative: O(len(a)+len(b)) time, O(1) extra space (only a dummy and a tail pointer; nodes are spliced, not copied). Recursive: same time but O(len(a)+len(b)) call-stack space, which overflows Python's recursion limit on long lists."

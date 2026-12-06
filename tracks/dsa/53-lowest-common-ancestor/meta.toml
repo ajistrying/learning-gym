@@ -1,0 +1,34 @@
+title = "Lowest common ancestor"
+minutes = 25
+concepts = ["lowest common ancestor", "bottom-up return value", "node identity vs value", "BST ordering", "iterative O(h) walk"]
+pattern = "tree recursion (bottom-up)"
+hints = [
+  "General tree: have each subtree report what it found among p and q. The answer is the first node, coming back up, where both reports are non-empty. BST: you never need to search, since comparing values tells you which side each node is on.",
+  "General: return the node itself if it is None, p or q. Otherwise recurse both sides; if both come back non-None, return this node, else return the non-None one. BST: a loop from the root that moves left while both values are smaller and right while both are larger.",
+  "BST: when neither 'both smaller' nor 'both larger' holds, the paths split here (or one of them is this node), so return it. Use `is` comparisons in the general version: the tests have repeated values. No recursion in lca_bst: its deep test keeps the default recursion limit.",
+]
+
+[[resources]]
+title = "Lowest common ancestor (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Lowest_common_ancestor"
+note = "Definition, uses, and the faster preprocessing approaches."
+
+[[resources]]
+title = "cp-algorithms: LCA with binary lifting"
+url = "https://cp-algorithms.com/graph/lca_binary_lifting.html"
+note = "Follow-up: O(log n) per query after O(n log n) preprocessing."
+
+[[resources]]
+title = "cp-algorithms: LCA via Euler tour"
+url = "https://cp-algorithms.com/graph/lca.html"
+note = "Reduce LCA to a range-minimum query over a DFS order."
+
+[predict]
+question = "In the general recursive LCA, why can you return as soon as the current node is p, without searching its subtree for q?"
+choices = ["Because q is guaranteed to be in the other subtree", "If q is below p, p is the LCA; if not, an ancestor will see p on one side and q on the other", "Because p and q always have the same depth", "You can't; it's a bug"]
+answer = 1
+why = "Both p and q are in the tree. Either q is under p (then p is the answer and gets passed all the way up) or q is elsewhere, and the node where the two reports meet is the LCA."
+
+[followup]
+question = "How would you change the general lca if p or q might be missing from the tree?"
+answer = "The early return assumes both exist. Instead traverse the whole tree, count how many of p and q you actually saw (return a (found_count, lca) pair up the tree, or keep a counter), and return the LCA only if the count is 2, else None. Still O(n)."

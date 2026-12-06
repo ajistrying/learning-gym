@@ -1,0 +1,39 @@
+title = "Tree traversals: recursive and iterative"
+minutes = 25
+concepts = ["preorder/inorder/postorder", "explicit stack", "recursion depth limit", "O(h) space", "Morris traversal (stretch)"]
+pattern = "tree traversal"
+hints = [
+  "The recursive versions are one function with the 'record' line in three possible places: before both recursive calls, between them, or after. The iterative versions replace the call stack with a list you push and pop yourself.",
+  "Preorder: a stack seeded with the root; pop, record, push the children so the left one comes out first. Inorder: keep a current pointer; slide left pushing nodes, then pop, record and move to the right child. Postorder: think about which easy traversal, reversed, gives left-right-node.",
+  "Postorder trick: a preorder that pushes left before right produces node-right-left; reverse that list at the end. Guard for an empty tree (an empty stack, not [None]). Never call the recursive versions from the iterative ones: the deep tests have the recursion limit at 1000.",
+]
+
+[[resources]]
+title = "Tree traversal (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Tree_traversal"
+note = "Pre/in/post-order with pseudocode for both recursive and stack-based versions, plus Morris."
+
+[[resources]]
+title = "Open Data Structures 6.1: BinaryTree"
+url = "https://opendatastructures.org/ods-python/6_1_BinaryTree_Basic_Binary.html"
+note = "Recursive traversal, why it can overflow, and a traversal with no recursion."
+
+[[resources]]
+title = "Threaded binary tree (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Threaded_binary_tree"
+note = "The idea behind Morris traversal (the stretch goal)."
+
+[[resources]]
+title = "Python docs: sys.setrecursionlimit"
+url = "https://docs.python.org/3/library/sys.html#sys.setrecursionlimit"
+note = "The default limit and why raising it is risky."
+
+[predict]
+question = "You inserted 1, 2, ..., 5000 into an unbalanced BST and call a recursive inorder on it in CPython with default settings. What happens?"
+choices = ["It prints 1..5000 in order", "RecursionError: the tree is a 5000-deep line and the limit is about 1000 frames", "It prints them in reverse", "It runs in O(n log n)"]
+answer = 1
+why = "Sorted inserts make every node the right child of the previous one, so the height is 5000. Recursion depth equals height; the explicit-stack version has no such limit."
+
+[followup]
+question = "What is the extra space of your iterative inorder, on a balanced tree and on a line? And how does Morris traversal get to O(1)?"
+answer = "O(h): the stack holds at most one root-to-leaf path, so O(log n) balanced and O(n) for a line. Morris uses the tree's own null right pointers as temporary threads back to the ancestor, so it needs no stack, and it restores the pointers as it goes."

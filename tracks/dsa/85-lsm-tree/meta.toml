@@ -1,0 +1,37 @@
+title = "Mini LSM tree: memtable, SSTables, tombstones, compaction"
+minutes = 45
+concepts = ["log-structured merge tree", "memtable", "SSTable", "tombstones", "compaction", "k-way merge", "read/write amplification"]
+pattern = "build the structure"
+hints = [
+  "SSTable first: store the keys and values as two tuples (they arrive sorted). `get` is one `bisect_left` on the keys plus an equality check, returning MISSING on a miss. The memtable is the same shape but mutable: two parallel lists kept sorted with `bisect_left` + `insert`, overwriting in place when the key is already there. A delete is just a write of TOMBSTONE.",
+  "Reads check the memtable, then the SSTables from newest to oldest, and stop at the first table that has the key at all. If what you found is TOMBSTONE, the answer is `default`: do not keep looking in older tables, they hold stale values. Flush turns the memtable into a new SSTable appended to the list (skip it when empty) and starts a fresh memtable.",
+  "`items` and `compact` share one helper: tag each run's entries with an age (0 = newest) so they become (key, age, value), feed all runs to `heapq.merge` with a key on (key, age), and keep only the first entry for each key. `items` drops tombstones from that stream. `compact` merges only the SSTables (newest first), drops tombstones too (safe because no older data remains below), and replaces the list with one SSTable, or none if nothing is live.",
+]
+
+[[resources]]
+title = "LevelDB implementation notes"
+url = "https://github.com/google/leveldb/blob/main/doc/impl.md"
+note = "Memtable, log, sorted tables, levels and compactions in a real engine. Short and concrete."
+
+[[resources]]
+title = "Wikipedia: Log-structured merge-tree"
+url = "https://en.wikipedia.org/wiki/Log-structured_merge-tree"
+
+[[resources]]
+title = "Bigtable: A Distributed Storage System for Structured Data (OSDI 2006)"
+url = "https://static.googleusercontent.com/media/research.google.com/en//archive/bigtable-osdi06.pdf"
+note = "Section 5.3 'Tablet Serving' and 5.4 'Compactions': memtable, SSTables, minor and major compactions."
+
+[[resources]]
+title = "Python docs: heapq.merge"
+url = "https://docs.python.org/3/library/heapq.html#heapq.merge"
+
+[predict]
+question = "Key k was written in SSTable 1, then deleted (a tombstone landed in SSTable 2). A compaction merges only SSTable 2 with SSTable 3, leaving SSTable 1 alone. Can that compaction throw away k's tombstone?"
+choices = ["Yes, tombstones are always dropped by compaction", "No: SSTable 1 still holds an older value for k, and dropping the tombstone would resurrect it", "Yes, as long as the memtable is empty"]
+answer = 1
+why = "A tombstone exists to shadow older data. It may only be discarded once the compaction includes every older run that could hold the key (the bottom level). This exercise compacts everything at once, which is why dropping tombstones there is safe. Cassandra adds gc_grace_seconds on top so a replica that missed the delete cannot bring the value back through repair."
+
+[followup]
+question = "Compare an LSM tree with a B-tree on write cost, read cost and space. When would you pick each?"
+answer = "LSM writes are sequential and batched: append to the log, insert in memory, flush whole sorted files. That gives high write throughput, but compaction rewrites data several times (write amplification, often 10-30x with leveled compaction). Reads may check the memtable plus several SSTables (read amplification), which Bloom filters per SSTable and a block cache mostly hide; range scans merge several runs. Space: obsolete versions and tombstones linger until compaction (space amplification), though files compress well. A B-tree updates pages in place: one read path, good point and range reads, but random writes and page splits, and a write rewrites a whole page for one small change. Pick LSM (RocksDB, Cassandra, ScyllaDB, Bigtable/HBase) for write-heavy and ingest workloads; pick a B-tree (Postgres, InnoDB) for read-heavy, latency-sensitive or transactional workloads."

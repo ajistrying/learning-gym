@@ -1,0 +1,34 @@
+title = "Word search and N-Queens (backtracking with pruning)"
+minutes = 35
+concepts = ["grid DFS with mark / unmark", "choose / explore / un-choose", "constraint sets", "diagonal ids r - c and r + c", "pruning before searching"]
+pattern = "DFS / backtracking"
+hints = [
+  "Both are 'extend a partial answer one step at a time, abandon it the moment it can't work'. In word search the partial answer is a path of cells matching a prefix of the word; in N-Queens it is one queen in each of the first r rows. The speed comes from how early you can say 'this can't work'.",
+  "Word search: dfs(r, c, i) fails at once if out of bounds or board[r][c] != word[i]; succeeds if i is the last index; otherwise overwrite the cell with '#', try the 4 neighbors with i + 1, then put the letter back. Start from every cell. N-Queens: place one queen per row; keep three sets of attacked columns, '\\' diagonals (r - c is constant along them) and '/' diagonals (r + c is constant); skip any column in a set, add before recursing, remove after.",
+  "Pruning for word search: before any DFS, count the board's letters; if the word needs more of some letter than the board has, return False immediately (that is what the 6x6 all-'A' test needs). A bonus trick: if the word's last letter is rarer on the board than its first, search for the reversed word. N-Queens output: remember each row's column in a list and build the strings '.' * c + 'Q' + '.' * (n - c - 1) only at a complete placement. total_n_queens can reuse the same search and count instead of building boards.",
+]
+
+[[resources]]
+title = "Eight queens puzzle (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Eight_queens_puzzle"
+note = "Solution counts for each n and the backtracking formulation."
+
+[[resources]]
+title = "Backtracking (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Backtracking"
+note = "Pruning: rejecting a partial candidate as early as possible."
+
+[[resources]]
+title = "NeetCode roadmap (Backtracking)"
+url = "https://neetcode.io/roadmap"
+note = "'Word Search' and 'N-Queens' have free videos in the Backtracking node."
+
+[predict]
+question = "In N-Queens you place one queen per row. Which pair of numbers identifies the two diagonals through cell (r, c)?"
+choices = ["r * c and r / c", "r - c and r + c", "r + 1 and c + 1", "max(r, c) and min(r, c)"]
+answer = 1
+why = "Moving down-right adds 1 to both r and c, so r - c is constant along a '\\' diagonal. Moving down-left adds 1 to r and subtracts 1 from c, so r + c is constant along a '/' diagonal. Two sets of these ids give O(1) attack checks."
+
+[followup]
+question = "What do word search and N-Queens cost in the worst case?"
+answer = "Word search: O(R * C * 3^L) for a word of length L: each start cell, then at most 3 new directions per step (you never go back to where you came from). O(L) recursion depth. N-Queens: bounded by O(n!) placements (one per row, each column used once), much less in practice thanks to diagonal pruning; O(n) extra space for the sets plus the output, which for solve_n_queens is O(solutions * n^2)."

@@ -1,0 +1,34 @@
+title = "Reorder a list and copy a list with random pointers"
+minutes = 30
+concepts = ["combining patterns", "middle + reverse + interleave", "deep copy", "interleaved clones", "O(1) space"]
+pattern = "linked list"
+hints = [
+  "Reorder: you need the back of the list in reverse order, and a singly linked list can't walk backwards, so make the back half walk forwards. Copy: the hard question is 'where is the copy of node X?'; try to answer it without any lookup table.",
+  "Reorder = three earlier exercises: fast/slow to find the first middle, cut and reverse the second half, then alternate nodes from the two halves. Copy: insert each copy right after its original (A -> A' -> B -> B'), so the copy of X is always X.next.",
+  "Reorder: while fast.next and fast.next.next; second = slow.next; slow.next = None; reverse second; then loop saving first.next and second.next before linking first -> second -> old first.next. Copy: pass 1 weave, pass 2 set X.next.random = X.random.next when X.random exists, pass 3 restore X.next = X.next.next and link the copies to each other.",
+]
+
+[[resources]]
+title = "NeetCode roadmap (Linked List)"
+url = "https://neetcode.io/roadmap"
+note = "'Reorder List' and 'Copy List With Random Pointer' both have free videos in the Linked List node."
+
+[[resources]]
+title = "Python docs: copy (deepcopy and its memo dict)"
+url = "https://docs.python.org/3/library/copy.html"
+note = "deepcopy handles shared and cyclic references with an old->new memo dict: the O(n)-space approach."
+
+[[resources]]
+title = "Python docs: tracemalloc"
+url = "https://docs.python.org/3/library/tracemalloc.html"
+note = "How the tests measure peak memory to tell O(1) extra space from O(n)."
+
+[predict]
+question = "Reorder [1, 2, 3, 4, 5, 6]: after finding the first middle and cutting, what are the two halves before reversing?"
+choices = ["[1,2,3] and [4,5,6]", "[1,2,3,4] and [5,6]", "[1,2] and [3,4,5,6]", "[1,3,5] and [2,4,6]"]
+answer = 0
+why = "With while fast.next and fast.next.next, slow stops on node 3 (the first middle). Reversing [4,5,6] to [6,5,4] and interleaving gives 1,6,2,5,3,4."
+
+[followup]
+question = "Compare the hash-map and the weaving approaches to copying a random-pointer list."
+answer = "Both are O(n) time. The hash map uses O(n) extra space (old->new for every node) but never touches the input; it generalises to graphs. Weaving uses O(1) extra space by storing 'the copy of X' as X.next, but temporarily mutates the input and must restore it, and only works because the structure has a next chain to weave into."

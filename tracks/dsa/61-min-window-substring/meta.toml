@@ -1,0 +1,34 @@
+title = "Minimum window substring and anagram positions"
+minutes = 40
+concepts = ["variable-size sliding window", "fixed-size sliding window", "need/have counts", "formed counter", "O(n + m)"]
+pattern = "sliding window"
+hints = [
+  "min_window: once a window covers t, the only useful move is to shrink it from the left until it stops covering; then grow right again. find_anagrams: every candidate has length len(p), so slide a window of exactly that size.",
+  "Keep need = Counter(t) and have = counts in the window. Instead of comparing whole counters every step, keep `formed` = how many distinct characters currently have have[c] >= need[c]; the window covers t exactly when formed == len(need).",
+  "Grow right: have[c] += 1; if it just reached need[c], formed += 1. While formed == len(need): record the window if strictly shorter (that keeps the leftmost on ties), remove s[left]; if its count dropped below need, formed -= 1; left += 1. For anagrams: add s[i], remove s[i - m], and compare the window counts with Counter(p) (26 letters, so O(1)) or track a matches counter the same way.",
+]
+
+[[resources]]
+title = "NeetCode roadmap (Sliding Window)"
+url = "https://neetcode.io/roadmap"
+note = "'Minimum Window Substring' and 'Permutation in String' (the boolean cousin of find_anagrams) are in the Sliding Window node, with free videos."
+
+[[resources]]
+title = "Python docs: collections.Counter"
+url = "https://docs.python.org/3/library/collections.html#collections.Counter"
+note = "Missing keys count as 0, and Counter equality compares multisets."
+
+[[resources]]
+title = "Python docs: time complexity of dict"
+url = "https://docs.python.org/3/builtins/time-complexity.html#dict-frozendict"
+note = "Why each count update is O(1) on average."
+
+[predict]
+question = "t = 'aab'. The window currently holds a:3, b:0. You add a 'b'. How does `formed` change, and does the window cover t?"
+choices = ["formed goes 0 -> 1; no", "formed goes 1 -> 2; yes", "formed goes 2 -> 3; yes", "formed stays the same; yes"]
+answer = 1
+why = "formed counts distinct characters whose need is met. 'a' (need 2) was already met, so formed was 1. 'b' reaches its need of 1, so formed becomes 2 == len(need): the window covers t."
+
+[followup]
+question = "What is the time and space complexity of min_window and find_anagrams?"
+answer = "min_window: O(|s| + |t|) time, since right and left each move across s at most once and every update is O(1); O(k) space for the counts, k = distinct characters. find_anagrams: O(|s| + |p|) time with O(1) work per slide (Counter comparison over a bounded alphabet or a matches counter), O(k) space."

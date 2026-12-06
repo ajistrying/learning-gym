@@ -1,0 +1,34 @@
+title = "Largest rectangle in a histogram"
+minutes = 40
+concepts = ["monotonic increasing stack", "previous/next smaller element", "sentinel", "reduce 2-D to 1-D", "amortized O(n)"]
+pattern = "stack"
+hints = [
+  "The best rectangle is as tall as its shortest bar. For each bar, ask: if this bar is the shortest, how far can the rectangle stretch? Exactly to the nearest strictly lower bar on each side.",
+  "Keep a stack of indices with increasing heights. When a lower bar arrives at i, it is the right boundary for every taller bar on the stack: pop each one and the new top is its left boundary. Append a 0-height sentinel so everything is popped at the end.",
+  "for i, h in enumerate(heights + [0]): while stack and heights[stack[-1]] >= h: height = heights[stack.pop()]; left = stack[-1] if stack else -1; best = max(best, height * (i - left - 1)). Then push i. For the matrix: keep bars[c] = consecutive 1s ending at the current row (reset to 0 on a '0') and run the histogram on every row.",
+]
+
+[[resources]]
+title = "All nearest smaller values (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/All_nearest_smaller_values"
+note = "The stack algorithm that finds each bar's nearest smaller neighbour, which is all the histogram problem needs."
+
+[[resources]]
+title = "cp-algorithms: Finding the largest zero submatrix"
+url = "https://cp-algorithms.com/dynamic_programming/zero_matrix.html"
+note = "The maximal-rectangle stretch: per-row heights plus the nearest-smaller stack, O(n*m)."
+
+[[resources]]
+title = "NeetCode roadmap (Stack)"
+url = "https://neetcode.io/roadmap"
+note = "'Largest Rectangle In Histogram' is in the Stack node, with a free video."
+
+[predict]
+question = "heights = [2, 1, 5, 6, 2, 3]. At i = 4 (height 2) the stack holds indices [1, 2, 3] (heights 1, 5, 6). Which rectangles get scored before 4 is pushed?"
+choices = ["None, 2 is not the smallest", "Height 6 width 1, then height 5 width 2", "Only height 6 width 1", "Height 1 width 5"]
+answer = 1
+why = "2 < 6: pop 3, left boundary is index 2, width 4 - 2 - 1 = 1, area 6. 2 < 5: pop 2, left boundary is index 1, width 4 - 1 - 1 = 2, area 10 (the answer). 1 < 2, so stop and push 4."
+
+[followup]
+question = "What is the time and space complexity of largest_rectangle and maximal_rectangle, and what does the sentinel buy you?"
+answer = "largest_rectangle: O(n) time, since each index is pushed and popped once; O(n) space for the stack. maximal_rectangle: O(rows * cols) time, one O(cols) histogram per row; O(cols) space. The 0-height sentinel at the end is lower than every bar, so it pops the whole stack inside the main loop; without it you need a second cleanup loop with the same area formula (and its own off-by-one)."

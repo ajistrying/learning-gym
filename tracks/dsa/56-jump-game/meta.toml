@@ -1,0 +1,34 @@
+title = "Jump game: reachability and fewest jumps"
+minutes = 25
+concepts = ["greedy", "reachable prefix", "BFS levels without a queue", "stays-ahead proof", "when greedy fails"]
+pattern = "greedy"
+hints = [
+  "If you can land on index j, you can land on every index before j too (jump shorter). So the set of reachable indices is always a prefix of the array, and one number describes it.",
+  "can_jump: scan left to right keeping reach = max(reach, i + nums[i]); if i ever exceeds reach, there is a gap. min_jumps: group indices by how many jumps they need; each group is a contiguous range, and the next range ends at the farthest i + nums[i] seen inside the current one.",
+  "min_jumps: track jumps, level_end and farthest; for i in range(len(nums) - 1) update farthest, and when i == level_end, count a jump and set level_end = farthest (stop once it covers the last index). If farthest <= i at that moment, the next level is empty: return -1.",
+]
+
+[[resources]]
+title = "NeetCode roadmap (Greedy)"
+url = "https://neetcode.io/roadmap"
+note = "'Jump Game' and 'Jump Game II' have free videos in the Greedy node."
+
+[[resources]]
+title = "Greedy algorithm (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Greedy_algorithm"
+note = "Greedy-choice property and optimal substructure: when a local choice is provably safe, and counterexamples."
+
+[[resources]]
+title = "MIT 6.006 Lecture 9: Breadth-First Search"
+url = "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-9-breadth-first-search/"
+note = "BFS levels: min_jumps is BFS where every level happens to be a contiguous range."
+
+[predict]
+question = "nums = [2, 3, 1, 1, 4]. The strategy 'always jump the maximum length' takes how many jumps, and is it optimal?"
+choices = ["2, optimal", "3, not optimal (0 -> 1 -> 4 takes 2)", "4, not optimal", "It never reaches the end"]
+answer = 1
+why = "Max length goes 0 -> 2 -> 3 -> 4 = 3 jumps. Landing on index 1 is shorter but reaches farther next time. The correct greedy maximises i + nums[i] over the current level, not the jump length."
+
+[followup]
+question = "Why is the level-scan greedy for min_jumps optimal, and what are its costs?"
+answer = "Stays ahead: by induction, after k jumps greedy's frontier is at least as far as any strategy's position after k jumps, because any reachable position lies inside the current level and greedy takes the max reach over that level. O(n) time, O(1) space, versus O(n^2) for the DP over every jump length."

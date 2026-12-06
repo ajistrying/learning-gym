@@ -1,0 +1,33 @@
+title = "Geospatial index: geohash and 'drivers within radius'"
+minutes = 45
+concepts = ["geohash", "bit interleaving", "base32", "neighbor cells", "spatial index", "haversine distance", "quadtree (alternative)"]
+pattern = "build the structure"
+hints = [
+  "Encoding is binary search on two intervals at once. Start with lat in [-90, 90] and lon in [-180, 180]. Alternate, longitude first: compare the coordinate with its interval's midpoint, emit bit 1 and keep the upper half if it is >= mid, else bit 0 and keep the lower half. Every 5 bits become one character of BASE32.",
+  "`bounds` replays the same halving from the characters: each character gives 5 bits (most significant first), still alternating lon, lat, lon, ... and continuing the alternation across characters. `decode` is the middle of the bounds. For `neighbors`, take the cell's center, step one full cell height or width in each of the 8 directions, wrap longitude into [-180, 180) and skip latitudes past a pole, then re-encode at the same precision.",
+  "GeoIndex keeps two dicts: id -> (lat, lon, cell) and cell -> set of ids. Upsert removes the old entry first so a moving driver never sits in two cells. `nearby`: refuse a radius bigger than the cell's height or width in km, then collect candidates from the query's cell plus its 8 neighbors, keep those with haversine distance <= radius, and sort the (distance, id) pairs.",
+]
+
+[[resources]]
+title = "Wikipedia: Geohash"
+url = "https://en.wikipedia.org/wiki/Geohash"
+note = "The worked 'ezs42' example decodes bit by bit; the cell-size table by precision."
+
+[[resources]]
+title = "Wikipedia: Quadtree"
+url = "https://en.wikipedia.org/wiki/Quadtree"
+note = "The adaptive alternative: point quadtrees, range and nearest-neighbor queries."
+
+[[resources]]
+title = "Wikipedia: Haversine formula"
+url = "https://en.wikipedia.org/wiki/Haversine_formula"
+
+[predict]
+question = "Two drivers are 20 metres apart, on either side of a geohash cell boundary. How long is the common prefix of their precision-7 geohashes?"
+choices = ["At least 6 characters: they are very close", "It could be 0: nearby points can have no common prefix", "Exactly 7, cells are bigger than 20 m"]
+answer = 1
+why = "A shared prefix proves closeness, but closeness does not imply a shared prefix. Straddle the equator or the prime meridian and the very first bit differs (e.g. 's0000...' vs 'kpbpb...'). That edge effect is why every nearby query must also search the 8 neighbor cells, not just the query point's own cell."
+
+[followup]
+question = "Geohash grid or quadtree for 'find drivers near me' at Uber scale? What does each cost?"
+answer = "Geohash: cells are fixed by precision, so an index is just a hash map (or sorted key-value store, or Redis GEO, which stores a 52-bit geohash as a sorted-set score) from cell to drivers. Updates are O(1): drivers move every few seconds, so cheap updates matter most. Sharding is easy by prefix. The cost: fixed cells adapt badly to density (a downtown cell holds thousands of drivers, a rural one none), so you query at a precision tuned to the radius and may scan many points. A quadtree splits a cell only when it holds more than a capacity, so it adapts to density and supports nearest-k well, but it is an in-memory pointer structure that is harder to shard, and constant moves mean frequent removes and reinserts (and occasional merges). Common answer: geohash or S2/H3 cells for sharding and storage, with in-memory structures per shard; Uber built H3, hexagonal cells whose neighbors are all equidistant."

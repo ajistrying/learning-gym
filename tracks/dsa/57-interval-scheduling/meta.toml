@@ -1,0 +1,34 @@
+title = "Interval scheduling: most non-overlapping, fewest arrows"
+minutes = 25
+concepts = ["greedy", "sort by end", "exchange argument", "half-open vs closed", "weighted variant needs DP"]
+pattern = "greedy"
+hints = [
+  "Of all intervals, which one should a schedule start with? Pick the one that leaves the most room for everything after it. Try the rules 'earliest start' and 'shortest' on small examples first; both fail.",
+  "Sort by end time. Keep the end of the last chosen interval; take the next interval only if it starts at or after that end (half-open). For arrows, sort balloons by end and shoot at the end of the first balloon not yet popped.",
+  "max_non_overlapping: free_from = -inf; for (s, e) sorted by e: if s >= free_from: count += 1; free_from = e. min_arrows: same loop with last_shot, but the test is s > last_shot because closed balloons that touch the arrow are popped. Use sorted(..., key=...) so the input isn't modified.",
+]
+
+[[resources]]
+title = "Interval scheduling (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Interval_scheduling"
+note = "Earliest-finish greedy with its proof, and the weighted version solved by DP."
+
+[[resources]]
+title = "Activity selection problem (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Activity_selection_problem"
+note = "The same problem with the exchange-argument proof written out step by step."
+
+[[resources]]
+title = "NeetCode roadmap (Intervals)"
+url = "https://neetcode.io/roadmap"
+note = "'Non-overlapping Intervals' has a free video (it asks for removals = n - your answer)."
+
+[predict]
+question = "Intervals (1,10), (2,3), (4,5). Which greedy rule finds the maximum set of non-overlapping intervals?"
+choices = ["Earliest start first", "Longest first", "Earliest end first", "Any of them, the answer is always 1"]
+answer = 2
+why = "Earliest start and longest both pick (1,10), which blocks the other two (answer 1). Earliest end picks (2,3) then (4,5): 2, which is optimal."
+
+[followup]
+question = "Prove that sorting by end time gives an optimal schedule, and say what breaks when intervals have weights."
+answer = "Exchange argument: the earliest-finishing interval g ends no later than the first interval of any optimal solution, so swapping it in keeps the solution valid and the same size; recurse on what remains. With weights, a cheap early interval can block an expensive one, so no local rule works; use DP over intervals sorted by end: best[i] = max(best[i-1], w[i] + best[p(i)]), O(n log n) with binary search for p(i)."

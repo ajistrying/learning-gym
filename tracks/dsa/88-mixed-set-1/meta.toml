@@ -1,0 +1,34 @@
+title = "Mixed set 1"
+minutes = 45
+concepts = ["mixed practice", "pattern recognition", "timed"]
+pattern = "mixed practice"
+hints = [
+  "Families. A: two pointers from both ends. B: a stack (monotonic). C: a graph problem: ordering with dependencies.",
+  "A: walk inward while the ends match; the first mismatch is the only place a deletion can help, and it must remove one of those two characters. B: once a smaller-or-equal earlier price is covered by today's span, no later day needs to look at it individually. C: only adjacent words give information, and each pair gives at most one 'x before y' edge: at their first differing letter.",
+  "A: on mismatch at (lo, hi) return is_pal(lo+1..hi) or is_pal(lo..hi-1). B: keep a stack of (price, span); pop while top price <= today, adding the popped spans to today's span of 1, then push. C: build edges and in-degrees for every letter (isolated ones too), return '' if a longer word precedes its own prefix, run Kahn's algorithm, and return '' if not every letter was output (cycle).",
+]
+
+[[resources]]
+title = "How to Solve It (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/How_to_Solve_It"
+note = "Polya's understand / plan / carry out / look back: the root of every interview method like UMPIRE."
+
+[[resources]]
+title = "NeetCode roadmap"
+url = "https://neetcode.io/roadmap"
+note = "After the set: find the family of each problem and do one more from it."
+
+[[resources]]
+title = "Topological sorting (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Topological_sorting"
+note = "Read after attempting: the reference for whichever problem needed it."
+
+[predict]
+question = "An interviewer says n can be 200,000. Which running time should your plan target?"
+choices = ["O(n) or O(n log n)", "O(n^2) is fine in Python", "O(2^n) with memoization", "Constant time"]
+answer = 0
+why = "n^2 = 4·10^10 operations is hours in Python; ~10^7 simple steps is the realistic budget for a couple of seconds."
+
+[followup]
+question = "Name the pattern behind each problem and the clue in the statement that points to it."
+answer = "A, two pointers (17): a palindrome compares symmetric ends; 'at most one deletion' means only the first mismatch matters, O(n). B, monotonic stack (24): 'how far back until something bigger' is the next/previous greater element; each day is pushed and popped once, O(n). C, topological sort (41): 'order consistent with pairwise constraints' is a DAG; adjacent words give edges, Kahn's algorithm outputs an order or detects the cycle, plus the prefix edge case. O(total characters + alphabet)."

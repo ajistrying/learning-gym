@@ -1,0 +1,34 @@
+title = "Container with most water and trapping rain water"
+minutes = 35
+concepts = ["two pointers from both ends", "move the shorter side", "loop invariant", "prefix max / suffix max", "O(1) space"]
+pattern = "two pointers"
+hints = [
+  "Both problems are limited by the SHORTER wall. Container: the area of a pair is min(h[l], h[r]) * (r - l). Rain: the water above bar i is min(highest wall to its left, highest wall to its right) - h[i].",
+  "Start l = 0, r = n - 1 and always move the pointer at the shorter wall inward. Container: the shorter wall can never do better with any closer partner, so discarding it loses nothing. Rain: keep left_max and right_max; the side with the smaller max is settled exactly, because the true max on the far side is at least as tall.",
+  "Container: best = max(best, min(h[l], h[r]) * (r - l)); then if h[l] < h[r]: l += 1 else r -= 1. Rain: while l <= r: update left_max with h[l] and right_max with h[r]; if left_max < right_max: water += left_max - h[l]; l += 1; else water += right_max - h[r]; r -= 1. Fewer than 3 bars trap nothing.",
+]
+
+[[resources]]
+title = "NeetCode roadmap (Two Pointers)"
+url = "https://neetcode.io/roadmap"
+note = "'Container With Most Water' and 'Trapping Rain Water' are both in the Two Pointers node, with free videos."
+
+[[resources]]
+title = "Prefix sum (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Prefix_sum"
+note = "The prefix-max / suffix-max arrays of the O(n)-space rain solution are prefix scans with max instead of +."
+
+[[resources]]
+title = "All nearest smaller values (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/All_nearest_smaller_values"
+note = "The monotonic stack idea behind the third rain-water approach (fill water layer by layer as walls close a dip)."
+
+[predict]
+question = "Container with most water: h[l] = 3, h[r] = 8, r - l = 6. Why is it safe to move l inward (and never revisit l)?"
+choices = ["Because 3 < 8 means l was a bad start", "Every pair (l, r') with r' < r is narrower and still capped at height 3, so none beats the area we just recorded", "Because moving r could skip the answer", "It is not safe; this is a heuristic"]
+answer = 1
+why = "With l fixed, any closer partner gives width < 6 and height <= min(3, h[r']) <= 3. So 3 * 6 is the best l can ever do, and we already recorded it. Discarding the shorter side is a proof, not a guess."
+
+[followup]
+question = "Name the three standard approaches to trapping rain water with their complexity."
+answer = "1) Prefix max and suffix max arrays: water[i] = min(left_max[i], right_max[i]) - h[i]; O(n) time, O(n) space. 2) Two pointers with running left_max and right_max, always settling the side with the smaller max; O(n) time, O(1) space. 3) A monotonic decreasing stack of indices: when a taller bar arrives, pop the bottom of a dip and add (min(left wall, new bar) - bottom) * width, filling water in horizontal layers; O(n) time, O(n) space."

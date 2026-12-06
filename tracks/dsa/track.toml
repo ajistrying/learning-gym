@@ -1,5 +1,5 @@
 title = "Data Structures & Algorithms"
-blurb = "Build the structures from scratch, then master the patterns."
+blurb = "Build the structures from scratch, master the patterns, then recognize them cold under a clock."
 [[module]]
 title = "Build the structures"
 exercises = ["01","02","03","04","05","06","07","08","09","10","11","12"]
@@ -8,19 +8,37 @@ title = "Core algorithms"
 exercises = ["13","14","15","16"]
 [[module]]
 title = "Arrays & strings"
-exercises = ["17","18","19","20","21","22"]
+exercises = ["17","18","19","20","21","22","59","60","61","62"]
+[[module]]
+title = "Linked list patterns"
+exercises = ["45","46","47","48"]
 [[module]]
 title = "Stacks & search"
-exercises = ["23","24","25","26"]
+exercises = ["23","24","25","26","63"]
+[[module]]
+title = "Trees"
+exercises = ["49","50","51","52","53","54","55"]
 [[module]]
 title = "Grids & backtracking"
-exercises = ["27","28","29","30","31"]
+exercises = ["27","28","29","30","31","70","71"]
 [[module]]
 title = "Heaps & intervals"
-exercises = ["32","33","34","35"]
+exercises = ["32","33","34","35","64","65"]
+[[module]]
+title = "Greedy"
+exercises = ["56","57","58"]
 [[module]]
 title = "Dynamic programming"
-exercises = ["36","37","38","39","40"]
+exercises = ["36","37","38","39","40","72","73","74","75","76","77"]
 [[module]]
 title = "Graph algorithms"
-exercises = ["41","42","43","44"]
+exercises = ["41","42","43","44","66","67","68","69"]
+[[module]]
+title = "Advanced structures & bits"
+exercises = ["78","79","80","81"]
+[[module]]
+title = "DSA for system design"
+exercises = ["82","83","84","85","86","87"]
+[[module]]
+title = "Mixed interview sets"
+exercises = ["88","89","90","91"]

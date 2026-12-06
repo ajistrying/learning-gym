@@ -1,0 +1,34 @@
+title = "Median of a data stream"
+minutes = 35
+concepts = ["two heaps", "max-heap by negation", "rebalancing invariant", "O(log n) add, O(1) median", "lazy deletion (stretch)"]
+pattern = "heaps / top-k"
+hints = [
+  "The median only depends on the middle of the sorted order. Split the numbers into a lower half and an upper half; then you only need the largest of the lower half and the smallest of the upper half.",
+  "Two heaps: `low` is a max-heap of the smaller half (heapq is a min-heap, so store -x) and `high` is a min-heap of the larger half. Keep two invariants: every value in low <= every value in high, and len(low) is len(high) or len(high) + 1.",
+  "add: push -x onto low, then move low's top to high (this restores the ordering), then if high is bigger than low move high's top back to low. median: if low is bigger, it is -low[0]; otherwise (-low[0] + high[0]) / 2. Return floats. For the stretch, mark removed values in a Counter and only pop them when they reach a heap top.",
+]
+
+[[resources]]
+title = "Python docs: heapq"
+url = "https://docs.python.org/3/library/heapq.html"
+note = "heappush/heappop/heappushpop; heapq is a min-heap, so negate values for a max-heap in Python 3.12."
+
+[[resources]]
+title = "VisuAlgo: Binary Heap"
+url = "https://visualgo.net/en/heap"
+note = "Watch insert and extract-max sift up and down: why each add is O(log n)."
+
+[[resources]]
+title = "NeetCode roadmap (Heap / Priority Queue)"
+url = "https://neetcode.io/roadmap"
+note = "'Find Median From Data Stream' is in the Heap / Priority Queue node, with a free video."
+
+[predict]
+question = "low (max-heap) holds {1, 2, 3}, high (min-heap) holds {7, 9}. You add 5. Where does 5 end up, and what is the median?"
+choices = ["In low; median 4.0", "In high; median 4.0", "In high; median 5.0", "In low; median 3.0"]
+answer = 1
+why = "Push 5 into low, then low's top (5) moves to high: low {1, 2, 3}, high {5, 7, 9}. Sizes are equal, so the median is (3 + 5) / 2 = 4.0."
+
+[followup]
+question = "What are the costs of add and median, and how does the sliding-window median change things?"
+answer = "add is O(log n): a constant number of heap pushes and pops. median is O(1): it only reads the two tops. Space O(n). For a sliding window you must also delete the value leaving the window; heaps can't delete from the middle, so you record it in a 'to delete' Counter and pop it lazily when it surfaces at a top, tracking the valid sizes separately. That gives O(n log n) overall (O(n log k) with a balanced BST or sorted container)."

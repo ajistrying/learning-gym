@@ -1,0 +1,34 @@
+title = "Word break"
+minutes = 30
+concepts = ["DP over prefixes", "memoized recursion vs tabulation", "set lookups by word length", "prune backtracking with a DP table"]
+pattern = "1D dynamic programming over a string"
+hints = [
+  "State: ok[i] = True if the prefix s[:i] can be split into dictionary words. The empty prefix can: ok[0] = True. The answer is ok[len(s)].",
+  "Transition: ok[i] is True if some word w ends exactly at i and the part before it splits: s[i - len(w):i] == w and ok[i - len(w)]. Put the words in a set and only try the distinct word lengths, not every split point.",
+  "all_breaks: backtracking alone explodes on 'aaaa...ab'. First compute the suffix table good[i] = 's[i:] can be split' (right to left, good[n] = True), then backtrack from 0 and only step to j when s[i:j] is a word AND good[j]. Every branch you take then reaches the end. Sort the result.",
+]
+
+[[resources]]
+title = "Python docs: functools.cache"
+url = "https://docs.python.org/3/library/functools.html#functools.cache"
+note = "The top-down version: memoize can_split(i) on the start index."
+
+[[resources]]
+title = "cp-algorithms: Introduction to Dynamic Programming"
+url = "https://cp-algorithms.com/dynamic_programming/intro-to-dp.html"
+note = "Top-down vs bottom-up, with the same state written both ways."
+
+[[resources]]
+title = "Text segmentation (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Text_segmentation"
+note = "Where word splitting is real: languages written without spaces, hashtags, URLs."
+
+[predict]
+question = "Plain recursion (no memo) on s = 'aaaa...ab' (30 a's) with words ['a', 'aa', 'aaa']. Roughly how many calls before it answers False?"
+choices = ["About 30", "About 900", "Tens of millions or more", "It answers instantly because of the 'b'"]
+answer = 2
+why = "Every split of the a's is tried, and the 'b' only fails at the very end of each one: the number of splits of 30 a's into parts of 1-3 is about 5 * 10^7. With a memo there are only 31 distinct suffixes."
+
+[followup]
+question = "What are the time complexities of can_break and all_breaks?"
+answer = "can_break: O(n * k * L) where k is the number of distinct word lengths and L the longest word (the slice + hash per check); O(n) space. all_breaks is output-sensitive: the number of answers can be exponential (2^(n-1) for 'aaa...a' with every length), so no algorithm beats the output size. The suffix table only guarantees we never explore a dead branch."

@@ -1,0 +1,34 @@
+title = "Reverse a sublist and reverse in k-groups"
+minutes = 30
+concepts = ["pointer surgery", "dummy head", "in-place reversal", "re-attaching segments", "O(1) space"]
+pattern = "linked list"
+hints = [
+  "Reversing a segment in the middle leaves two loose ends: the node before the segment and the node after it. Find and hold both before you start reversing. When the segment might start at the head, invent a node that sits before the head.",
+  "Use a dummy node pointing at head. Walk to the node before position left, reverse right-left+1 nodes with the prev/cur/nxt loop, then fix the two connections. For k-groups: from the node before the group, walk k steps to find the group's last node (stop if you run out), reverse, re-attach, and move on.",
+  "After reversing a run, prev is its new front and cur is the node after it; the old front is now the run's tail. So: before.next = prev and old_front.next = cur. In k-groups, starting the reversal with prev = the node after the group makes the tail already attached; then group_prev.next = kth and group_prev = old_front.",
+]
+
+[[resources]]
+title = "NeetCode roadmap (Linked List)"
+url = "https://neetcode.io/roadmap"
+note = "'Reverse Linked List' and 'Reverse Nodes in K-Group' have free videos in the Linked List node."
+
+[[resources]]
+title = "Open Data Structures 3.1: SLList"
+url = "https://opendatastructures.org/ods-python/3_1_SLList_Singly_Linked_Li.html"
+note = "How a singly linked list's head/next pointers are updated in place; the dummy node idea is in 3.2."
+
+[[resources]]
+title = "VisuAlgo: Linked List"
+url = "https://visualgo.net/en/list"
+note = "Step through insertions and removals to see which pointers change and in what order."
+
+[predict]
+question = "You reversed positions left..right in the middle of a list with prev/cur/nxt. After the loop, which node must the old front of the segment point to?"
+choices = ["The node before the segment", "None", "cur, the first node after the segment", "prev, the new front"]
+answer = 2
+why = "The old front is now the segment's last node. Its next was set to None (or a stale value) during reversal, so it must be re-attached to the rest of the list, which cur points at."
+
+[followup]
+question = "What are the time and space costs of reverse_k_group, and how does a recursive version compare?"
+answer = "Iterative: O(n) time (each node is counted once and reversed once), O(1) extra space. Recursive (reverse the first k, recurse on the rest): same time but O(n/k) call-stack space, which hits Python's recursion limit for long lists with small k."

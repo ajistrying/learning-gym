@@ -1,0 +1,34 @@
+title = "Product except self and longest consecutive run"
+minutes = 30
+concepts = ["prefix and suffix products", "no division", "hash set membership", "start-of-run check", "O(n)"]
+pattern = "prefix sums + hashing"
+hints = [
+  "product_except_self: the answer at i is (product of everything left of i) times (product of everything right of i). longest_consecutive: a run 5,6,7,8 only needs to be counted once, from its smallest member.",
+  "Two passes for the products: left to right, write the running prefix product into out[i] before multiplying nums[i] in; then right to left, multiply out[i] by a running suffix product. For the runs, put every number in a set and only start counting at x when x - 1 is not in the set.",
+  "Products: out = [1] * n; pre = 1; for i: out[i] = pre; pre *= nums[i]. Then suf = 1; for i from n-1 down: out[i] *= suf; suf *= nums[i]. Zeros need no special case. Runs: for x in the set, if x - 1 not in it, walk y = x, x+1, ... while y in the set; best = max(best, length). Each number is walked once in total, so it is O(n) even though there is a while inside the for.",
+]
+
+[[resources]]
+title = "Prefix sum (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Prefix_sum"
+note = "The same scan works for any associative operation, including multiplication: prefix products."
+
+[[resources]]
+title = "Python docs: set types"
+url = "https://docs.python.org/3/library/stdtypes.html#set-types-set-frozenset"
+note = "O(1) average membership tests, the engine of longest_consecutive."
+
+[[resources]]
+title = "NeetCode roadmap (Arrays & Hashing)"
+url = "https://neetcode.io/roadmap"
+note = "'Product of Array Except Self' and 'Longest Consecutive Sequence' are both in the Arrays & Hashing node, with free videos."
+
+[predict]
+question = "nums = [2, 0, 3, 4]. What is product_except_self(nums)?"
+choices = ["[0, 0, 0, 0]", "[0, 24, 0, 0]", "[12, 24, 8, 6]", "It is undefined because of the zero"]
+answer = 1
+why = "Every product that includes the 0 is 0. Only index 1 skips it: 2 * 3 * 4 = 24. This is exactly why 'total / nums[i]' breaks and prefix/suffix products don't."
+
+[followup]
+question = "What is the time and space complexity of each function, and how does longest_consecutive stay O(n) with a while loop inside a for loop?"
+answer = "product_except_self: O(n) time, O(1) extra space besides the output (the output array holds the prefix products). longest_consecutive: O(n) average time and O(n) space for the set. The inner while only runs from the start of a run (x - 1 not in the set), so each number is stepped over by the inner loop at most once overall: total work is O(n)."

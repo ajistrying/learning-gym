@@ -1,0 +1,34 @@
+title = "Palindromic substrings"
+minutes = 40
+concepts = ["expand around center", "2n - 1 centers (odd and even)", "interval DP pal[i][j] from pal[i+1][j-1]", "prefix DP on top of an interval table"]
+pattern = "Interval dynamic programming"
+hints = [
+  "Every palindrome has a center: a character (odd length) or a gap between two characters (even length), 2n - 1 centers in all. For min cuts, add the interval state pal[i][j] = 's[i..j] is a palindrome' and the prefix state cuts[j] = fewest cuts for s[:j+1].",
+  "Expanding from a center: while lo >= 0, hi < n and s[lo] == s[hi], widen by one on each side; each successful step is one palindrome (count it) and the last success is the longest at that center. Interval transition: pal[i][j] = s[i] == s[j] and (j - i < 2 or pal[i+1][j-1]).",
+  "Min cuts: for each end j, for each start i <= j with pal[i][j], the last piece is s[i..j], costing 0 if i == 0 else cuts[i-1] + 1; take the min. Loop j outer, i inner: pal[i+1][j-1] lives in column j - 1, already filled. Empty string -> 0.",
+]
+
+[[resources]]
+title = "Longest palindromic substring (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Longest_palindromic_substring"
+note = "The O(n^2) center expansion and the O(n) Manacher idea built on it."
+
+[[resources]]
+title = "cp-algorithms: Manacher's Algorithm"
+url = "https://cp-algorithms.com/string/manacher.html"
+note = "Optional depth: all palindromes around every center in O(n) total."
+
+[[resources]]
+title = "MIT 6.006 Lecture 16: Dynamic Programming, Part 2"
+url = "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-16-dynamic-programming-part-2-lcs-lis-coins/"
+note = "Subproblems on prefixes, suffixes and substrings: when you need which."
+
+[predict]
+question = "How many palindromic substrings (counted by position) does 'aaaa' have?"
+choices = ["4", "7", "10", "16"]
+answer = 2
+why = "4 of length 1, 3 of length 2, 2 of length 3, 1 of length 4: 4 + 3 + 2 + 1 = 10. In general an all-same string of length n has n(n+1)/2, which is why counting is Omega(n^2) in the worst case for any method that counts one at a time."
+
+[followup]
+question = "What are the time and space costs of your three functions, and could min cuts use less memory?"
+answer = "longest and count: O(n^2) time worst case (all-equal string), O(1) extra space. min cuts with the pal table: O(n^2) time and O(n^2) space. It can drop to O(n) space by generating palindromes by center expansion: each palindrome s[lo..hi] found relaxes cuts[hi+1] = min(cuts[hi+1], cuts[lo] + 1) with cuts[0] = -1, visiting centers left to right so cuts[lo] is final when read."

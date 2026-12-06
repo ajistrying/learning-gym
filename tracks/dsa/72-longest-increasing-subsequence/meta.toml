@@ -1,0 +1,39 @@
+title = "Longest increasing subsequence"
+minutes = 35
+concepts = ["dp[i] = best ending at i", "O(n^2) to O(n log n)", "patience sorting / tails array", "bisect_left", "parent pointers for reconstruction"]
+pattern = "1D dynamic programming + binary search"
+hints = [
+  "State for the O(n^2) version: dp[i] = length of the longest strictly increasing subsequence that ENDS at index i. It must end somewhere, so the answer is max(dp).",
+  "Transition: dp[i] = 1 + max(dp[j] for j < i with nums[j] < nums[i]), or 1 if no such j. For the fast version keep tails[k] = the smallest possible last value of an increasing subsequence of length k + 1; tails is sorted, so binary search where each new x goes.",
+  "For each x: k = bisect_left(tails, x); append if k == len(tails), else overwrite tails[k] = x. len(tails) is the answer (tails itself is NOT an LIS). To reconstruct, also remember which index sits at each tails slot and set parent[i] = index at slot k - 1 when x lands in slot k; walk parents back from the index in the last slot.",
+]
+
+[[resources]]
+title = "cp-algorithms: Longest increasing subsequence"
+url = "https://cp-algorithms.com/sequences/longest_increasing_subsequence.html"
+note = "Both the O(n^2) DP and the O(n log n) binary-search version, plus reconstruction."
+
+[[resources]]
+title = "Python docs: bisect"
+url = "https://docs.python.org/3/library/bisect.html"
+note = "bisect_left vs bisect_right: the difference between strict and non-strict LIS."
+
+[[resources]]
+title = "Patience sorting (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Patience_sorting"
+note = "The card game behind the tails array: the number of piles equals the LIS length."
+
+[[resources]]
+title = "MIT 6.006 Lecture 16: Dynamic Programming, Part 2"
+url = "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-16-dynamic-programming-part-2-lcs-lis-coins/"
+note = "LIS worked through the SRTBOT recipe."
+
+[predict]
+question = "Running the tails algorithm on [3, 1, 4, 1, 5, 9, 2, 6], what is tails at the end?"
+choices = ["[1, 4, 5, 9]", "[1, 2, 5, 6]", "[3, 4, 5, 9]", "[1, 1, 2, 6]"]
+answer = 1
+why = "3 -> [3]; 1 replaces 3 -> [1]; 4 -> [1,4]; 1 replaces 1; 5 -> [1,4,5]; 9 -> [1,4,5,9]; 2 replaces 4 -> [1,2,5,9]; 6 replaces 9 -> [1,2,5,6]. Length 4 is right, but [1,2,5,6] is not a subsequence: 2 comes after 5 in the input. tails gives the length, not the sequence."
+
+[followup]
+question = "How would you change lis_length for the longest NON-decreasing subsequence, and how would you count how many LIS there are?"
+answer = "Non-decreasing: use bisect_right so an equal value extends the run instead of replacing it. Counting: the O(n^2) DP with a second array cnt[i] = number of LIS ending at i; when dp[j] + 1 > dp[i] reset cnt[i] = cnt[j], when equal add cnt[j]. The answer sums cnt[i] over i with dp[i] == max(dp). (An O(n log n) count exists with Fenwick trees, rarely asked.)"

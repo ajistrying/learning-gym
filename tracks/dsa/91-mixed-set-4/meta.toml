@@ -1,0 +1,34 @@
+title = "Mixed set 4"
+minutes = 60
+concepts = ["mixed practice", "pattern recognition", "timed"]
+pattern = "mixed practice"
+hints = [
+  "Families. A: intervals with a greedy choice. B: union-find (disjoint sets). C: 2D dynamic programming over two strings.",
+  "A: of all requests that could go first, the one that ends earliest leaves the most room for the rest (exchange argument). B: you only need 'are these two already in the same group?' and 'merge the groups', online, cable by cable. C: the state is how many characters of a and of b are used; the next merged character must come from one of them, and grabbing greedily from a fails on repeated letters.",
+  "A: sort by end; take a request when start >= end of the last taken one; count. B: parent list with iterative find and path halving; for (x, y), if find(x) == find(y) return (x, y), else link the roots; None at the end. C: ok[i][j] = (ok[i-1][j] and a[i-1] == m[i+j-1]) or (ok[i][j-1] and b[j-1] == m[i+j-1]), ok[0][0] = True, after checking len(a) + len(b) == len(m); one row of size len(b)+1 is enough.",
+]
+
+[[resources]]
+title = "How to Solve It (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/How_to_Solve_It"
+note = "Polya's understand / plan / carry out / look back: the root of every interview method like UMPIRE."
+
+[[resources]]
+title = "NeetCode roadmap"
+url = "https://neetcode.io/roadmap"
+note = "After the set: find the family of each problem and do one more from it."
+
+[[resources]]
+title = "Activity selection problem (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Activity_selection_problem"
+note = "Read after attempting: the exchange-argument proof behind one of the problems."
+
+[predict]
+question = "Two strings of length up to 400 and a yes/no question about combining them. What does the size suggest?"
+choices = ["An O(n·m) table (160,000 cells) is affordable", "Only O(n + m) will pass", "2^(n+m) brute force is fine", "You need suffix structures"]
+answer = 0
+why = "400 x 400 is tiny for a table but far too big for exponential search: a classic hint for DP over prefixes of both strings."
+
+[followup]
+question = "Name the pattern behind each problem and the clue in the statement that points to it."
+answer = "A, intervals + greedy (34, 35, 56-58): 'maximum number of non-overlapping intervals' is activity selection; sort by end and take greedily, O(n log n). B, union-find (11): edges arrive one at a time and the question is only connectivity ('already connected?'); near-O(1) amortized per cable. A BFS per cable is O(E·V). C, 2D DP (40): two sequences consumed in order with a choice at each step; state (i, j) = characters used from each; greedy fails on repeated letters, plain recursion is exponential; O(n·m) time, O(m) space."

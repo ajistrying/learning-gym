@@ -1,0 +1,34 @@
+title = "Level-order traversal: levels, right view, zigzag"
+minutes = 20
+concepts = ["BFS on a tree", "queue (collections.deque)", "level-size snapshot", "right-side view", "zigzag order"]
+pattern = "tree BFS"
+hints = [
+  "A queue hands nodes back in the order you discovered them, so all of depth d comes out before depth d+1. The only extra trick is knowing where one level stops and the next starts.",
+  "At the start of each level, the queue holds exactly that level. Read its length once, pop that many nodes into a list, and enqueue their children as you go. Use collections.deque and popleft.",
+  "Once level_order works, the other two need no traversal of their own: right_side_view takes the last element of every level; zigzag reverses the levels at odd indexes. Start the queue empty when the root is None.",
+]
+
+[[resources]]
+title = "Tree traversal: breadth-first search (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Tree_traversal#Breadth-first_search"
+note = "Level order with a queue and how it compares to the depth-first orders."
+
+[[resources]]
+title = "Python docs: collections.deque"
+url = "https://docs.python.org/3/library/collections.html#collections.deque"
+note = "O(1) append and popleft; why list.pop(0) is the wrong queue."
+
+[[resources]]
+title = "Breadth-first search (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Breadth-first_search"
+note = "The general algorithm; on a tree you can drop the visited set."
+
+[predict]
+question = "On a perfect binary tree with n nodes, how much memory does each traversal need beyond the output?"
+choices = ["BFS O(log n), DFS O(n)", "BFS about n/2 (the bottom level), DFS O(log n) (the height)", "Both O(1)", "Both O(n)"]
+answer = 1
+why = "BFS's queue holds a whole level, and the bottom level of a perfect tree is half the nodes. DFS's stack holds one root-to-leaf path, which is the height."
+
+[followup]
+question = "How would you find the minimum depth of a tree (root to nearest leaf), and why is BFS a better fit than DFS here?"
+answer = "BFS level by level and return the depth of the first leaf you pop. It can stop early and never explores below that level; DFS has to visit every path to be sure none is shorter. Both are O(n) in the worst case."

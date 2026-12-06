@@ -1,0 +1,38 @@
+title = "Bloom filter (and counting Bloom filter)"
+minutes = 35
+concepts = ["Bloom filter", "false positive rate", "double hashing", "bit packing", "sizing m and k", "counting Bloom filter"]
+pattern = "build the structure"
+hints = [
+  "Start with `optimal_params`: m = ceil(-n·ln p / (ln 2)²) and k = round((m/n)·ln 2), at least 1. Reject n < 1 and p outside (0, 1). The filter is then a `bytearray` of ceil(m/8) bytes, all zero.",
+  "You only need two real hashes. Take one hashlib digest of the item, read two 64-bit integers h1 and h2 out of different bytes, and derive slot i as (h1 + i·h2) mod m for i in 0..k-1. Force h2 to be odd (or at least non-zero) so the k slots do not all coincide.",
+  "Bit i lives in byte i // 8 at bit position i % 8 (shifts and masks: `>> 3`, `& 7`). `add` ORs the k bits on; membership is true only if all k bits are set. Stretch: the counting version keeps an int per slot, increments on add, and on remove raises KeyError if any of the k counters is already 0 before decrementing any of them.",
+]
+
+[[resources]]
+title = "Wikipedia: Bloom filter"
+url = "https://en.wikipedia.org/wiki/Bloom_filter"
+note = "Derivation of the false-positive rate and the optimal m and k; the 'Counting Bloom filters' section for the stretch."
+
+[[resources]]
+title = "Kirsch & Mitzenmacher: Less Hashing, Same Performance (2008)"
+url = "https://www.eecs.harvard.edu/~michaelm/postscripts/rsa2008.pdf"
+note = "The paper behind g_i = h1 + i·h2: two hashes are enough for k."
+
+[[resources]]
+title = "LevelDB implementation notes"
+url = "https://github.com/google/leveldb/blob/main/doc/impl.md"
+note = "Where Bloom filters sit in an LSM tree: one per SSTable, checked before touching disk."
+
+[[resources]]
+title = "Python docs: hashlib"
+url = "https://docs.python.org/3/library/hashlib.html"
+
+[predict]
+question = "A Bloom filter answers 'is x in the set?'. Which errors can it make?"
+choices = ["False negatives only", "False positives only", "Both", "Neither, it is exact"]
+answer = 1
+why = "Adding x sets all of its k bits and nothing ever clears them, so a member always tests positive. A non-member tests positive only if its k bits all happen to have been set by other items: a false positive."
+
+[followup]
+question = "A Bloom filter has no delete. Why, and what are the options when you need one?"
+answer = "A bit can be shared by many items, so clearing x's bits could create false negatives for others. Options: a counting Bloom filter (a small counter per slot, typically 4 bits, so ~4x the memory; counters can overflow, and removing an item that was never added corrupts it, which is why remove must at least refuse when a counter is already 0); rebuild periodically from the source of truth (what LSM trees do: each SSTable's filter is rebuilt by compaction); or a cuckoo filter, which supports delete and is often smaller at low false-positive rates."

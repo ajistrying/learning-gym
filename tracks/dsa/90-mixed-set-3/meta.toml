@@ -1,0 +1,34 @@
+title = "Mixed set 3"
+minutes = 55
+concepts = ["mixed practice", "pattern recognition", "timed"]
+pattern = "mixed practice"
+hints = [
+  "Families. A: sliding window (variable size). B: 1D dynamic programming. C: shortest paths (Dijkstra-style) on a grid graph.",
+  "A: extend the right edge one request at a time; when there are more than k users, shrink from the left until it is valid again; keep per-user counts in the window. B: the number of decodings of the first i digits depends only on the answers for i-1 and i-2 digits. C: the cost of a path is a max, not a sum, but it still never decreases as the path grows, so 'settle the cheapest frontier cell first' still works.",
+  "A: counts dict; after adding log[right], while len(counts) > k decrement log[left] (delete at 0) and left += 1; best = max(best, right - left + 1). B: ways[i] = (ways[i-1] if digit i is not '0') + (ways[i-2] if the two digits ending at i form 10..26), mod MOD; keep two rolling variables. C: heap of (effort, r, c); pop, skip stale, return when you pop the target; relax neighbours with max(effort, |dh|).",
+]
+
+[[resources]]
+title = "How to Solve It (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/How_to_Solve_It"
+note = "Polya's understand / plan / carry out / look back: the root of every interview method like UMPIRE."
+
+[[resources]]
+title = "NeetCode roadmap"
+url = "https://neetcode.io/roadmap"
+note = "After the set: find the family of each problem and do one more from it."
+
+[[resources]]
+title = "cp-algorithms: Dijkstra on sparse graphs"
+url = "https://cp-algorithms.com/graph/dijkstra_sparse.html"
+note = "Read after attempting: the priority-queue version and why it needs monotone path costs."
+
+[predict]
+question = "A problem says 'return the count modulo 1,000,000,007'. What does that tell you?"
+choices = ["The count can be astronomically large, so you are expected to count without listing, usually with DP", "The answer is a probability", "You must use a hash function", "Brute-force enumeration is intended"]
+answer = 0
+why = "A modulus is how problem setters signal exponentially many objects: you count them by combining sub-counts, not by generating them."
+
+[followup]
+question = "Name the pattern behind each problem and the clue in the statement that points to it."
+answer = "A, sliding window (19): 'longest contiguous stretch with at most k of something' and a constraint that stays valid when you shrink; each index enters and leaves once, O(n). B, 1D DP (36, 37): 'how many ways' over a sequence where a choice consumes one or two items, Fibonacci-shaped, mod a prime, O(n) time O(1) space. C, Dijkstra / minimax path (43): 'minimum over routes of a monotone path cost' on a grid graph; O(V log V). Binary search on the effort + BFS, or union-find over sorted edges, also work."

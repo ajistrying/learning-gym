@@ -1,0 +1,39 @@
+title = "Minimum spanning tree: Kruskal and Prim"
+minutes = 35
+concepts = ["spanning tree", "cut property", "Kruskal = sort + union-find", "Prim = grow from a heap", "dense vs sparse graphs"]
+pattern = "minimum spanning tree"
+hints = [
+  "Cut property: split the nodes into any two sides; the cheapest edge crossing between them is safe to put in some MST. Both algorithms are just different ways of choosing which cut to look at, and both are greedy. A spanning tree on n nodes has exactly n - 1 edges, which is also how you detect 'disconnected'.",
+  "Kruskal: sort edges by weight, walk them, keep an edge when its endpoints are in different union-find sets (union them), skip it otherwise; at the end you need n - 1 kept edges. Prim: start from node 0, push its edges onto a min-heap of (weight, node); pop, skip nodes already in the tree, otherwise add the weight and push that node's edges. You need all n nodes added.",
+  "Edge cases: n = 0 or 1 costs 0; self-loops are always skipped (same set / already in tree); parallel edges and negative weights need nothing special, because MST only compares weights. For points, the graph is complete: Prim with a plain `best[v]` array (pick the cheapest not-yet-added node each round, then relax every other node with the Manhattan distance) is O(V^2) with no edge list at all.",
+]
+
+[[resources]]
+title = "cp-algorithms: Kruskal with Disjoint Set Union"
+url = "https://cp-algorithms.com/graph/mst_kruskal_with_dsu.html"
+note = "Kruskal in O(E log E) with the structure from exercise 11."
+
+[[resources]]
+title = "cp-algorithms: Prim's algorithm"
+url = "https://cp-algorithms.com/graph/mst_prim.html"
+note = "Both the O(V^2) dense version and the O(E log V) heap version, and when to pick which."
+
+[[resources]]
+title = "VisuAlgo: Minimum Spanning Tree"
+url = "https://visualgo.net/en/mst"
+note = "Animate Kruskal and Prim on the same graph and compare the order edges are taken."
+
+[[resources]]
+title = "Minimum spanning tree (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Minimum_spanning_tree"
+note = "Cut and cycle properties, uniqueness when weights are distinct."
+
+[predict]
+question = "Every edge weight in a connected graph is increased by 10. What happens to the MST?"
+choices = ["It may change completely", "The same edges stay an MST; total cost rises by 10 * (n - 1)", "Its cost is unchanged", "It becomes a shortest-path tree"]
+answer = 1
+why = "Both algorithms only compare weights, and adding a constant keeps every comparison the same. Every spanning tree has exactly n - 1 edges, so its cost rises by 10(n - 1). (This is also why negative weights are fine for MST but not for Dijkstra.)"
+
+[followup]
+question = "Compare the complexity of Kruskal, heap Prim, and array Prim, and say when each wins."
+answer = "Kruskal: O(E log E) for the sort plus near-linear union-find; best for sparse graphs or when edges already come as a list (or sorted). Heap Prim: O(E log V); good for sparse graphs given as adjacency lists. Array Prim: O(V^2) with no heap; best for dense or complete graphs (E ~ V^2), like 'connect all points', where building and sorting V^2 edges costs O(V^2 log V)."

@@ -1,0 +1,39 @@
+title = "Fenwick tree: updatable prefix sums"
+minutes = 30
+concepts = ["binary indexed tree", "lowbit i & -i", "point update / prefix query", "coordinate compression", "counting inversions"]
+pattern = "advanced structures"
+hints = [
+  "Work in 1-based positions inside the class (`i + 1`). Cell `i` of `self._tree` holds the sum of the `i & -i` elements ending at position i. Two loops do everything: one walks down by clearing the lowest set bit, one walks up by adding it.",
+  "prefix_sum(i): `while i > 0: total += tree[i]; i -= i & -i` (the public i already equals the 1-based end position). add(i, d): `i += 1; while i < len(tree): tree[i] += d; i += i & -i`. range_sum is prefix_sum(hi) - prefix_sum(lo).",
+  "count_inversions: rank = {v: r for r, v in enumerate(sorted(set(nums)))}; for the j-th value x (j earlier values seen), add `j - tree.prefix_sum(rank[x] + 1)` (earlier values strictly greater than x), then tree.add(rank[x], 1).",
+]
+
+[[resources]]
+title = "cp-algorithms: Fenwick Tree"
+url = "https://cp-algorithms.com/data_structures/fenwick.html"
+note = "Derivation of the i & -i jumps, plus range-update variants."
+
+[[resources]]
+title = "VisuAlgo: Fenwick Tree"
+url = "https://visualgo.net/en/fenwicktree"
+note = "Animate update and prefix-sum walks over the bit patterns."
+
+[[resources]]
+title = "Fenwick tree (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Fenwick_tree"
+note = "The responsibility ranges drawn as a tree, and the O(n) construction."
+
+[[resources]]
+title = "Inversion (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Inversion_(discrete_mathematics)"
+note = "What inversions measure (distance from sorted, bubble-sort swaps)."
+
+[predict]
+question = "Which cells does prefix_sum touch for the first 13 elements (13 = 0b1101)?"
+choices = ["13, 12, 8", "13, 14, 16", "1 through 13", "13 and 8"]
+answer = 0
+why = "Clear the lowest set bit each step: 1101 -> 1100 -> 1000 -> 0, so cells 13 ([13]), 12 ([9-12]) and 8 ([1-8])."
+
+[followup]
+question = "What do update, query and count_inversions cost, and when would you reach for a segment tree instead?"
+answer = "add and prefix/range sum are O(log n), O(n) space; inversions are O(n log n) with the sort for compression. Fenwick trees need an invertible operation (sum, xor) to get range answers as prefix(hi) - prefix(lo); for range min/max, or range assignment with lazy propagation, use a segment tree."

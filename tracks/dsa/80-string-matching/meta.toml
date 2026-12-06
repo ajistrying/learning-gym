@@ -1,0 +1,39 @@
+title = "String matching: KMP and Rabin-Karp"
+minutes = 40
+concepts = ["prefix function", "KMP failure links", "rolling hash", "hash collisions and verification", "binary search + hashing (stretch)"]
+pattern = "string algorithms"
+hints = [
+  "Both searches must never go back in the text. KMP keeps k = characters of the pattern matched so far and, on a mismatch, falls back to the longest border pi[k-1] instead of 0. Rabin-Karp keeps the hash of the current window and updates it in O(1) per step.",
+  "prefix_function: for i >= 1, k = pi[i-1]; while k and s[i] != s[k]: k = pi[k-1]; if s[i] == s[k]: k += 1; pi[i] = k. kmp_search runs the same loop over text against pattern; when k == m record i - m + 1 and set k = pi[m-1].",
+  "Rabin-Karp: top = pow(base, m-1, mod); hash both the pattern and text[:m]; at each start i, if hashes match AND text[i:i+m] == pattern record i; then ht = ((ht - ord(text[i]) * top) * base + ord(text[i+m])) % mod while i + m < n. Return [] when m > n.",
+]
+
+[[resources]]
+title = "cp-algorithms: Prefix function, Knuth-Morris-Pratt"
+url = "https://cp-algorithms.com/string/prefix-function.html"
+note = "The O(n) prefix function proof and KMP as pi of pattern + '#' + text."
+
+[[resources]]
+title = "cp-algorithms: Rabin-Karp"
+url = "https://cp-algorithms.com/string/rabin-karp.html"
+note = "Rolling hash search; pair it with the string hashing page for collision odds."
+
+[[resources]]
+title = "cp-algorithms: String Hashing"
+url = "https://cp-algorithms.com/string/string-hashing.html"
+note = "Choosing base and modulus, O(1) substring hashes, and the longest-repeat application."
+
+[[resources]]
+title = "Knuth-Morris-Pratt algorithm (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Knuth%E2%80%93Morris%E2%80%93Pratt_algorithm"
+note = "Worked example of the partial match table."
+
+[predict]
+question = "What is pi (the prefix function) of \"abab\"?"
+choices = ["[0, 0, 1, 2]", "[0, 1, 2, 3]", "[0, 0, 2, 2]", "[1, 1, 2, 2]"]
+answer = 0
+why = "\"a\":0, \"ab\":0, \"aba\": border \"a\" = 1, \"abab\": border \"ab\" = 2."
+
+[followup]
+question = "Compare KMP and Rabin-Karp: worst case, expected case, and when you'd pick each."
+answer = "KMP is O(n + m) worst case, deterministic, O(m) extra space; best for one pattern with adversarial input. Rabin-Karp is O(n + m) expected but O(n·m) worst case if hashes collide a lot (every collision costs a verification); it shines for many patterns of the same length, comparing arbitrary substrings in O(1), and tricks like binary search + hashing for longest repeated substring."

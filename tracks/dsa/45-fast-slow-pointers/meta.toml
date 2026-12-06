@@ -1,0 +1,34 @@
+title = "Fast and slow pointers: cycles and middles"
+minutes = 25
+concepts = ["fast/slow pointers", "Floyd's cycle detection", "cycle start", "middle node", "O(1) space"]
+pattern = "linked list"
+hints = [
+  "Run two walkers over the list at different speeds. If there is no loop the faster one falls off the end; if there is, it laps the slower one. Where the slow one is when the fast one finishes is also interesting.",
+  "slow = slow.next, fast = fast.next.next while fast and fast.next exist. Meeting (slow is fast) means a cycle; falling off means none, and slow is then the middle. For the start of the cycle, write a = distance head->start, b = distance start->meeting point, and compare how far each walker went.",
+  "From 2(a+b) = a+b+kL you get a = kL - b: a walker leaving the meeting point and a walker leaving head, both at speed 1, arrive at the cycle start together. Return that node (compare with `is`). For the middle, the loop as written stops with slow on the second middle for even lengths.",
+]
+
+[[resources]]
+title = "Cycle detection: Floyd's tortoise and hare (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Cycle_detection"
+note = "The two-phase algorithm with the a = kL - b argument, plus Brent's variant."
+
+[[resources]]
+title = "NeetCode roadmap (Linked List)"
+url = "https://neetcode.io/roadmap"
+note = "'Linked List Cycle' and 'Find the Duplicate Number' (Floyd on an array) have free videos."
+
+[[resources]]
+title = "VisuAlgo: Linked List"
+url = "https://visualgo.net/en/list"
+note = "Watch pointers walk a singly linked list to build intuition for two walkers."
+
+[predict]
+question = "slow moves 1 step and fast 2 steps. Both are inside a cycle of length 10, fast 7 nodes behind slow. How many more steps until they meet?"
+choices = ["They may never meet", "7", "10", "3"]
+answer = 1
+why = "Each step fast gains exactly one node, so a gap of 7 closes in 7 steps. It can never skip over slow because the gap shrinks by exactly 1."
+
+[followup]
+question = "Why does resetting one pointer to head and moving both at speed 1 find the cycle start, and what does it cost?"
+answer = "At the meeting point slow walked a+b and fast 2(a+b) = a+b+kL, so a = kL-b: walking a steps from the meeting point lands on the start, same as walking a steps from head. Total O(n) time, O(1) space, versus O(n) space for a visited set."

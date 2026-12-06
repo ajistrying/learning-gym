@@ -1,0 +1,34 @@
+title = "Word search II: trie + backtracking"
+minutes = 40
+concepts = ["trie of the search targets", "one grid walk for many words", "store the word at its end node", "pruning exhausted trie branches", "dedupe by clearing found words"]
+pattern = "trie + backtracking"
+hints = [
+  "Searching word by word repeats the same walks: 'oath' and 'oats' share the walk o-a-t. Put all the words in a trie, then walk the grid once from every cell, moving only along letters the trie says some word can continue with. The trie node you are at *is* the prefix you have spelled.",
+  "dfs(r, c, parent): node = parent.children.get(board[r][c]); stop if None. If node.word is set, record it and set node.word = None (so it is reported once). Mark the cell '#', recurse into the 4 neighbors with node as the new parent, restore the letter. Storing the full word on its end node saves rebuilding it from a path.",
+  "The pruning the all-'a' test needs: after recursing, if node has no children left and no word, delete it from parent.children. Found words then disappear from the trie, and once every word below a branch is found the branch is gone, so later starts stop immediately. Also skip neighbors whose letter is not in node.children before recursing.",
+]
+
+[[resources]]
+title = "Trie (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Trie"
+note = "Prefix sharing and node removal."
+
+[[resources]]
+title = "NeetCode roadmap (Tries)"
+url = "https://neetcode.io/roadmap"
+note = "'Word Search II' has a free video in the Tries node."
+
+[[resources]]
+title = "Backtracking (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Backtracking"
+note = "Pruning partial candidates that can't lead anywhere."
+
+[predict]
+question = "You've built the trie and walk the grid with it. Why is the trie faster than calling a single-word search for each of W words?"
+choices = ["The trie uses less memory", "Words sharing a prefix share the grid walk for that prefix, and a walk stops as soon as no word continues with the next letter", "Tries make each DFS step O(1) instead of O(L)", "It isn't; it's the same work"]
+answer = 1
+why = "Per-word search repeats the walk for a shared prefix once per word, so total work grows with W. With a trie, each grid path is walked once, for all words at once, and it stops the moment the spelled prefix is in no word."
+
+[followup]
+question = "What is the complexity of find_words, and what does removing found words buy?"
+answer = "Building the trie is O(total letters). The search is O(R * C * 3^(L-1)) in the worst case for the longest word length L, independent of how many words share prefixes; space is O(total letters) for the trie plus O(L) recursion. Pruning exhausted branches turns repeated work on boards like all-'a' into roughly one walk: once a branch's words are all found, no later start cell can enter it."

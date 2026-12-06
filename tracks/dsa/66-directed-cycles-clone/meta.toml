@@ -1,0 +1,34 @@
+title = "Directed cycles (3-color DFS) and clone a graph"
+minutes = 30
+concepts = ["white/gray/black DFS", "back edge = cycle", "iterative DFS with explicit iterators", "old-to-new node map", "deep copy of a cyclic structure"]
+pattern = "DFS"
+hints = [
+  "In a directed graph, reaching an already-visited node is not enough: in a diamond 0->1->3, 0->2->3 you reach 3 twice with no cycle. A cycle exists exactly when DFS meets a node that is still on the current path. For cloning, the trap is the reverse: you must recognise a node you have already copied, or a cycle makes you copy forever.",
+  "Three colors: WHITE (unseen), GRAY (on the current DFS path), BLACK (fully explored, provably on no cycle you could still find). An edge to GRAY is a back edge: cycle. An edge to BLACK is harmless. Run it iteratively with a stack of (node, iterator over its neighbors) and a `path` list. For clone_graph, keep a dict original node -> copy, filled the moment a node is first seen.",
+  "find_cycle: when the neighbor v is GRAY, the cycle is path[index of v:]; store each GRAY node's index in the path as you push it. When a node's iterator is exhausted, pop it and paint it BLACK. Restart from every still-WHITE node. clone_graph: copies = {start: Node(start.val)}; stack = [start]; for each popped u and each neighbor v, create copies[v] (and push v) if missing, then append copies[v] to copies[u].neighbors. Key the dict by node, never by val.",
+]
+
+[[resources]]
+title = "cp-algorithms: Checking a graph for acyclicity and finding a cycle"
+url = "https://cp-algorithms.com/graph/finding-cycle.html"
+note = "The three-color DFS and how to recover the cycle itself."
+
+[[resources]]
+title = "VisuAlgo: Graph Traversal (DFS/BFS)"
+url = "https://visualgo.net/en/dfsbfs"
+note = "Run 'Cycle detection' and watch edges get classified as tree, back, forward and cross."
+
+[[resources]]
+title = "Depth-first search (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Depth-first_search"
+note = "Edge classification and the non-recursive formulation."
+
+[predict]
+question = "A DFS on a directed graph follows edge u -> v and finds v already BLACK (fully explored). What does that tell you?"
+choices = ["There is a cycle through u and v", "Nothing about a cycle: v and everything reachable from it are finished, and none of it can reach u's path", "The graph is disconnected", "You must re-explore v"]
+answer = 1
+why = "If v could reach u, then u would have been discovered while v was still GRAY, and v could not have finished first. A BLACK target is a forward or cross edge; only an edge to a GRAY node (a back edge) closes a cycle."
+
+[followup]
+question = "What do find_cycle and clone_graph cost, and why is the undirected version of cycle detection different?"
+answer = "Both are O(V + E) time and O(V) extra space: every node changes color (or gets copied) once and every edge is examined once. In an undirected graph each edge appears in both directions, so you only need two states plus 'ignore the edge back to my parent' (or just use union-find: a cycle exists iff some edge joins two nodes already connected)."
