@@ -1,0 +1,33 @@
+title = "Writing tests: node:test fundamentals"
+minutes = 25
+concepts = ["writing tests", "node:test", "assert/strict", "table-driven tests", "beforeEach", "boundary value testing", "mutation testing"]
+hints = [
+  "Every comparison in impl.ts is a boundary. For `subtotal >= 5000` the interesting inputs are 4999 and 5000, not 1000 and 9000. Do the same for the coupon minimum, and don't forget the special case at the very bottom of shippingCents.",
+  "Write the shipping cases as an array of `{ subtotal, expected }` objects and loop over it with `for (const c of cases) test(`...`, () => ...)`. For the coupon, pick a subtotal whose 10% isn't a whole number of cents, so you can see which way it rounds.",
+  "Validation: `assert.throws(() => cart.add({ ...qty: 0 }), RangeError)`; an unknown code: `assert.throws(() => discountCents(5000, \"NOPE\"), { message: /unknown coupon/ })`. For Cart.total, choose a cart that ships free before the discount but not after it (5200 with SAVE10 is 4680), and create a fresh Cart in `beforeEach`.",
+]
+
+[[resources]]
+title = "Node.js docs: test runner"
+url = "https://nodejs.org/api/test.html"
+note = "test/describe/it, hooks (beforeEach), and how subtests are reported. Skip mocking for now."
+
+[[resources]]
+title = "Node.js docs: assert (strict mode)"
+url = "https://nodejs.org/api/assert.html"
+note = "equal vs deepEqual, throws with a class / regex / object matcher, match."
+
+[[resources]]
+title = "Martin Fowler: Unit Test"
+url = "https://martinfowler.com/bliki/UnitTest.html"
+note = "What a 'unit' is and why fast, isolated tests pay off."
+
+[predict]
+question = "A suite checks shippingCents(1000) === 499 and shippingCents(9000) === 0. Someone changes `subtotal >= 5000` to `subtotal > 5000`. What happens?"
+choices = ["The 1000 test fails", "The 9000 test fails", "Both tests still pass: neither input is near 5000"]
+answer = 2
+why = "Mid-range inputs agree with both versions. Only 5000 itself (and 4999 next to it) tells `>=` from `>`. Boundary values are where off-by-one bugs live."
+
+[followup]
+question = "Why write `for (const c of cases) test(name, ...)` instead of one test that loops over the cases and asserts each?"
+answer = "Each row becomes its own reported test: when two rows fail you see both, with names that say which input broke. A single looping test stops at the first failed assert and hides the rest. It's the node:test version of pytest.mark.parametrize."

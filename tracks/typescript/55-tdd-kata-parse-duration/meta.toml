@@ -1,0 +1,33 @@
+title = "Writing tests: TDD kata, parseDuration"
+minutes = 40
+concepts = ["writing tests", "test-driven development", "red-green-refactor", "triangulation", "specification by example", "boundary and error cases"]
+hints = [
+  "Start red: one test (`\"5s\"` is 5000), then the dumbest code that passes it. Add `\"2m\"`, `\"1h\"`, `\"1d\"`, `\"250ms\"` one at a time; each new example should force the code to generalize (triangulation). Write every test through `subject.parseDuration`, never the local function.",
+  "Combinations next: `\"1h30m\"`, then `\"1s500ms\"` (careful: `ms` starts with `m`). Then the rejections, one test per rule: empty, number without unit, unit without number, unknown unit, wrong order, repeated unit, junk before or after, signs, decimals. Assert `RangeError` specifically.",
+  "One regex can encode the whole grammar: each unit an optional group, in order, anchored at both ends: `/^(?:(\\d+)d)?(?:(\\d+)h)?...(?:(\\d+)ms)?$/`. It also matches the empty string, so reject that separately. Then sum `Number(group ?? 0) * unitSize`.",
+]
+
+[[resources]]
+title = "Martin Fowler: Test Driven Development"
+url = "https://martinfowler.com/bliki/TestDrivenDevelopment.html"
+note = "Red, green, refactor in one page, and why the refactor step is the one people skip."
+
+[[resources]]
+title = "Node.js docs: test runner"
+url = "https://nodejs.org/api/test.html"
+note = "describe/test, and running a subset with --test-name-pattern (the grader uses it)."
+
+[[resources]]
+title = "MDN: Regular expressions"
+url = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_expressions"
+note = "Optional non-capturing groups (?:...)? and anchors ^ $."
+
+[predict]
+question = "You have one test, parseDuration(\"5s\") === 5000, and your code is `return 5000`. In TDD, what's the next move?"
+choices = ["Replace it with the real parser now; returning a constant is cheating", "Add a second example (say \"7s\") that the constant fails, then generalize just enough to pass both", "Write all the remaining tests first, then the implementation"]
+answer = 1
+why = "Faking it is legitimate: the next test (triangulation) forces the generalization, so every line of the parser is there because a test demanded it. That's how TDD ends up with tests that pin down every rule."
+
+[followup]
+question = "Your tests passed on your own implementation from the start of each cycle. Why does the grader also run them against a reference implementation and mutants?"
+answer = "Passing on your own code only shows your tests and code agree; they could share the same misreading of the spec. The reference run checks your tests demand only what the spec says (no over-specification); the mutants check they demand enough of it. In a team, a reviewer or a second implementation plays that role."

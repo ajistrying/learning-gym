@@ -1,5 +1,6 @@
 """Grades YOUR tests in exercise.py: they must pass on impl.py and fail on every planted mutant."""
 import ast
+import os
 import shutil
 import subprocess
 import sys
@@ -10,6 +11,7 @@ from pathlib import Path
 import pytest
 
 HERE = Path(__file__).parent
+SRC = Path(os.environ.get("GYM_SRC", HERE))  # mutants live in the track, not your workspace
 MIN_TESTS = 3
 # Neutral names + a vague area, so a survivor tells you where to look, not what the bug is.
 MUTANTS = {
@@ -38,7 +40,7 @@ def run_suite(impl: Path) -> tuple[int | None, str]:
 
 @pytest.fixture(scope="module")
 def runs():
-    targets = {"correct": HERE / "impl.py", **{m: HERE / "mutants" / f"{m}.py" for m in MUTANTS}}
+    targets = {"correct": HERE / "impl.py", **{m: SRC / "mutants" / f"{m}.py" for m in MUTANTS}}
     with ThreadPoolExecutor(len(targets)) as pool:
         return dict(zip(targets, pool.map(run_suite, targets.values())))
 

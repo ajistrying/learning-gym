@@ -1,0 +1,33 @@
+title = "Writing tests: stateful and model-based testing"
+minutes = 35
+concepts = ["writing tests", "stateful testing", "model-based testing", "oracle", "hypothesis.stateful", "RuleBasedStateMachine"]
+hints = [
+  "Write the recency stories first, checking `keys()` after each step: put a, b; get a; put c (who is evicted?). Then the same with an overwrite instead of the get. Then fill the cache and overwrite an existing key: nothing may be evicted.",
+  "A model in a dozen lines: a dict, where `get` does `d[k] = d.pop(k)`, `put` pops the key, evicts `next(iter(d))` if still full, then inserts, and `delete` pops. Compare return values AND `keys()` and `len()` after every operation; a bug can leave the cache inconsistent long before a return value is wrong.",
+  "Drive it with `rng = random.Random(seed)` over `@pytest.mark.parametrize(\"seed\", range(20))`, 200 steps each, keys from `rng.randint(0, 5)`, capacity 1-4, and an operation log in the assert message. Or a RuleBasedStateMachine with a `@rule` per operation (keys `st.integers(0, 5)`) and an `@invariant()` comparing keys(), then `TestLRU = LRUMachine.TestCase`.",
+]
+
+[[resources]]
+title = "Hypothesis docs: Stateful tests"
+url = "https://hypothesis.readthedocs.io/en/latest/stateful.html"
+note = "RuleBasedStateMachine, @rule, @invariant, and how a shrunk failing sequence is reported."
+
+[[resources]]
+title = "Hypothesis blog: Rule Based Stateful Testing"
+url = "https://hypothesis.works/articles/rule-based-stateful-testing/"
+note = "A worked example of testing a data structure against a simple model."
+
+[[resources]]
+title = "Python docs: collections (OrderedDict and dict ordering)"
+url = "https://docs.python.org/3/library/collections.html#collections.OrderedDict"
+note = "move_to_end and popitem(last=False): the building blocks of an LRU, and a handy model."
+
+[predict]
+question = "A cache bug only appears after get(k), put(k, new_value), get(k). Your suite has 30 tests, each making one or two calls. How likely is it to catch the bug?"
+choices = ["Very likely: 30 tests is a lot", "Unlikely: no test makes that exact 3-step sequence; you need sequences that cross features, ideally generated and compared to a model", "Certain, if line coverage is 100%"]
+answer = 1
+why = "Each line can be covered by short tests while the specific order of calls never happens. Stateful bugs need sequences; generating many random ones against a model explores orders you wouldn't think to write, and Hypothesis shrinks a failure down to the 3 steps that matter."
+
+[followup]
+question = "What makes a good model for model-based testing, and what's the risk?"
+answer = "A good model is small, obviously correct, and built differently from the real thing (a plain dict or list, linear scans, no caching or indexing), so it doesn't share the implementation's bugs. Speed doesn't matter. The risks are a model that copies the implementation's logic (both wrong in the same way) or a model that encodes a misreading of the spec; when a test fails, check the model as carefully as the code."

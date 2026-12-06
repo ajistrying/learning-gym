@@ -1,0 +1,33 @@
+title = "Writing tests: testing the types"
+minutes = 25
+concepts = ["writing tests", "type-level tests", "@ts-expect-error", "Equal/Expect helpers", "any vs unknown", "generics", "noUncheckedIndexedAccess"]
+hints = [
+  "Two kinds of check. Positive: `type _x = Expect<Equal<typeof value, Expected>>` pins a type exactly. Negative: put `// @ts-expect-error` on the line above a call that must NOT compile (a key User doesn't have, an undeclared event, a wrong payload). If a looser impl lets that line compile, the directive itself becomes the error.",
+  "For each function ask: what should be accepted, what rejected, and what comes out? groupBy(users, u => u.role): pin both `keyof typeof byRole` and the type of `byRole.admin` (can a group be missing?). For Emitter, check the names `on` accepts, the payloads `emit` accepts, and the parameter type a handler receives.",
+  "To see a handler's parameter type, assert inside the callback: `events.on(\"login\", (payload) => { type _p = Expect<Equal<typeof payload, { userId: string }>> })`. That's where the strict Equal matters: a naive `A extends B ? B extends A ? true : false : false` says `any` equals everything, so an impl that hands handlers `any` would slip through.",
+]
+
+[[resources]]
+title = "TypeScript 3.9 release notes: // @ts-expect-error"
+url = "https://www.typescriptlang.org/docs/handbook/release-notes/typescript-3-9.html#-ts-expect-error-comments"
+note = "Why an unused @ts-expect-error is itself an error, and how it differs from @ts-ignore."
+
+[[resources]]
+title = "TypeScript handbook: Conditional Types"
+url = "https://www.typescriptlang.org/docs/handbook/2/conditional-types.html"
+note = "The machinery behind Equal<A, B>."
+
+[[resources]]
+title = "TypeScript handbook: Generics"
+url = "https://www.typescriptlang.org/docs/handbook/2/generics.html"
+note = "Constraints like `K extends keyof T`: the part a loose impl gets wrong."
+
+[predict]
+question = "A library's groupBy is changed from returning `Partial<Record<K, T[]>>` to `Record<K, T[]>`. All runtime tests still pass. What breaks for users?"
+choices = ["Nothing: the runtime is identical", "`byRole.admin.length` now compiles even when no admin exists, and crashes at runtime", "Every call to groupBy stops compiling"]
+answer = 1
+why = "The type now promises every key is present, so the compiler stops forcing a check for undefined. Runtime tests can't see a type that lies; only a type-level test like `Expect<Equal<typeof byRole.admin, User[] | undefined>>` catches it."
+
+[followup]
+question = "Why does a plain `// @ts-ignore` make a useless negative test, while `// @ts-expect-error` works?"
+answer = "@ts-ignore silences the next line whether or not it has an error, so it passes on a correct and on a broken type alike. @ts-expect-error REQUIRES an error on the next line and reports 'Unused @ts-expect-error directive' when there is none, so a type that becomes too permissive fails the build. Keep each one on a single, minimal expression so it can't be satisfied by an unrelated error (a typo also counts as 'an error')."

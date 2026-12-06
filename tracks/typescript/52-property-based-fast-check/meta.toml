@@ -1,0 +1,33 @@
+title = "Writing tests: property-based testing with fast-check"
+minutes = 35
+concepts = ["writing tests", "property-based testing", "fast-check", "round-trip property", "oracle property", "invariants", "shrinking", "seeded randomness"]
+hints = [
+  "Start with the round trip: `fc.assert(fc.property(fc.integer(), (n) => parseCents(formatCents(n)) === n))`. A property returns true/false or throws (an `assert` inside it is fine). Run it on its own and read the counterexample fast-check prints when it fails: it has already been shrunk to the smallest input that breaks.",
+  "For an oracle you need a second, trusted implementation of the same thing. The platform has one: `new Intl.NumberFormat(\"en-US\", { style: \"currency\", currency: \"USD\" }).format(n / 100)`. For rejected input, generate values that must fail: `fc.double().filter((x) => !Number.isSafeInteger(x))` and assert `formatCents` throws a RangeError.",
+  "Random strings almost never look like money, so 'parseCents only accepts the canonical format' needs a smarter generator or an example: build a valid amount with formatCents, then break it (drop the commas, drop a decimal) and assert parseCents throws. Keep a handful of plain example tests too; properties and examples complement each other.",
+]
+
+[[resources]]
+title = "fast-check: What is property-based testing?"
+url = "https://fast-check.dev/docs/introduction/what-is-property-based-testing/"
+note = "The mental model: generators, properties, shrinking."
+
+[[resources]]
+title = "fast-check: Arbitraries"
+url = "https://fast-check.dev/docs/core-blocks/arbitraries/"
+note = "The catalogue: integer, double, string, oneof, constant, and .filter/.map to shape them."
+
+[[resources]]
+title = "fast-check: Runners (fc.assert and its options)"
+url = "https://fast-check.dev/docs/core-blocks/runners/"
+note = "numRuns, seed, and how to replay a failure with the seed and path it prints."
+
+[predict]
+question = "A property over fc.integer() fails. fast-check first hit it with n = -1847291, then reports a counterexample of n = -1. Why the different number?"
+choices = ["It found a second, unrelated bug", "Shrinking: it kept trying simpler inputs that still fail and reports the simplest one", "-1 is fast-check's default value when a property throws"]
+answer = 1
+why = "After the first failure fast-check shrinks: it tries smaller, simpler values derived from the failing one and keeps any that still fail. The report is the minimal case, which is usually the edge the bug lives on (here: small negatives)."
+
+[followup]
+question = "Your properties pass with 100 random runs. When would you still pin a specific input as an example test?"
+answer = "When the failing region is too small for random search to hit reliably (a specific string, a magic constant, an exact boundary), when a bug was found once and must never come back (a regression example, often the shrunk counterexample), and when the example documents the spec better than any property. Properties explore; examples pin. Fixing the seed (fc.configureGlobal or { seed }) makes a run repeatable, but it doesn't make a rare case likely."

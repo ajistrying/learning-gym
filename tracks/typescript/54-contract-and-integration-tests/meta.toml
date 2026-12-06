@@ -1,0 +1,33 @@
+title = "Writing tests: contract and integration tests"
+minutes = 40
+concepts = ["writing tests", "contract tests", "integration tests", "verified fakes", "test fixtures", "temp directories", "beforeEach/afterEach"]
+hints = [
+  "A contract suite is just a function: `function repoContract(name, makeRepo) { describe(name, () => { beforeEach(...); test(...) }) }`, called once per implementation. Every test talks to `NoteRepo` only, never to a concrete class. For the file store, `makeRepo` does `mkdtemp(join(tmpdir(), \"notes-\"))` and returns a `cleanup` that `rm`s the dir; `afterEach` calls it.",
+  "Read the NoteRepo doc comment line by line and turn each promise into a test: unknown ids (get, update, remove), creation order (create more than nine notes: ids are strings), ids after a removal, update then get, remove twice, and 'copies' (mutate what create/get/list returned, then get again).",
+  "Two things fall outside the shared contract. File store only: open a second JsonFileNoteRepo on the same path after a create and a remove. Handler: build it over a fresh InMemoryNoteRepo in beforeEach and check status codes at each edge: blank title (\"   \"), missing body, GET and DELETE of an unknown id, DELETE twice.",
+]
+
+[[resources]]
+title = "Martin Fowler: Contract Test"
+url = "https://martinfowler.com/bliki/ContractTest.html"
+note = "Why a fake is only as good as the contract tests it shares with the real thing."
+
+[[resources]]
+title = "Martin Fowler: The Practical Test Pyramid"
+url = "https://martinfowler.com/articles/practical-test-pyramid.html"
+note = "Sections on integration tests and contract tests; where each layer earns its keep."
+
+[[resources]]
+title = "Node.js docs: test runner hooks (beforeEach, afterEach)"
+url = "https://nodejs.org/api/test.html#beforeeachfn-options"
+note = "Per-test setup and teardown, the TypeScript equivalent of pytest fixtures."
+
+[predict]
+question = "Your handler tests use InMemoryNoteRepo as a fake and all pass. Production uses JsonFileNoteRepo. What makes the fake trustworthy?"
+choices = ["Nothing: only end-to-end tests against the file store count", "Both repos pass the same contract suite, so the fake behaves like the real one wherever the handler can tell", "The fake is simpler, so it can't have bugs"]
+answer = 1
+why = "A fake that passes the same contract tests as the real implementation is a verified fake. You get fast handler tests and confidence they'd hold against the real store. Without the shared contract, the fake can quietly drift (e.g. leaking references the real store never would)."
+
+[followup]
+question = "The file store gains a feature the in-memory one can't honour (say, surviving a process restart). Where does its test go?"
+answer = "Not in the shared contract: that suite only holds promises every NoteRepo makes. Implementation-specific promises get their own describe next to it (like 'a new instance on the same file'), which is still an integration test against the real file system in a temp dir. If several implementations share an optional capability, give it its own smaller contract."

@@ -150,8 +150,13 @@ def chat(ex_id: str, body: ChatBody):
 @app.get("/api/ts/types")
 def ts_types():
     base = gym.ROOT / "node_modules" / "@types" / "node"
-    return [{"path": f"file:///node_modules/@types/node/{p.relative_to(base)}", "content": p.read_text()}
+    libs = [{"path": f"file:///node_modules/@types/node/{p.relative_to(base)}", "content": p.read_text()}
             for p in sorted(base.rglob("*.d.ts")) if "ts5.6" not in p.parts]
+    # npm packages exercises import (e.g. fast-check), as node_modules/<pkg>/index.d.ts so imports resolve
+    for pkg, dts in [("fast-check", "lib/fast-check.d.ts")]:
+        if (f := gym.ROOT / "node_modules" / pkg / dts).exists():
+            libs.append({"path": f"file:///node_modules/{pkg}/index.d.ts", "content": f.read_text()})
+    return libs
 
 
 class PySource(BaseModel):

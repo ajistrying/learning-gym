@@ -1,0 +1,32 @@
+title = "Writing tests: characterization and snapshot tests"
+minutes = 30
+concepts = ["writing tests", "characterization tests", "snapshot testing", "approval testing", "legacy code"]
+hints = [
+  "Read impl.py like a tester: every `if`, every `status` value, the `round`, the `sort` key and the `> 20` are each a case to pin. For each case, build the smallest input that exercises it, print the output, read it, paste it.",
+  "Ties and grouping only show up with the right inputs: two customers with the same total entered in non-alphabetical order, and the same customer spelled with different case and spacing. Names of exactly 20 and 21 characters pin the truncation edge.",
+  "'Nothing to report' has more than one route: no orders at all, a sale and a refund that cancel out, and only pending orders (which still prints a footer line). A small parametrized table of whole expected strings covers all three. Don't forget a report that has pending orders AND rows.",
+]
+
+[[resources]]
+title = "Martin Fowler: Unit Test (solitary vs sociable, what a unit is)"
+url = "https://martinfowler.com/bliki/UnitTest.html"
+
+[[resources]]
+title = "pytest docs: How to parametrize fixtures and test functions"
+url = "https://docs.pytest.org/en/stable/how-to/parametrize.html"
+note = "For the table of small edge-case snapshots."
+
+[[resources]]
+title = "syrupy: snapshot testing plugin for pytest"
+url = "https://github.com/syrupy-project/syrupy"
+note = "How file-based snapshots and --snapshot-update work in a real project."
+
+[predict]
+question = "A teammate changes the report's Amount column from 12 to 13 characters wide. Your 6 snapshot tests all fail. What is the right response?"
+choices = ["Delete the snapshot tests: they are too brittle", "Re-run with the update flag and commit whatever it produces", "Confirm the width change was intended, regenerate the snapshots, and review the snapshot diff like code before committing"]
+answer = 2
+why = "The failure is the test doing its job: the output changed. If the change is intended, regenerate, but read the diff: a regenerate step that nobody reviews turns snapshots into tests that can never fail."
+
+[followup]
+question = "The report starts including a 'Generated at 2026-12-05 10:31' line. What happens to your snapshots, and how do you fix it without giving up on them?"
+answer = "Every run produces a new timestamp, so the snapshots fail randomly. Make the volatile part controllable: inject a clock (or `now=` parameter) and pass a fixed time in tests, or scrub the value (replace it with a placeholder) before comparing. Never loosen the assert to 'startswith'."

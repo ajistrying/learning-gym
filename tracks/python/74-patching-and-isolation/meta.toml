@@ -1,0 +1,33 @@
+title = "Writing tests: patching and isolation"
+minutes = 35
+concepts = ["writing tests", "monkeypatch", "unittest.mock.patch", "where to patch", "environment variables", "freezing time", "hermetic tests"]
+hints = [
+  "Start with an autouse fixture: `monkeypatch.delenv(...)` for both env vars and `monkeypatch.setattr(impl, \"http_get_json\", ...)` with a fake that records each URL in a list and returns {\"rate\": ...} per currency. Every test then sees a clean env and a recorded network.",
+  "Assert the exact list of URLs, not just the returned rate: that one assertion checks the base URL, the upper-casing, the query string (or its absence) and the number of calls. Set env vars inside the test with `monkeypatch.setenv`, after impl was imported.",
+  "For the cache, pass a callable clock object whose time you set: fetch at t, call again at t + ttl - 0.5 (still one request), then at exactly t + ttl (two). Use two currencies with different rates. For the failure, `patch(\"impl.http_get_json\", side_effect=ConnectionError())`, then call again with a working fake. For market_open, monkeypatch `impl.datetime` with a datetime subclass whose classmethod `now(tz=None)` returns your fixed time, and parametrize Mon 07:59/08:00, Fri 21:59/22:00 and a weekend day.",
+]
+
+[[resources]]
+title = "pytest docs: How to monkeypatch/mock modules and environments"
+url = "https://docs.pytest.org/en/stable/how-to/monkeypatch.html"
+note = "setattr, setenv/delenv, and the 'global patch' example that blocks requests."
+
+[[resources]]
+title = "Python docs: unittest.mock, Where to patch"
+url = "https://docs.python.org/3/library/unittest.mock.html#where-to-patch"
+note = "The short section that explains why you patch the name in the module that uses it."
+
+[[resources]]
+title = "Martin Fowler: Eradicating Non-Determinism in Tests"
+url = "https://martinfowler.com/articles/nonDeterminism.html"
+note = "The 'Time' and 'Remote Services' sections: why tests must own the clock and the network."
+
+[predict]
+question = "impl.py does `from urllib.request import urlopen`. A test does `monkeypatch.setattr(urllib.request, \"urlopen\", fake)` and then calls impl.http_get_json(...). Which urlopen runs?"
+choices = ["The fake: setattr replaces it everywhere", "The real one: impl bound its own name `urlopen` at import, and that name still points to the original", "It depends on import order of the test file"]
+answer = 1
+why = "`from x import y` copies the reference into impl's namespace. Patching urllib.request.urlopen rebinds the name in urllib.request only. Patch `impl.urlopen` (where it is looked up), or better, the narrow seam impl.http_get_json."
+
+[followup]
+question = "Your teammate's test patches datetime in three places and still flakes around midnight. What would you change?"
+answer = "Make time an explicit dependency: pass a clock (a callable or a `now` argument) into the code, default it to the real clock in production, and give tests a fake clock they set directly. Patching module globals couples tests to import details (where `datetime` is looked up) and misses any call site you forgot; an injected clock has exactly one seam and makes boundaries like midnight or exactly-ttl trivial to test."

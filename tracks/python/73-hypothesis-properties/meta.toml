@@ -1,0 +1,33 @@
+title = "Writing tests: property-based testing with Hypothesis"
+minutes = 30
+concepts = ["writing tests", "property-based testing", "hypothesis", "strategies", "round-trip property", "oracle testing", "shrinking"]
+hints = [
+  "Read each docstring as a list of rules, one test per rule. For rle_encode: every count >= 1, neighbours never share a char, the counts add up to len(s). A round trip alone can't see a bug that decode forgives.",
+  "Check what your strategy produces. `st.text()` rarely makes long runs of one character, and `st.lists(st.integers())` rarely repeats a value. Build runs yourself (`st.lists(st.tuples(st.characters(), st.integers(1, 30))).map(...)`) and use a tiny range like `st.integers(0, 5)` for duplicates.",
+  "Oracles from the standard library: `[(c, len(list(g))) for c, g in itertools.groupby(s)]` for rle_encode, `list(dict.fromkeys(items))` for dedupe. For chunk: flatten == items, every chunk 1..size long, all but the last exactly size, `@example([], 3)`, and a `pytest.raises(ValueError)` test over `st.integers(max_value=0)`.",
+]
+
+[[resources]]
+title = "Hypothesis docs: Quickstart"
+url = "https://hypothesis.readthedocs.io/en/latest/quickstart.html"
+note = "@given, strategies, and what a failing (shrunk) example looks like."
+
+[[resources]]
+title = "Hypothesis docs: Strategies reference"
+url = "https://hypothesis.readthedocs.io/en/latest/reference/strategies.html"
+note = "Look up text, characters, lists, integers, one_of, and .map / .filter."
+
+[[resources]]
+title = "Increment: In praise of property-based testing (David MacIver)"
+url = "https://increment.com/testing/in-praise-of-property-based-testing/"
+note = "Why properties find bugs examples miss, and how to think of properties, by Hypothesis' author."
+
+[predict]
+question = "rle_encode has a bug: it returns [(\"\", 0)] for the empty string instead of []. Does `@given(st.text())` with `assert rle_decode(rle_encode(s)) == s` catch it?"
+choices = ["Yes: Hypothesis always tries the empty string", "No: \"\" * 0 decodes back to \"\", so the round trip still holds", "Only if max_examples is raised"]
+answer = 1
+why = "Hypothesis does try \"\", but the round-trip property is satisfied by the buggy output. You need an invariant (every count >= 1) or an oracle comparison to see it. A property only catches what it actually asserts."
+
+[followup]
+question = "When would you write a property-based test rather than more examples, and when not?"
+answer = "Use properties when there's a rule that holds over a large input space and an easy way to state it: round trips (serialisers, parsers), invariants (sorted, no duplicates, sizes), or an oracle (a simple reference implementation, the old version during a refactor). Keep examples for documenting intent and specific business cases, and skip properties when the only way to state the rule is to reimplement the function, or the inputs are expensive to generate (slow I/O, big fixtures)."

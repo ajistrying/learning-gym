@@ -1,0 +1,33 @@
+title = "Writing tests: fakes, spies and mocks"
+minutes = 25
+concepts = ["writing tests", "test doubles", "fakes", "spies", "mock.fn", "mock.method", "dependency injection", "state vs interaction testing"]
+hints = [
+  "Two kinds of double: the repo is state (use the InMemoryUsers fake and check what it holds afterwards); the mailer is an interaction (use `const send = mock.fn<Mailer[\"send\"]>()` and pass `{ send }`). Build all three in a `beforeEach`.",
+  "For the mail, check how many times it was sent (`send.mock.callCount()`) AND the exact message (`assert.deepEqual(send.mock.calls[0]?.arguments, [{ to, subject, body }])`). Sign up with a messy email like \"  Ada@X.io \" so normalization is visible everywhere.",
+  "Duplicates: pre-save a user in the fake, then sign up the same address written differently and expect `{ message: \"email taken\" }`, no change in the repo and zero mails. Ordering: make saving fail with `mock.method(users, \"save\", () => { throw new Error(\"db down\") })` and assert no mail went out.",
+]
+
+[[resources]]
+title = "Node.js docs: test runner, mocking"
+url = "https://nodejs.org/api/test.html#mocking"
+note = "mock.fn, mock.method, fn.mock.calls / callCount, mock.restoreAll."
+
+[[resources]]
+title = "Martin Fowler: Test Double"
+url = "https://martinfowler.com/bliki/TestDouble.html"
+note = "Dummy, fake, stub, spy, mock: one paragraph each."
+
+[[resources]]
+title = "Martin Fowler: Mocks Aren't Stubs"
+url = "https://martinfowler.com/articles/mocksArentStubs.html"
+note = "State verification vs behaviour verification; read the first half."
+
+[predict]
+question = "A test spies on UserRepo.save and asserts it was called once with { email, name }, then also checks the welcome mail. The team later swaps save() for a batched upsert() with identical results. What happens to that test?"
+choices = ["It keeps passing: the behaviour didn't change", "It fails, though users see no difference", "It fails only if the mail changes too"]
+answer = 1
+why = "Asserting on a call to the repo couples the test to HOW the code stores data. A fake repo checked by its contents (state) survives the refactor. Assert interactions only where the call itself is the behaviour, like a mail leaving the system."
+
+[followup]
+question = "When is a hand-written fake better than mock.fn(), and when the other way round?"
+answer = "A fake (in-memory repo) is better when the dependency has behaviour your code relies on (find what you saved), when many tests share it, and when you want tests to check outcomes, not calls. A spy/mock is better for fire-and-forget side effects whose only observable result is the call: sending mail, emitting a metric, charging a card. Also prefer doubles only at boundaries you own an interface for; don't mock what you don't own."

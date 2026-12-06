@@ -1,0 +1,32 @@
+title = "Writing tests: refactoring a brittle test suite"
+minutes = 35
+concepts = ["writing tests", "test behaviour not implementation", "brittle tests", "over-mocking", "don't mock what you don't own", "test pyramid", "testing trophy"]
+hints = [
+  "Start by running the grader to see the stub fail on impl_refactored.py, then delete every test that touches a name starting with `_`, `patch`, `call` or `attach_mock`. What remains must go through `Checkout(rates).price(items, region=..., coupon=...)` and compare the returned Receipt.",
+  "Replace MagicMock with a ten-line class you own: `FakeTaxRates` holding a dict of Decimal rates with a `rate_for(region)` method. One fixture builds `Checkout(FakeTaxRates(...))` with a few regions, including a zero rate so coupon tests aren't muddied by tax.",
+  "Choose numbers that expose rounding: a subtotal like 1009 tells 'rounded down' from 'rounded'; a taxable amount whose tax lands exactly on .5 cents (1000 at 0.0825 = 82.5) tells 'half up' from banker's rounding. Combine a coupon with a non-zero rate to check what tax is calculated on, and try a lowercase code and a fixed coupon larger than the subtotal.",
+]
+
+[[resources]]
+title = "Martin Fowler: Mocks Aren't Stubs"
+url = "https://martinfowler.com/articles/mocksArentStubs.html"
+note = "State vs behaviour verification, and why mockist tests couple to implementation."
+
+[[resources]]
+title = "Martin Fowler: Test Pyramid"
+url = "https://martinfowler.com/bliki/TestPyramid.html"
+
+[[resources]]
+title = "Kent C. Dodds: The Testing Trophy and Testing Classifications"
+url = "https://kentcdodds.com/blog/the-testing-trophy-and-testing-classifications"
+note = "The counterpoint to the pyramid: why integration-style tests give more confidence per test."
+
+[predict]
+question = "A test does `patch.object(Checkout, \"_discount\", return_value=100)` and then asserts the receipt's discount is 100. The real `_discount` has a bug. Does the test catch it?"
+choices = ["Yes, the receipt would show the wrong discount", "No: the buggy method never runs; the test only checks that the mock's return value is passed along", "Only if the mock is created with autospec"]
+answer = 1
+why = "Patching the class under test replaces the very code you meant to check. The test now verifies the wiring between your mock and the rest, and passes whatever _discount does. Autospec only checks the signature."
+
+[followup]
+question = "Production's TaxRates adapter calls an HTTP config service using `requests`. How do you test that adapter without mocking `requests` everywhere?"
+answer = "Keep the adapter thin and test it with a few integration tests against a local stub server (e.g. pytest-httpserver or responses at the HTTP boundary) or the real service in CI. Everything else in the app depends on the TaxRates port and uses the fake. That way only one small, focused set of tests knows about requests, and a library upgrade breaks at most those."

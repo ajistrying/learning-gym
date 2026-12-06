@@ -25,7 +25,8 @@ WORKSPACE = ROOT / "workspace"
 DB_PATH = ROOT / ".gym" / "progress.db"
 TRACK_ORDER = ["python", "typescript", "dsa", "langgraph"]
 INTERVALS = [1, 3, 7, 21, 60]  # days until the next cold re-solve, per successful solve
-HIDDEN = {"solution.py", "solution.ts", "meta.toml", "__pycache__"}
+HIDDEN = {"solution.py", "solution.ts", "meta.toml", "__pycache__",
+          "mutants", "reference", "node_modules"}  # graders read these from the track (GYM_SRC); never in your workspace
 EDITABLE = {"pytest": "exercise.py", "ts": "exercise.ts"}
 TSC = ROOT / "node_modules" / ".bin" / "tsc"
 
@@ -119,15 +120,21 @@ def progress() -> dict[str, tuple]:
 
 # ---------- grading ----------
 
+def grader_env(ex: dict) -> dict:
+    """Graders that need hidden files (planted mutants, reference suites) or the gym's node_modules find them here."""
+    return {**os.environ, "GYM_SRC": str(ex["src"]), "GYM_ROOT": str(ROOT)}
+
+
 def grade(ex: dict, where: Path) -> tuple[bool, str]:
     if ex["kind"] == "ts":
-        return grade_ts(where)
+        return grade_ts(where, grader_env(ex))
     r = subprocess.run([sys.executable, "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider", "--no-header", "--color=no",
-                        "-W", "ignore::DeprecationWarning", "."], cwd=where, capture_output=True, text=True)
+                        "-W", "ignore::DeprecationWarning", "."], cwd=where, capture_output=True, text=True,
+                       env=grader_env(ex))
     return r.returncode == 0, (r.stdout + r.stderr).strip()
 
 
-def grade_ts(where: Path) -> tuple[bool, str]:
+def grade_ts(where: Path, env: dict | None = None) -> tuple[bool, str]:
     """Type-check first (types are half the lesson), then run the tests with Node's built-in runner."""
     if not TSC.exists():
         return False, "TypeScript isn't installed: run `npm install` in the gym root."
@@ -141,7 +148,7 @@ def grade_ts(where: Path) -> tuple[bool, str]:
     r = subprocess.run(["node", "--test", "--test-reporter=spec", "--disable-warning=ExperimentalWarning",
                         "--disable-warning=MODULE_TYPELESS_PACKAGE_JSON",
                         *(p for p in files if p.endswith(".test.ts"))], cwd=where, capture_output=True, text=True,
-                       env={**os.environ, "NO_COLOR": "1"})
+                       env={**(env or os.environ), "NO_COLOR": "1"})
     return r.returncode == 0, (r.stdout + r.stderr).strip()
 
 
@@ -359,8 +366,9 @@ def validate_code(ex: dict) -> list[str]:
         return problems
     with tempfile.TemporaryDirectory() as tmp:
         d = Path(tmp) / "ex"
-        shutil.copytree(ex["src"], d, ignore=shutil.ignore_patterns(sol, "meta.toml", "__pycache__"))
+        shutil.copytree(ex["src"], d, ignore=shutil.ignore_patterns(sol, "meta.toml", "__pycache__", "node_modules"))
         (Path(tmp) / "package.json").write_text('{"type": "module"}')  # same module mode as the real workspace
+        (Path(tmp) / "node_modules").symlink_to(ROOT / "node_modules")  # resolve npm packages as the workspace does
         ok, out = grade(ex, d)
         if ok:
             problems.append("stub already passes")

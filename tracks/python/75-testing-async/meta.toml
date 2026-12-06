@@ -1,0 +1,33 @@
+title = "Writing tests: testing async code"
+minutes = 30
+concepts = ["writing tests", "async testing", "anyio pytest plugin", "asyncio", "concurrency limits", "timeouts", "cancellation"]
+hints = [
+  "Write one instrumented fake first: an `async def __call__(self, url)` that bumps an in-flight counter, keeps the max, does `await asyncio.sleep(delay)` (delay per url, with a small default), and decrements in `finally`. A fake that returns instantly can't reveal concurrency, order or timeout bugs.",
+  "Order: give the first url the longest delay. Limit: 10 urls with limit=3 and assert the max in flight is exactly 3; `<= 3` also passes for code that runs one at a time. Assert the returned values in every test, not just the counters.",
+  "Record cancellations: `except asyncio.CancelledError: self.cancelled.append(url); raise`. Timeout: a fast url (0.01s) and a slow one (0.5s) with timeout=0.1, expect [value, None] and the slow one cancelled by the time fetch_all returns. Error: a url that raises ValueError quickly next to a slow one, `with pytest.raises(ValueError, match=...)`, then check the slow one was cancelled and nothing is in flight.",
+]
+
+[[resources]]
+title = "AnyIO docs: Testing with AnyIO"
+url = "https://anyio.readthedocs.io/en/stable/testing.html"
+note = "The pytest plugin: pytest.mark.anyio, the anyio_backend fixture, async fixtures."
+
+[[resources]]
+title = "Python docs: Coroutines and tasks (asyncio)"
+url = "https://docs.python.org/3/library/asyncio-task.html"
+note = "wait_for and timeouts, gather, task cancellation and CancelledError."
+
+[[resources]]
+title = "Martin Fowler: Eradicating Non-Determinism in Tests"
+url = "https://martinfowler.com/articles/nonDeterminism.html"
+note = "The 'Asynchronous Behavior' section: why sleeping and hoping makes flaky tests."
+
+[predict]
+question = "A test uses `async def fetch(url): return url` (no await inside) and asserts the max number of concurrent calls is <= 3. fetch_all is changed to ignore `limit` entirely. Does the test fail?"
+choices = ["Yes, more than 3 calls overlap", "No: each fake call finishes before yielding to the event loop, so calls never overlap and <= 3 still holds", "It's random, depending on scheduling"]
+answer = 1
+why = "Concurrency only happens at await points that actually suspend. An instant fake never overlaps with anything, so it can't see a missing limit. Make the fake await asyncio.sleep(...) and assert the max equals the limit."
+
+[followup]
+question = "Why assert outcomes (order, values, what was cancelled) instead of elapsed time, e.g. `assert duration < 0.3`?"
+answer = "Wall-clock assertions depend on machine load: a slow CI runner or a GC pause makes them flaky, and loosening the bound until it stops flaking makes them useless. Outcomes are decided by the event loop's ordering of timers and awaits, which is deterministic for well-separated delays. If you need time itself to be controlled, inject a clock or use a test loop with virtual time (trio's MockClock, or a fake sleep) rather than real sleeps."

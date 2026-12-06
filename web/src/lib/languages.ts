@@ -27,7 +27,7 @@ export function setupLanguages() {
   ts.typescriptDefaults.setCompilerOptions({
     target: ts.ScriptTarget.ESNext, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.NodeJs,
     strict: true, noUncheckedIndexedAccess: true, allowImportingTsExtensions: true, noEmit: true,
-    erasableSyntaxOnly: true, lib: ["es2023"], types: [],
+    erasableSyntaxOnly: true, lib: ["es2023"], types: [], esModuleInterop: true, allowSyntheticDefaultImports: true,
   })
   ts.typescriptDefaults.setDiagnosticsOptions({ noSemanticValidation: false, noSyntaxValidation: false })
   ts.typescriptDefaults.setEagerModelSync(true)

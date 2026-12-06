@@ -1,0 +1,33 @@
+title = "Writing tests: refactor a brittle suite"
+minutes = 35
+concepts = ["writing tests", "test behaviour not implementation", "brittle tests", "over-mocking", "fakes vs mocks", "refactoring safety net", "mutation testing"]
+hints = [
+  "Run the suite against impl_refactored.ts in your head: every test that touches `lines`, `computeSubtotal`, `computeDiscount`, a mock's call count or an exact message is testing *how*, not *what*. The only things a caller can observe are what `scan`/`remove` throw and what `receipt()` returns.",
+  "Replace `mock.fn` with a fake: `const prices: PriceList = { priceOf: (sku) => TABLE[sku] }`. A small `checkout(...scans)` helper keeps each test to the scenario and the expected receipt. Assert errors by class (`assert.throws(fn, RangeError)`), not by wording.",
+  "The bugs hide at the edges of the rules: a subtotal of exactly 10_000 and one just below; a subtotal whose 10% isn't whole (e.g. 11_005); scanning A, B, A and checking the line order; quantity 0; removing one of three items; and the cart after a scan that threw.",
+]
+
+[[resources]]
+title = "Google Testing Blog: Test behavior, not implementation"
+url = "https://testing.googleblog.com/2013/08/testing-on-toilet-test-behavior-not.html"
+note = "One page on why tests that mirror the code's structure break on every refactor."
+
+[[resources]]
+title = "Martin Fowler: Mocks Aren't Stubs"
+url = "https://martinfowler.com/articles/mocksArentStubs.html"
+note = "State verification vs behaviour verification; the 'classicist' style this exercise moves towards."
+
+[[resources]]
+title = "Node.js docs: test runner (mocking)"
+url = "https://nodejs.org/api/test.html#mocking"
+note = "What mock.fn and mock.method record, so you can recognise when a suite leans on them too hard."
+
+[predict]
+question = "A test spies on `computeDiscount` and asserts it was called with 18000. The method is inlined in a refactor, and the receipt is unchanged. What happens to the test?"
+choices = ["It still passes: the behaviour is the same", "It fails: mock.method throws because the method no longer exists", "It passes but the spy records 0 calls"]
+answer = 1
+why = "The test named a private detail, so renaming or inlining it breaks the test even though no caller can tell the difference. That is a false alarm, and false alarms teach a team to ignore red builds."
+
+[followup]
+question = "When IS asserting on calls to a collaborator the right test?"
+answer = "When the call itself is the behaviour: the outcome is a side effect at a boundary you own the contract for (send this email, charge this card, publish this event) and there's no state to check afterwards. Even then, assert on the meaningful arguments, not call order or counts of incidental lookups. Queries (like priceOf) should be faked, not verified."

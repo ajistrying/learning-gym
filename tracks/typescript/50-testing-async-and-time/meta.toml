@@ -1,0 +1,33 @@
+title = "Writing tests: async code and fake time"
+minutes = 30
+concepts = ["writing tests", "async tests", "assert.rejects", "fake timers", "mock.timers", "microtasks vs timers", "unhandled rejections"]
+hints = [
+  "Make a helper that builds a `mock.fn(async () => ...)` failing the first N calls with distinct messages (\"boom 1\", \"boom 2\", ...) and then resolving. Distinct messages let you check WHICH error came out, and `fn.mock.callCount()` tells you how many attempts were made.",
+  "The rhythm for timed async code: start it (don't await yet), `await flush()`, assert the call count, `mock.timers.tick(delayMs - 1)`, flush, assert nothing new happened, `tick(1)`, flush, assert the next attempt ran. Testing one millisecond early AND exactly on time is what pins the delay down.",
+  "For giving up: `const rejected = assert.rejects(retry(...), { message: \"boom 3\" })` BEFORE ticking, then tick+flush enough times, then `await rejected` and check callCount is 3. For the cache: set at 0, check at 999 and at 1000; then set, tick 600, set again, tick 600 and the entry must still be there.",
+]
+
+[[resources]]
+title = "Node.js docs: test runner, MockTimers"
+url = "https://nodejs.org/api/test.html#class-mocktimers"
+note = "enable({ apis, now }), tick(ms), reset(); and 'Dates and Timers working together'."
+
+[[resources]]
+title = "Node.js docs: assert.rejects"
+url = "https://nodejs.org/api/assert.html#assertrejectsasyncfn-error-message"
+note = "Awaitable: pass a promise and an error matcher."
+
+[[resources]]
+title = "Martin Fowler: Eradicating Non-Determinism in Tests"
+url = "https://martinfowler.com/articles/nonDeterminism.html"
+note = "The sections on asynchrony and time: why sleeps in tests are a smell."
+
+[predict]
+question = "With fake timers on, a test calls `const p = retry(fn, { attempts: 2, delayMs: 100 })` where fn rejects once, then immediately `mock.timers.tick(100)` and `await p`. What happens?"
+choices = ["p resolves: 100ms have passed", "The test hangs or fails: the retry's setTimeout didn't exist yet when tick ran", "p rejects with the first error"]
+answer = 1
+why = "fn's rejection is handled in a promise callback (a microtask), and only after that does retry call setTimeout. tick() runs synchronously, before any microtask, so there's no timer to fire. Await a flush first so the code reaches its setTimeout, then tick."
+
+[followup]
+question = "Why attach `assert.rejects(promise, ...)` before advancing the fake clock instead of after?"
+answer = "If the promise rejects while nothing is listening, Node reports an unhandled rejection (which fails the run or crashes the process), even if you attach a handler a moment later. Creating the assert.rejects promise first subscribes to the rejection; you await it at the end. The same rule applies in production: never leave a promise floating without a .catch or an await."

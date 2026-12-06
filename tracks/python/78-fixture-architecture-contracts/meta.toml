@@ -1,0 +1,33 @@
+title = "Writing tests: fixture architecture and contract tests"
+minutes = 40
+concepts = ["writing tests", "fixture scopes", "factory fixtures", "parametrized fixtures", "contract tests", "integration tests", "sqlite3", "transaction rollback"]
+hints = [
+  "Three layers: `@pytest.fixture(scope=\"session\")` builds `sqlite3.connect(\":memory:\")` and calls `create_schema` once; a function-scoped fixture yields `SqliteUserRepo(conn)` and calls `conn.rollback()` after the yield; `@pytest.fixture(params=[\"memory\", \"sqlite\"])` returns one or the other based on `request.param`.",
+  "Inside the parametrized fixture, use `request.getfixturevalue(\"sqlite_repo\")` for the SQLite branch so the rollback fixture only runs when needed. `make_user` takes `repo` and returns an inner function that keeps a counter (itertools.count) for unique default names and emails, merged with `**overrides`.",
+  "Each bug lives in one implementation, so a test only catches it if it runs on both. Check the result of each operation by reading back through another method: after deactivate, `get` must show active=False AND list_active must drop it; after add with ' Bob@Example.COM ', both the returned user and get(id) show the normalised email. Add users in non-alphabetical order before checking list_active.",
+]
+
+[[resources]]
+title = "pytest docs: How to use fixtures (scope, factories, parametrizing fixtures)"
+url = "https://docs.pytest.org/en/stable/how-to/fixtures.html"
+note = "Read 'Fixture scopes', 'Factories as fixtures' and 'Parametrizing fixtures'."
+
+[[resources]]
+title = "Python docs: sqlite3 (transaction control)"
+url = "https://docs.python.org/3/library/sqlite3.html"
+note = "The 'Transaction control' section explains why rollback undoes uncommitted inserts."
+
+[[resources]]
+title = "Martin Fowler: Test Pyramid"
+url = "https://martinfowler.com/bliki/TestPyramid.html"
+note = "Where integration tests like these sit, and why you want fewer of them than unit tests."
+
+[predict]
+question = "Your session-scoped connection is shared, and you forgot the rollback. Test A adds ann@example.com; test B also adds ann@example.com. What happens on the sqlite run?"
+choices = ["Both pass: each test gets a fresh database", "Whichever runs second fails with DuplicateEmail, so the result depends on test order", "pytest detects the shared state and reruns the test"]
+answer = 1
+why = "A session-scoped fixture is created once and shared, so writes leak between tests. Without the per-test rollback, tests depend on each other and on order. That is why shared fixtures should be read-only, or reset by a function-scoped teardown."
+
+[followup]
+question = "Your production database is Postgres, not SQLite. How would you run these contract tests against it in CI without making local runs slow?"
+answer = "Add a third param (\"postgres\") whose fixture starts or connects to a throwaway Postgres (e.g. a Docker container via testcontainers) in a session-scoped fixture, and mark it (e.g. @pytest.mark.integration) or skip it when no database URL is configured. CI runs everything; locally you run the fast params. The rollback-per-test pattern stays the same."

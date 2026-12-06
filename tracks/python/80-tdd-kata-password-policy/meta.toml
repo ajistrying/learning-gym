@@ -1,0 +1,32 @@
+title = "Writing tests: TDD kata (password policy)"
+minutes = 40
+concepts = ["writing tests", "test-driven development", "red-green-refactor", "triangulation", "boundary value testing", "mutation testing"]
+hints = [
+  "Order of tests: an obviously good password returns [] (forces the function to exist), then too_short with the 11/12 boundary, then too_long with 64/65, then one rule at a time. Each test should fail for one clear reason before you write the code for it.",
+  "Build the result as a list in rule order: one `if` per rule, appending its code. Tests for 3 vs 4 repeats, a 2- vs 3-character username, and mixed-case username/common passwords pin the fiddly limits. For whitespace, test the first AND the last character, and a space in the middle that must be fine.",
+  "Combinations catch two bugs tests of single rules can't: returning only the first problem, and returning problems in the wrong order. Write a test whose expected list has 2-3 codes whose rule order is NOT alphabetical, e.g. ['repeated', 'contains_username'] from 'zzzzbobsecret' with username 'bob'.",
+]
+
+[[resources]]
+title = "Martin Fowler: Test Driven Development"
+url = "https://martinfowler.com/bliki/TestDrivenDevelopment.html"
+note = "The red-green-refactor loop in one page, and why the refactor step is the one people skip."
+
+[[resources]]
+title = "pytest docs: How to parametrize fixtures and test functions"
+url = "https://docs.pytest.org/en/stable/how-to/parametrize.html"
+
+[[resources]]
+title = "Python docs: re (regular expressions)"
+url = "https://docs.python.org/3/library/re.html"
+note = "Backreferences like (.)\\1 are one way to spot repeated characters; a plain loop is fine too."
+
+[predict]
+question = "In the red step you write a test, run it, and it passes immediately. What does that tell you?"
+choices = ["Great, you can skip the green step", "Either the behaviour already exists or the test doesn't check what you think; find out which before moving on", "pytest cached an old result"]
+answer = 1
+why = "Seeing a test fail first proves it can fail. A test that passes before the code exists is either redundant (the behaviour is already there) or broken (wrong assert, wrong input). Both are worth knowing before you build on it."
+
+[followup]
+question = "Product asks for a new rule: passwords must not contain the user's email local part. Describe your next three TDD steps."
+answer = "1) Red: a test like check_password('x-alice-secret!', email='alice@example.com') == ['contains_email'], plus the new parameter; it fails. 2) Green: the simplest code that extracts the local part and checks it, appended in the agreed rule position. 3) Refactor: if it duplicates the username logic, extract a shared 'contains_identifier' helper while all tests stay green, then add boundary tests (short local parts, case) the same way as for usernames."
