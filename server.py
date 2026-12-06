@@ -2,7 +2,6 @@
 
 import datetime as dt
 import os
-import tomllib
 
 from fastapi import FastAPI, HTTPException
 from fastapi.concurrency import run_in_threadpool
@@ -14,11 +13,14 @@ import gym
 app = FastAPI(title="gym")
 
 
-def _ex(ex_id: str) -> dict:
+def _ex(ex_id: str, course_ok: bool = False) -> dict:
     try:
-        return gym.find(ex_id)
+        ex = gym.find(ex_id)
     except Exception:
         raise HTTPException(404, f"no exercise {ex_id}")
+    if ex["kind"] == "course" and not course_ok:  # course items have no workspace, tests or tutor
+        raise HTTPException(400, f"{ex_id} is a course session")
+    return ex
 
 
 def _status(ex_id: str, prog: dict, today: str) -> dict:
@@ -32,10 +34,15 @@ def tracks():
     out = []
     for t in gym.TRACK_ORDER:
         exs = gym.exercises(t)
-        cfg_path = gym.TRACKS / t / "track.toml"
-        cfg = tomllib.loads(cfg_path.read_text()) if cfg_path.exists() else {}
+        cfg = gym.track_config(t)
         by_num = {e["src"].name.split("-")[0]: e for e in exs}
         modules, used = [], set()
+        if cfg.get("kind") == "course":  # modules come from the course packages, in order
+            for e in exs:  # grouped by course, then unit
+                if not modules or (modules[-1]["group"], modules[-1]["title"]) != (e["group"], e["module"]):
+                    modules.append({"title": e["module"], "group": e["group"], "project": False, "exercises": []})
+                modules[-1]["exercises"].append(e)
+            used = {e["id"] for e in exs}
         for m in cfg.get("module", []):
             members = [by_num[n] for n in m["exercises"] if n in by_num]
             used |= {e["id"] for e in members}
@@ -43,7 +50,7 @@ def tracks():
         if rest := [e for e in exs if e["id"] not in used]:  # anything not grouped still shows up
             modules.append({"title": "More", "project": False, "exercises": rest})
         out.append({
-            "id": t, "title": cfg.get("title", t), "blurb": cfg.get("blurb", ""),
+            "id": t, "title": cfg.get("title", t), "blurb": cfg.get("blurb", ""), "kind": cfg.get("kind", "code"),
             "modules": [{**m, "exercises": [{"id": e["id"], "title": e["meta"]["title"], "kind": e["kind"],
                                              **_status(e["id"], prog, today)} for e in m["exercises"]]}
                         for m in modules],
@@ -71,9 +78,33 @@ def solution(ex_id: str):
     return {"name": name, "content": (ex["src"] / name).read_text()}
 
 
+class DoneBody(BaseModel):
+    done: bool = True
+
+
+@app.post("/api/exercise/{ex_id:path}/done")
+def mark_done(ex_id: str, body: DoneBody):
+    ex = _ex(ex_id, course_ok=True)
+    if ex["kind"] != "course":
+        raise HTTPException(400, "code exercises are marked done by passing their tests")
+    gym.mark_done(ex["id"], body.done)
+    return _status(ex["id"], gym.progress(), dt.date.today().isoformat())
+
+
+def _course_session(ex: dict) -> dict:
+    it = ex["item"]
+    return {"id": ex["id"], "track": ex["track"], "kind": "course", "title": it["title"], "module": ex["module"], "group": ex["group"],
+            "kind_of": it["kind"], "html": it["html"], "resources": it["resources"],
+            "library": f"/api/library/repos/{ex['src'].name}/",
+            **_status(ex["id"], gym.progress(), dt.date.today().isoformat())}
+
+
 @app.get("/api/exercise/{ex_id:path}")
 async def exercise(ex_id: str):
-    ex = _ex(ex_id)
+    ex = _ex(ex_id, course_ok=True)
+    if ex["kind"] == "course":
+        gym.set_state("current", ex["id"])
+        return _course_session(ex)
     ws = await run_in_threadpool(gym.prepare, ex, False)
     gym.set_state("current", ex["id"])
     editable = gym.EDITABLE[ex["kind"]]
@@ -218,6 +249,9 @@ def py_diagnostics(ex_id: str, body: PySource):
     return [{"severity": d["severity"], "message": d["message"], "rule": d.get("rule"),
              "start": d["range"]["start"], "end": d["range"]["end"]} for d in diags]
 
+
+# Cloned course repos (PDFs, notebooks, code) from library/; StaticFiles refuses paths outside it.
+app.mount("/api/library", StaticFiles(directory=gym.LIBRARY, check_dir=False), name="library")
 
 dist = gym.ROOT / "web" / "dist"
 if dist.exists():

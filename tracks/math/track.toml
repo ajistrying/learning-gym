@@ -1,0 +1,59 @@
+title = "Math"
+blurb = "Michigan Robotics' math sequence: computational linear algebra, then calculus for the modern engineer. Lectures, notes, textbook, homework and projects, one item at a time."
+kind = "course"   # items are generated from the cloned repos in library/repos/ (see courses.py); `gym fetch` clones them
+
+[[course]]
+id = "rob101"
+number = "ROB 101"
+title = "Computational Linear Algebra"
+repo = "https://github.com/michiganrobotics/rob101"
+dir = "Fall 2021"
+notes = "Lecture Notes/F21_Lecture_{n:02d}"   # the schedule has no notes column; .pdf or a folder with notebooks
+# The notes are numbered by class meeting, not by schedule row (checked against each PDF's title and date): lecture 5
+# (Sep 15) has no notes of its own and shares #05 (LU) with lecture 6, so from 6 on notes = n - 1; lecture 26 is a notebook.
+notes_number = { "5" = 5, "6" = 5, "7" = 6, "8" = 7, "9" = 8, "10" = 9, "11" = 10, "12" = 11, "13" = 12, "14" = 13, "15" = 14, "16" = 15, "17" = 16, "18" = 17, "19" = 18, "20" = 19, "21" = 20, "22" = 21, "23" = 22, "24" = 23, "25" = 24, "26" = "Lecture Notes/convolution.ipynb" }
+textbook = "Textbook/*.pdf"
+labs = "Labs/lab{n}.ipynb"
+recitations = "Recitations/Recitation {n}"
+# no [[course.module]]: grouped by its own schedule, one module per homework cycle
+
+[[course]]
+id = "rob201"
+number = "ROB 201"
+title = "Calculus for the Modern Engineer"
+repo = "https://github.com/michiganrobotics/rob201"
+textbook = "Textbook/*.pdf"
+homework_extra = "Homework/Julia/*HW{n:02d}"   # Julia notebooks alongside each written set
+projects = "Projects/*.pdf"                    # only the overview is public
+solutions_in_pdf = true
+
+[[course.module]]
+title = "Foundations and limits"
+lectures = ["01", "02", "03"]
+[[course.module]]
+title = "Integration"
+lectures = ["04", "05", "06"]
+[[course.module]]
+title = "Continuity and differentiation"
+lectures = ["07", "08", "09", "10"]
+[[course.module]]
+title = "Multivariable calculus"
+lectures = ["11"]
+[[course.module]]
+title = "Multivariable gap-filler"
+links = [{ title = "MIT 18.02SC: Partial derivatives", url = "https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/pages/2.-partial-derivatives/", note = "Optional, link only. ROB 201 covers multivariable calculus in one lecture; MIT 18.02SC Unit 2 (partial derivatives, gradients, chain rule, Lagrange multipliers) fills in the detail before the optimization lectures." }]
+[[course.module]]
+title = "Optimization"
+lectures = ["12", "13"]
+[[course.module]]
+title = "Antiderivatives and integration techniques"
+lectures = ["14", "15", "16", "17"]
+[[course.module]]
+title = "ODEs"
+lectures = ["18", "19", "20"]
+[[course.module]]
+title = "Laplace transforms and control"
+lectures = ["21", "22", "23", "24", "25"]
+[[course.module]]
+title = "Bonus and final review"
+lectures = ["26", "27"]

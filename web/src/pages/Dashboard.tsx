@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { ProgressLine } from "@/components/ProgressLine"
-import { allExercises, api, count, type Module } from "@/lib/api"
+import { allExercises, api, byGroup, count, moduleKey, type Module } from "@/lib/api"
 import { useProgress } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
@@ -90,12 +90,16 @@ export function Dashboard() {
               </CardHeader>
               <CardContent className="space-y-5">
                 <ProgressLine {...count(allExercises(t))} />
-                <div className="space-y-2.5">
-                  {lessons.map((m) => (
-                    <ProgressLine key={m.title} label={m.title} {...count(m.exercises)} />
-                  ))}
-                </div>
-                {projects.length > 0 && <div className="space-y-3 border-t pt-4">{projects.map((m) => <ProjectSteps key={m.title} m={m} />)}</div>}
+                {byGroup(lessons).map(({ group, modules }) => (
+                  <div key={group ?? ""} className={cn("space-y-2.5", group && "border-t pt-4")}>
+                    {group && <ProgressLine label={group} {...count(modules.flatMap((m) => m.exercises))}
+                      className="[&_span:first-child]:text-sm [&_span:first-child]:font-medium [&_span:first-child]:text-foreground" />}
+                    <div className={cn("space-y-2.5", group && "border-l pl-3")}>
+                      {modules.map((m) => <ProgressLine key={moduleKey(m)} label={m.title} {...count(m.exercises)} />)}
+                    </div>
+                  </div>
+                ))}
+                {projects.length > 0 && <div className="space-y-3 border-t pt-4">{projects.map((m) => <ProjectSteps key={moduleKey(m)} m={m} />)}</div>}
                 <Button variant="outline" size="sm" className="w-full" onClick={() => go(t.id)}>
                   Next in {t.title} <ArrowRight />
                 </Button>

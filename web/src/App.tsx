@@ -7,6 +7,7 @@ import { Sidebar } from "@/components/Sidebar"
 import { ProgressProvider } from "@/lib/store"
 import { useMedia } from "@/lib/theme"
 import { Dashboard } from "@/pages/Dashboard"
+import { CoursePage } from "@/pages/CoursePage"
 import { ExercisePage } from "@/pages/ExercisePage"
 
 function Layout() {
@@ -54,6 +55,7 @@ const router = createHashRouter([
     children: [
       { path: "/", element: <Dashboard /> },
       { path: "/ex/:track/:slug", element: <ExercisePage /> },
+      { path: "/ex/:track/:course/:slug", element: <CoursePage /> }, // course sessions: math/18.01sc/session-1-...
     ],
   },
 ])

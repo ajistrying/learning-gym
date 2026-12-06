@@ -23,13 +23,14 @@ load_dotenv(ROOT / ".env")  # ANTHROPIC_API_KEY for the tutor; real env vars win
 TRACKS = ROOT / "tracks"
 WORKSPACE = ROOT / "workspace"
 DB_PATH = ROOT / ".gym" / "progress.db"
-TRACK_ORDER = ["python", "typescript", "applied-ai", "langgraph", "sql", "dsa"]
+TRACK_ORDER = ["python", "typescript", "applied-ai", "langgraph", "sql", "dsa", "math"]
 INTERVALS = [1, 3, 7, 21, 60]  # days until the next cold re-solve, per successful solve
 HIDDEN = {"solution.py", "solution.ts", "solution.sql", "meta.toml", "__pycache__",
           "mutants", "reference", "node_modules"}  # graders read these from the track (GYM_SRC); never in your workspace
 EDITABLE = {"pytest": "exercise.py", "ts": "exercise.ts", "sql": "exercise.sql"}  # sql is graded by pytest
 KINDS = {"typescript": "ts", "sql": "sql"}  # every other track is plain pytest
 TSC = ROOT / "node_modules" / ".bin" / "tsc"
+LIBRARY = ROOT / "library"  # cloned course repos (git-ignored); filled by `gym fetch`
 
 app = typer.Typer(no_args_is_help=True, add_completion=False, help=__doc__)
 con = Console()
@@ -44,10 +45,32 @@ def _module_order(track: str) -> dict[str, int]:
     return {n: i for i, n in enumerate(nums)}
 
 
+def track_config(track: str) -> dict:
+    cfg = TRACKS / track / "track.toml"
+    return tomllib.loads(cfg.read_text()) if cfg.exists() else {}
+
+
+def course_items(track: str, cfg: dict) -> list[dict]:
+    """A `kind = "course"` track lists course repos ([[course]]); each lecture, homework, project... is an item (see courses.py)."""
+    import courses
+    out = []
+    for c in cfg.get("course", []):
+        if not (course := courses.load(c, LIBRARY / "repos" / c["id"])):
+            continue  # not fetched yet: `gym fetch`
+        for m in course["modules"]:
+            out += [{"id": f"{track}/{c['id']}/{it['slug']}", "track": track, "kind": "course", "src": LIBRARY / "repos" / c["id"],
+                     "meta": {"title": it["title"]}, "module": m["title"], "item": it,
+                     "group": f"{course['number']}: {course['title']}"} for it in m["items"]]
+    return out
+
+
 def exercises(track: str | None = None) -> list[dict]:
     out = []
     for t in TRACK_ORDER:
         if track and t != track:
+            continue
+        if (cfg := track_config(t)).get("kind") == "course":
+            out += course_items(t, cfg)
             continue
         for d in sorted((p for p in (TRACKS / t).glob("*") if p.is_dir() and (p / "meta.toml").exists()),
                         key=lambda p, order=_module_order(t): (order.get(p.name.split("-")[0], len(order)), p.name)):
@@ -113,6 +136,13 @@ def record(ex_id: str, passed: bool) -> int:
         c.execute("update progress set step=?, due=?, solved_at=coalesce(solved_at, ?) where id=?",
                   (step + 1, (today + dt.timedelta(days=days)).isoformat(), today.isoformat(), ex_id))
         return days
+
+
+def mark_done(ex_id: str, done: bool) -> None:
+    """Course items are marked done by hand and never come back for review."""
+    with db() as c:
+        c.execute("insert or ignore into progress(id) values(?)", (ex_id,))
+        c.execute("update progress set solved_at=?, due=null where id=?", (dt.date.today().isoformat() if done else None, ex_id))
 
 
 def progress() -> dict[str, tuple]:
@@ -181,18 +211,25 @@ def where_to_work(ex: dict) -> None:
     con.print(f"\nEdit [bold]{os.path.relpath(ws(ex) / EDITABLE[ex['kind']])}[/]   then: [bold]gym check[/] (or [bold]gym watch[/])")
 
 
+def code_only(ex: dict) -> dict:
+    if ex["kind"] == "course":
+        con.print(f"{ex['id']} is a course session: open it with [bold]gym ui[/] and mark it done there.")
+        raise typer.Exit(1)
+    return ex
+
+
 def current() -> dict:
     cur = get_state("current")
     if not cur:
         con.print("No current exercise. Run [bold]gym next[/].")
         raise typer.Exit(1)
-    return find(cur)
+    return code_only(find(cur))
 
 
 # ---------- commands ----------
 
 @app.command("list")
-def list_(track: str = typer.Argument(None, help="python | typescript | applied-ai | langgraph | sql | dsa")):
+def list_(track: str = typer.Argument(None, help="python | typescript | applied-ai | langgraph | sql | dsa | math")):
     """List exercises and their status."""
     prog, today = progress(), dt.date.today().isoformat()
     t = Table("id", "title", "status", "next review")
@@ -219,7 +256,7 @@ def status():
 
 
 @app.command("next")
-def next_(track: str = typer.Argument(None, help="python | typescript | applied-ai | langgraph | sql | dsa")):
+def next_(track: str = typer.Argument(None, help="python | typescript | applied-ai | langgraph | sql | dsa | math")):
     """Start the next thing: a due review first, else the first unsolved exercise."""
     prog, today = progress(), dt.date.today().isoformat()
     exs = exercises(track)
@@ -238,6 +275,9 @@ def next_(track: str = typer.Argument(None, help="python | typescript | applied-
 
 def start(ex: dict, review: bool) -> None:
     set_state("current", ex["id"])
+    if ex["kind"] == "course":
+        con.print(f"Next: [bold]{ex['meta']['title']}[/] ({ex['module']}). Watch and work it in [bold]gym ui[/].")
+        return
     if review:
         con.print(Panel(f"[bold]Review:[/] solve [bold]{ex['meta']['title']}[/] again from a blank stub, "
                         "without looking at your old answer.", border_style="magenta"))
@@ -259,7 +299,7 @@ def go(ex_id: str):
 @app.command()
 def show(ex_id: str = typer.Argument(None)):
     """Print the lesson for the current (or given) exercise."""
-    ex = find(ex_id) if ex_id else current()
+    ex = code_only(find(ex_id)) if ex_id else current()
     show_lesson(ex)
     where_to_work(ex)
 
@@ -267,7 +307,7 @@ def show(ex_id: str = typer.Argument(None)):
 @app.command()
 def check(ex_id: str = typer.Argument(None), quiet: bool = False) -> bool:
     """Grade the current exercise."""
-    ex = find(ex_id) if ex_id else current()
+    ex = code_only(find(ex_id)) if ex_id else current()
     if not ws(ex).exists():
         prepare(ex, fresh=False)
     ok, out = grade(ex, ws(ex))
@@ -306,7 +346,7 @@ def watch():
 @app.command()
 def reset(ex_id: str = typer.Argument(None)):
     """Throw away your work on an exercise and start from the stub again."""
-    ex = find(ex_id) if ex_id else current()
+    ex = code_only(find(ex_id)) if ex_id else current()
     prepare(ex, fresh=True)
     con.print(f"Reset {ex['id']}.")
 
@@ -346,7 +386,7 @@ def review():
 def validate(track: str = typer.Argument(None)):
     """Author tool: every stub must FAIL its checks and every reference solution must PASS."""
     bad = []
-    for ex in exercises(track):
+    for ex in (e for e in exercises(track) if e["kind"] != "course"):  # course items come from cloned course repos
         try:
             problems = validate_code(ex) + validate_meta(ex)
         except Exception as e:  # report and keep going so one broken exercise doesn't hide the rest
@@ -414,6 +454,32 @@ def links(track: str = typer.Argument(None)):
     con.print(f"{len(urls) - len(bad)}/{len(urls)} links ok")
     if bad:
         raise typer.Exit(1)
+
+
+def course_repos() -> dict[str, str]:
+    """Course id -> git URL, from every course track's [[course]] tables."""
+    return {c["id"]: c["repo"] for t in TRACK_ORDER for c in track_config(t).get("course", []) if c.get("repo")}
+
+
+@app.command()
+def fetch(course: str = typer.Argument(None, help="a course id from a course track (default: all)")):
+    """Clone (or update) the course repositories into library/repos/ (needs internet and git)."""
+    repos = course_repos()
+    if course and course not in repos:
+        raise typer.BadParameter(f"unknown course '{course}' (have: {', '.join(repos)})")
+    for name in [course] if course else list(repos):
+        dest = LIBRARY / "repos" / name
+        if (dest / ".git").exists():
+            cmd, verb = ["git", "-C", str(dest), "pull", "--ff-only", "--quiet"], "updated"
+        else:
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            cmd, verb = ["git", "clone", "--depth", "1", "--quiet", repos[name], str(dest)], "cloned"
+        con.print(f"[dim]{name}: {' '.join(cmd[:3])} ...[/]")
+        r = subprocess.run(cmd, capture_output=True, text=True)
+        if r.returncode:
+            con.print(f"[red]failed[/] {name}: {r.stderr.strip()}")
+            raise typer.Exit(1)
+        con.print(f"[green]{verb}[/]  {name}  -> {os.path.relpath(dest)}")
 
 
 @app.command()

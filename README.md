@@ -4,7 +4,9 @@ A personal learn-by-doing gym with four tracks, with software design and refacto
 **Python design** (ArjanCodes-style: design principles, refactoring katas, architecture patterns, design
 interviews, multi-part projects), **TypeScript design** (types that make illegal states unrepresentable,
 design patterns and refactoring), **DSA in Python** (boot.dev / NeetCode-style), and **LangGraph**
-(CodeCrafters-style stages that build a research agent and then this gym's own tutor).
+(CodeCrafters-style stages that build a research agent and then this gym's own tutor). A **Math** track follows
+Michigan Robotics' ROB 101 (Computational Linear Algebra) and ROB 201 (Calculus for the Modern Engineer) lecture by
+lecture (run `uv run gym fetch` first).
 
 Every exercise follows the same loop:
 **Learn** (short lesson) → **Predict** (one question) → **Do** → **Check** (tests, plus `tsc --strict` for TypeScript) →
@@ -59,6 +61,7 @@ For UI development, run `uv run gym ui` and `npm run dev` in `web/` together (Vi
 | `uv run gym hint` | reveal the next written hint (`--ai` asks the tutor about your code) |
 | `uv run gym review` | design critique of your passing solution from Claude |
 | `uv run gym show`, `gym reset`, `gym go <id>`, `gym list [track]` | |
+| `uv run gym fetch [course]` | clone the course tracks' repos (ROB 101, ROB 201) into `library/repos/`; run again to update them |
 
 Your work lives in `workspace/` and progress in `.gym/progress.db`. Both are git-ignored, and
 `tracks/` stays pristine.
@@ -122,6 +125,14 @@ Exercise shapes beyond "implement this":
   (all blockers required, most others, limited noise). The follow-up reveals the full issue list.
 - **SQL track** (kind `sql`): the learner edits `exercise.sql`, a set of named queries (`-- name: top_customers`),
   graded by `test_exercise.py` against a seeded SQLite database (`seed.sql` or built in the test).
+- **Course tracks** (`kind = "course"` in `track.toml`, e.g. `tracks/math/`): no exercise folders. Each `[[course]]`
+  names a git repo (`gym fetch` clones it into `library/repos/<id>/`, git-ignored) and where things live in it; `courses.py`
+  generates the items from the repo's README schedule table (`| Lecture | Topic | [Notes] | [Chapter] | YouTube |
+  Assignments due |`): one item per lecture or lab, plus homework sets, recitations and projects placed where they're due.
+  A lesson page embeds the YouTube video and shows the notes, textbook (at the chapter), notebooks and code from
+  `library/`, with a **Mark done** button; nothing is graded and nothing comes back for review. Modules are either listed
+  in `track.toml` (`[[course.module]]` with `lectures = [...]`, or `links = [...]` for a link-only module) or, by
+  default, one per homework cycle. See the docstring in `courses.py` for every option.
 - **Applied AI track:** code that calls Claude is graded offline against real, recorded API responses
   (`replay.py` + `fixtures/*.json`, copied from `tracks/applied-ai/_shared/replay.py`). Tests marked `live` run only
   with `GYM_LIVE=1` (real API, costs money, default model `claude-haiku-5-5`, override with `GYM_LIVE_MODEL`).

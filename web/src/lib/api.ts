@@ -1,8 +1,26 @@
-export type Kind = "pytest" | "ts"
+export type Kind = "pytest" | "ts" | "sql" | "course"
 export type Status = { solved: boolean; attempts: number; due: string | null; review_due: boolean }
 export type ExerciseSummary = Status & { id: string; title: string; kind: Kind }
-export type Module = { title: string; project: boolean; exercises: ExerciseSummary[] }
-export type Track = { id: string; title: string; blurb: string; modules: Module[] }
+export type Module = { title: string; group?: string; project: boolean; exercises: ExerciseSummary[] }
+/** Consecutive modules that share a group (a course inside a course track); code tracks have one unnamed group. */
+export const byGroup = (ms: Module[]) =>
+  ms.reduce<{ group?: string; modules: Module[] }[]>((acc, m) => {
+    const last = acc.at(-1)
+    if (last && last.group === m.group) last.modules.push(m)
+    else acc.push({ group: m.group, modules: [m] })
+    return acc
+  }, [])
+export const moduleKey = (m: Module) => `${m.group ?? ""}/${m.title}`
+export type Track = { id: string; title: string; blurb: string; kind: "code" | "course"; modules: Module[] }
+export type CourseResource =
+  | { type: "video"; title: string; youtube: string; start: number | null; end: number | null }
+  | { type: "pdf" | "notebook" | "code" | "html"; title: string; file: string; github: string }
+  | { type: "link"; title: string; url: string }
+/** One item of a course track (lecture, homework...): its HTML links resources as #res/<key> and other items as #page/<slug>. */
+export type CourseSession = Status & {
+  id: string; track: string; kind: "course"; kind_of: string; title: string; module: string
+  group: string; html: string; resources: Record<string, CourseResource>; library: string
+}
 export type Predict = { question: string; choices: string[]; answer: number; why?: string }
 export type Followup = { question: string; answer: string }
 export type Resource = { title: string; url: string; note?: string }
@@ -28,6 +46,8 @@ export const api = {
   check: (id: string) => call<CheckResult>(`/exercise/${id}/check`, { method: "POST" }),
   reset: (id: string) => call(`/exercise/${id}/reset`, { method: "POST" }),
   solution: (id: string) => call<{ name: string; content: string }>(`/exercise/${id}/solution`),
+  session: (id: string) => call<CourseSession>(`/exercise/${id}`),
+  markDone: (id: string, done: boolean) => call<Status>(`/exercise/${id}/done`, { method: "POST", body: JSON.stringify({ done }) }),
   tutor: (id: string, mode: "hint" | "review") => call<{ text: string }>(`/exercise/${id}/tutor/${mode}`, { method: "POST" }),
 }
 
