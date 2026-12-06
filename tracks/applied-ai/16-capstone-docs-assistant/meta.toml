@@ -1,0 +1,39 @@
+title = "Capstone (leveled): a docs assistant end to end"
+minutes = 60
+concepts = ["ingest-chunk-index-retrieve pipeline", "config knobs", "hybrid retrieval with RRF", "index freshness", "grounded answers with chunk citations", "per-query cost estimate", "built-in evaluation", "RAG design review"]
+hints = [
+  "Level 1-2: keep one private `_reindex()` that rebuilds `self.chunks`, an id -> chunk dict and both indexes from `self.docs`. `__init__`, `upsert_document` and `remove_document` then just change `self.docs` and call it. Chunk ids are `f\"{doc_id}#{i}\"` over `chunk_words(text, chunk_size, overlap)`.",
+  "Hybrid: take the ranked ids from each index (`[i for i, _ in index.search(query, 20)]`), pass both lists to `rrf`, slice `[:k]`, and map ids back to chunk dicts.",
+  "Level 3 is stage 13 again with `#` in the ids (the given `CITATION` already allows it). Read usage with `or 0` for the cache fields; `estimate_cost` is four products divided by 1,000,000. Append `\"truncated\"` last when `stop_reason == \"max_tokens\"`.",
+  "Level 4: a chunk id's document is `id.split(\"#\")[0]`; recall is per document, so build a set of retrieved doc ids. Skip `None` recalls in the mean, but count every case in refusal_accuracy, grounded_rate and mean cost.",
+]
+
+[[resources]]
+title = "Anthropic: Introducing Contextual Retrieval"
+url = "https://www.anthropic.com/engineering/contextual-retrieval"
+note = "A full production recipe: hybrid BM25 + embeddings, reranking, and when to skip RAG for small corpora."
+
+[[resources]]
+title = "Claude docs: Pricing"
+url = "https://platform.claude.com/docs/en/about-claude/pricing"
+note = "Per-model token prices and the cache write/read multipliers behind estimate_cost."
+
+[[resources]]
+title = "Claude docs: Search results (native citations for RAG)"
+url = "https://platform.claude.com/docs/en/build-with-claude/search-results"
+note = "The API-native alternative to the citation parsing in level 3."
+
+[[resources]]
+title = "Claude docs: Reduce latency"
+url = "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-latency"
+note = "Model choice, prompt length, streaming: the levers in the latency-budget discussion."
+
+[predict]
+question = "Your assistant answers 50,000 questions a day with Haiku 5.5, ~450 input and ~60 output tokens each. Roughly what does generation cost per day?"
+choices = ["About $0.04", "About $3.75", "About $375"]
+answer = 1
+why = "Per query: 450 x $0.10/M + 60 x $0.50/M = $0.000045 + $0.00003 = $0.000075. Times 50,000 = $3.75 a day. At this scale the model bill is small; the engineering cost is in retrieval quality, evals and freshness. Swap in a frontier model or 20 retrieved chunks and the same arithmetic tells you when it stops being small."
+
+[followup]
+question = "Design review: a second customer wants the assistant over their own private docs. What changes, and what is the one bug you must make impossible?"
+answer = "Tenant isolation: one customer's chunks must never be retrieved for another's question. Make it structural, not a filter you might forget: a separate index (or a mandatory tenant_id partition enforced in the retrieval layer, not passed by the caller) per tenant, tenant-scoped caches (a cached answer or prompt prefix keyed without the tenant id leaks data), per-tenant eval sets and cost tracking, and tests that query tenant A for a phrase only in tenant B. Also: per-tenant freshness (webhooks or scheduled re-sync with deletes, not just upserts), PII handling in ingestion and logs (redact before indexing or restrict by access control, honor deletion requests across chunks, caches and logs), and per-tenant rate limits so one tenant can't exhaust capacity."

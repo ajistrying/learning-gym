@@ -1,0 +1,43 @@
+title = "Tool use from scratch: the agentic loop"
+minutes = 30
+concepts = ["tool definitions (JSON Schema)", "stop_reason tool_use", "tool_use / tool_result", "tool_use_id", "parallel tool calls", "is_error", "max-iteration guard"]
+hints = [
+  "`execute_tool_calls`: loop over `content`, skip blocks whose `.type` isn't \"tool_use\", and look the handler up by `block.name`; call it with `**block.input`. Wrap the call in try/except: a missing handler and a raised exception both become a result with `is_error: True`.",
+  "`run_agent`: start with `messages = [{\"role\": \"user\", \"content\": question}]`. After each `create(...)`, append `{\"role\": \"assistant\", \"content\": response.content}` (the blocks as returned, not just the text). If `stop_reason` isn't \"tool_use\", you're done.",
+  "Otherwise append ONE user message whose content is the whole list from `execute_tool_calls(response.content, handlers)`, then loop. Use `for i in range(1, max_iterations + 1)` so `i` is the iteration count, and raise `MaxIterationsExceeded` after the loop falls through.",
+]
+
+[[resources]]
+title = "Claude docs: Handle tool calls"
+url = "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+note = "The tool_result shape, ordering rules, and is_error."
+
+[[resources]]
+title = "Claude docs: Parallel tool use"
+url = "https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use"
+note = "Several tool_use blocks in one turn and how to answer them in one message."
+
+[[resources]]
+title = "Claude docs: Define tools"
+url = "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+note = "Writing names, descriptions and schemas the model uses well; strict tool use."
+
+[[resources]]
+title = "Anthropic engineering: Writing effective tools for agents"
+url = "https://www.anthropic.com/research/writing-tools-for-agents"
+note = "Tool design: namespacing, returning meaningful context, token-efficient results, error messages."
+
+[predict]
+question = "Claude's response has two tool_use blocks (ids A and B). What should the next request's last message be?"
+choices = [
+  "Two user messages: one tool_result for A, then one for B",
+  "One user message with two tool_result blocks, tool_use_id A and B",
+  "One assistant message containing both results",
+  "Only the result for A; Claude will ask for B again",
+]
+answer = 1
+why = "All results for one assistant turn go back together in a single user message, each matched by tool_use_id. The docs call this one of the two rules that keep parallel calling working (the other: no text before the tool_result blocks in that message)."
+
+[followup]
+question = "A tool's handler throws because the model passed a city that doesn't exist. Why send an is_error tool_result instead of letting the exception propagate?"
+answer = "The error is information the model can act on: it can retry with a valid argument, pick another tool, or explain the problem to the user. Raising ends the whole run (and wastes every token spent so far) over something the model could have fixed. Make the error message actionable, e.g. list the valid values. Reserve real exceptions for bugs in your own code or for policy violations you must stop."

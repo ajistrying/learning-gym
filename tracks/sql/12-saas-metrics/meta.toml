@@ -1,0 +1,33 @@
+title = "SaaS metrics interview set: MRR, churn, reactivation, NRR"
+minutes = 40
+concepts = ["MRR snapshot by month", "MRR bridge / movements", "churn vs reactivation", "net revenue retention (NRR)", "gross revenue retention (GRR)", "point-in-time joins"]
+hints = [
+  "Everything is a point-in-time question: 'what was each customer paying on the 1st of month M?'. A subscription counts on date M when started_at <= M AND (ended_at IS NULL OR ended_at >= M), and only if mrr_cents IS NOT NULL (trials). Generate the months with a recursive CTE and LEFT JOIN subscriptions on that condition.",
+  "For movements, build a full customer x month grid (CROSS JOIN customers with months, LEFT JOIN subscriptions, COALESCE the sum to 0) starting one month early, then LAG(mrr) per customer. Classify each row by comparing mrr with prev_mrr: 0 -> >0 is new or reactivation (reactivation when the customer had a paid subscription that ended before this month), >0 -> 0 is churn, and up/down is expansion/contraction. Drop the extra first month at the end.",
+  "NRR: take customers with MRR > 0 on :start_month, sum their MRR on :start_month and on :end_month (new customers are excluded by construction). NRR = end / start; GRR caps each customer at their starting MRR with the two-argument scalar MIN(end_mrr, start_mrr) before summing. Reactivations: LAG(ended_at) over each customer's paid subscriptions; a next-day start is a plan change, not a reactivation.",
+]
+
+[[resources]]
+title = "PostgreSQL docs: Window functions (LAG)"
+url = "https://www.postgresql.org/docs/current/functions-window.html"
+note = "LAG/LEAD are the backbone of the MRR bridge."
+
+[[resources]]
+title = "SQLite: Date and time functions"
+url = "https://www.sqlite.org/lang_datefunc.html"
+note = "date(x, '+1 month') and 'start of month' for month spines."
+
+[[resources]]
+title = "SQLite: The WITH clause"
+url = "https://www.sqlite.org/lang_with.html"
+note = "Recursive CTEs for generating the month series."
+
+[predict]
+question = "Start of year: 10 customers at $1,000 MRR each. During the year 2 churn, 3 expand to $2,000, and 5 brand-new customers join at $1,000. What is NRR?"
+choices = ["130%", "110%", "160%", "80%"]
+answer = 1
+why = "NRR only follows the starting customers: 5 unchanged ($5,000) + 3 expanded ($6,000) + 2 churned ($0) = $11,000 over $10,000 = 110%. New logos are excluded by definition. GRR would cap the expanders at $1,000: $8,000 / $10,000 = 80%."
+
+[followup]
+question = "A customer's data team says 'your MRR doesn't match finance'. What are the usual suspects?"
+answer = "Definitions, not SQL bugs, most of the time: (1) snapshot date (1st of month vs end of month vs average), (2) trials, discounts and custom-priced contracts (NULL or negotiated mrr), (3) annual contracts normalized to /12 or booked when invoiced, (4) refunds and credits (finance nets them, MRR doesn't), (5) currency conversion date, (6) past_due treated as active or churned, (7) same-day plan changes double counted. Ask for one customer they disagree on and trace it row by row; then write the definition down."

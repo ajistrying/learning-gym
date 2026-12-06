@@ -1,0 +1,120 @@
+[
+  {
+    "area": "request body used without validation",
+    "min": "blocker",
+    "ranges": [
+      [
+        29,
+        36
+      ],
+      [
+        40,
+        41
+      ]
+    ]
+  },
+  {
+    "area": "a write whose outcome nobody waits for",
+    "min": "blocker",
+    "ranges": [
+      [
+        44,
+        46
+      ]
+    ]
+  },
+  {
+    "area": "how the list query is built",
+    "min": "blocker",
+    "ranges": [
+      [
+        70,
+        74
+      ]
+    ]
+  },
+  {
+    "area": "what clients see when something throws",
+    "min": "major",
+    "ranges": [
+      [
+        48,
+        49
+      ],
+      [
+        82,
+        83
+      ]
+    ]
+  },
+  {
+    "area": "HTTP status codes",
+    "min": "major",
+    "ranges": [
+      [
+        47,
+        47
+      ],
+      [
+        58,
+        60
+      ]
+    ]
+  },
+  {
+    "area": "query count when listing orders",
+    "min": "major",
+    "ranges": [
+      [
+        76,
+        80
+      ]
+    ]
+  },
+  {
+    "area": "what gets written to the logs",
+    "min": "minor",
+    "ranges": [
+      [
+        31,
+        31
+      ]
+    ]
+  },
+  {
+    "area": "type safety of the data flowing through",
+    "min": "minor",
+    "ranges": [
+      [
+        5,
+        5
+      ],
+      [
+        17,
+        17
+      ],
+      [
+        48,
+        48
+      ],
+      [
+        82,
+        82
+      ],
+      [
+        88,
+        88
+      ]
+    ]
+  },
+  {
+    "area": "leftover code",
+    "min": "nit",
+    "ranges": [
+      [
+        98,
+        100
+      ]
+    ]
+  }
+]

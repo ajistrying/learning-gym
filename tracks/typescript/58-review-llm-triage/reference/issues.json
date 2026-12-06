@@ -1,0 +1,102 @@
+[
+  {
+    "area": "where the ticket text ends up in the prompt",
+    "min": "blocker",
+    "ranges": [
+      [
+        34,
+        39
+      ]
+    ]
+  },
+  {
+    "area": "what gets logged",
+    "min": "blocker",
+    "ranges": [
+      [
+        27,
+        27
+      ],
+      [
+        41,
+        42
+      ]
+    ]
+  },
+  {
+    "area": "trusting the model's final answer",
+    "min": "blocker",
+    "ranges": [
+      [
+        48,
+        51
+      ]
+    ]
+  },
+  {
+    "area": "how long the agent loop can run",
+    "min": "major",
+    "ranges": [
+      [
+        44,
+        46
+      ],
+      [
+        54,
+        60
+      ]
+    ]
+  },
+  {
+    "area": "calls that can hang",
+    "min": "major",
+    "ranges": [
+      [
+        46,
+        46
+      ],
+      [
+        66,
+        71
+      ]
+    ]
+  },
+  {
+    "area": "stream failure handling",
+    "min": "major",
+    "ranges": [
+      [
+        75,
+        78
+      ]
+    ]
+  },
+  {
+    "area": "a helper that does less than its comment says",
+    "min": "minor",
+    "ranges": [
+      [
+        29,
+        32
+      ],
+      [
+        38,
+        39
+      ]
+    ]
+  },
+  {
+    "area": "configuration baked into code",
+    "min": "nit",
+    "ranges": [
+      [
+        46,
+        46
+      ],
+      [
+        68,
+        68
+      ]
+    ]
+  }
+]

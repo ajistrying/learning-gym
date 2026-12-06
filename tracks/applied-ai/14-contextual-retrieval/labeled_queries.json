@@ -1,0 +1,38 @@
+[
+ {
+  "query": "how many guests can we have on the Team plan",
+  "gold": "g1#3"
+ },
+ {
+  "query": "what can a guest do on a shared board",
+  "gold": "g1#2"
+ },
+ {
+  "query": "how do I remove a guest",
+  "gold": "g1#3"
+ },
+ {
+  "query": "when do API tokens expire",
+  "gold": "g2#2"
+ },
+ {
+  "query": "API token leaked in a public repository",
+  "gold": "g2#3"
+ },
+ {
+  "query": "can support recover my API token",
+  "gold": "g2#1"
+ },
+ {
+  "query": "what happens when automation runs are used up",
+  "gold": "g3#2"
+ },
+ {
+  "query": "automation rule not firing",
+  "gold": "g3#3"
+ },
+ {
+  "query": "how do I create an automation rule",
+  "gold": "g3#1"
+ }
+]

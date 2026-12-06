@@ -1,0 +1,43 @@
+# Answer key for pr.py. Line ranges are inclusive and only valid for the pr.py with this hash
+# (test_pr_file_is_unchanged guards it). Areas are what the learner sees on a miss: keep them vague.
+pr_sha256 = "3a8e4f53041741d56a901a00725924141aacd0c0dc61109e4a7957c1b955eab7"
+
+[[issue]]
+lines = [55, 58]
+severity = "blocker"
+area = "searching reports"
+
+[[issue]]
+lines = [76, 79]
+severity = "blocker"
+area = "downloading exports"
+
+[[issue]]
+lines = [86, 93]
+severity = "blocker"
+area = "saved filters"
+
+[[issue]]
+lines = [98, 101]
+severity = "blocker"
+area = "deleting reports"
+
+[[issue]]
+lines = [54, 54]
+severity = "major"
+area = "request logging"
+
+[[issue]]
+lines = [112, 113]
+severity = "major"
+area = "key rotation"
+
+[[issue]]
+lines = [80, 81]
+severity = "minor"
+area = "error responses"
+
+[[issue]]
+lines = [119, 119]
+severity = "minor"
+area = "integration authentication"

@@ -1,0 +1,41 @@
+[
+ {
+  "id": "refund-monthly",
+  "question": "Can I get a refund on a monthly plan?",
+  "gold_ids": [
+   "kb-11"
+  ],
+  "reference": "No. Monthly plans are not refundable; only annual plans can be refunded in full within 14 days of purchase."
+ },
+ {
+  "id": "offline-mobile",
+  "question": "Can I use Kestrel offline on my phone?",
+  "gold_ids": [
+   "kb-33"
+  ],
+  "reference": "Yes. The mobile apps have an offline mode that keeps the last 20 boards you opened available."
+ },
+ {
+  "id": "admin-invoices",
+  "question": "Can an Admin download invoices?",
+  "gold_ids": [
+   "kb-08",
+   "kb-02"
+  ],
+  "reference": "No. Only Owners can download invoices; Admins cannot see invoices."
+ },
+ {
+  "id": "failed-payment",
+  "question": "What happens to my data if a card payment fails?",
+  "gold_ids": [
+   "kb-10"
+  ],
+  "reference": "Nothing is deleted. Kestrel retries the card 3 times over 9 days and emails the billing contact each time; if every retry fails the workspace becomes read-only until the balance is paid."
+ },
+ {
+  "id": "nonprofit-discount",
+  "question": "Does Kestrel offer a discount for nonprofits?",
+  "gold_ids": [],
+  "reference": "The help center does not cover nonprofit discounts, so the assistant should say it does not know."
+ }
+]

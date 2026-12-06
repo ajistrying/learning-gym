@@ -1,0 +1,33 @@
+title = "Running totals, moving averages and period-over-period"
+minutes = 25
+concepts = ["SUM() OVER (ORDER BY)", "window frames", "ROWS vs RANGE", "moving averages with gaps", "LAG / LEAD", "month-over-month change"]
+hints = [
+  "Aggregate first, then window: build a CTE with one row per month (or per day), and put the window function on top of that. An aggregate with ORDER BY in its OVER clause becomes a running aggregate; the frame says which neighbouring rows it sees.",
+  "ROWS BETWEEN 6 PRECEDING AND CURRENT ROW means 'this row and the 6 rows before it', whatever dates those rows have. RANGE BETWEEN 6 PRECEDING AND CURRENT ROW over a numeric ORDER BY (julianday(day)) means 'rows whose day is within 6 days of this one', so missing days count as zero when you divide the SUM by 7.0.",
+  "LAG(x) OVER (ORDER BY month) is the previous row's x; it's NULL on the first row, and so is any arithmetic with it, which is exactly what change_pct needs. For the ticket gaps, LEAD(ticket_id) and LEAD(opened_at) over (PARTITION BY customer_id ORDER BY julianday(opened_at), ticket_id), then filter in an outer query on julianday(next) - julianday(this) < 7.",
+]
+
+[[resources]]
+title = "SQLite: Window functions (frame specifications)"
+url = "https://www.sqlite.org/windowfunctions.html"
+note = "Section 2.2: ROWS, RANGE and GROUPS frames, and the default frame when you only write ORDER BY."
+
+[[resources]]
+title = "PostgreSQL docs: Window function calls"
+url = "https://www.postgresql.org/docs/current/sql-expressions.html"
+note = "Section 4.2.8: the full frame grammar, including RANGE with offsets and EXCLUDE."
+
+[[resources]]
+title = "PostgreSQL docs: Window functions (LAG, LEAD, ...)"
+url = "https://www.postgresql.org/docs/current/functions-window.html"
+note = "Reference for LAG/LEAD with offset and default arguments, FIRST_VALUE, NTH_VALUE."
+
+[predict]
+question = "Daily logins are stored only for days that had logins. On a day after a 3-day gap, what does AVG(logins) OVER (ORDER BY day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) average over?"
+choices = ["The last 7 calendar days, treating the gap as zeros", "The last 7 rows, which reach back further than 7 calendar days", "Only the days within the last week that have data"]
+answer = 1
+why = "ROWS counts physical rows, not time. With gaps, 7 rows can span 10+ days and the zeros never enter the average. Use RANGE over a numeric day value (or fill the gaps with a date spine first) to get a true calendar window."
+
+[followup]
+question = "You wrote SUM(amount) OVER (ORDER BY day) for a running total and two rows share the same day. What do those rows show, and how do you get a strictly row-by-row running total?"
+answer = "With ORDER BY and no frame, the default frame is RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW, and RANGE includes all peers (rows with the same ORDER BY value). Both rows show the total including both. Use ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW plus a unique tie-breaker in ORDER BY to get a strictly increasing per-row total. Being explicit about the frame is the habit interviewers look for."

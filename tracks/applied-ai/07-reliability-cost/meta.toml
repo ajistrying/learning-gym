@@ -1,0 +1,38 @@
+title = "Reliability and cost: retries, fallbacks, prompt caching, model choice"
+minutes = 40
+concepts = ["transient vs permanent errors", "429 / 529 / timeouts", "exponential backoff with jitter", "retry-after", "SDK max_retries", "fallback model", "cache_control breakpoint", "cache_creation / cache_read tokens", "cost per request", "model choice by cost, latency, quality"]
+hints = [
+  "Retryable exceptions: `anthropic.RateLimitError`, `anthropic.InternalServerError` (covers `OverloadedError`, the 529) and `anthropic.APIConnectionError` (covers `APITimeoutError`). Put them in a tuple and catch only that. The `retry-after` header lives on `error.response.headers` (and not every exception has a `.response`).",
+  "`call_with_retries`: `for attempt in range(max_attempts)`, try `return fn()`, on a retryable error re-raise if it's the last attempt, else `sleep(backoff_delay(attempt, e, jitter=jitter))`. `create_with_fallback` wraps `call_with_retries(lambda: client.messages.create(model=model, **params), ...)` in a loop over models, catching the same tuple.",
+  "Cost: tokens x rate / 1e6 for each of `input_tokens`, `cache_creation_input_tokens` (cache_write rate), `cache_read_input_tokens` (cache_read rate) and `output_tokens`. Savings: price ALL input tokens (the three input fields summed) at the plain input rate, add output, and subtract `cost_usd`. `choose_model`: filter by both bars, then `min(..., key=cost)`.",
+]
+
+[[resources]]
+title = "Claude docs: Prompt caching"
+url = "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+note = "Breakpoints, TTLs, minimum lengths per model, what invalidates the cache, and the usage fields."
+
+[[resources]]
+title = "Claude docs: Errors"
+url = "https://platform.claude.com/docs/en/api/errors"
+note = "Every HTTP error type, which ones are transient, and request ids."
+
+[[resources]]
+title = "Claude docs: Rate limits"
+url = "https://platform.claude.com/docs/en/api/rate-limits"
+note = "RPM / input and output TPM limits, the retry-after and rate-limit headers, and how cached reads count."
+
+[[resources]]
+title = "Claude docs: Choosing a model"
+url = "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+note = "Trade-offs between the tiers; pair it with the pricing page."
+
+[predict]
+question = "A 3,000-token system prompt is marked with cache_control. Two identical-prefix requests arrive 30 seconds apart. Relative to sending it uncached twice (2.0x), what do you pay for the system prompt in total?"
+choices = ["About 2.0x: caching only helps after many requests", "About 1.35x: 1.25x to write, about 0.1x to read", "About 0.2x: both requests read from cache", "About 2.5x: writes cost extra and reads are full price"]
+answer = 1
+why = "The first request writes the cache at 1.25x the input rate, the second reads it at roughly 0.1x (lower on some models). 1.35x vs 2.0x, so a 5-minute cache pays for itself on the second request."
+
+[followup]
+question = "Why turn off the SDK's own retries (max_retries=0) when you write call_with_retries?"
+answer = "They stack. With max_retries=2 each of your 4 attempts can be up to 3 HTTP requests, so 12 requests and much longer waits than you planned, all invisible to your logs and backoff policy. Use one retry layer: either the SDK's (fine for most apps; tune max_retries and timeout) or your own when you need fallbacks, deadlines or per-attempt logging."

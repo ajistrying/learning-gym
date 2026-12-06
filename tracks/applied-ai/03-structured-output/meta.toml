@@ -1,0 +1,33 @@
+title = "Structured output you can trust"
+minutes = 35
+concepts = ["structured outputs (output_config.format)", "JSON schema limits", "Pydantic validation", "bounded repair retry"]
+hints = [
+  "Request: `output_config={\"format\": {\"type\": \"json_schema\", \"schema\": transform_schema(Ticket)}}`. `transform_schema` moves `maxLength`/`maximum` (which the API rejects) into field descriptions. The JSON arrives as the text of the first `text` block.",
+  "Before parsing, require `stop_reason == \"end_turn\"`; a refusal or a `max_tokens` cut-off raises ExtractionError immediately, with no repair. Then `Ticket.model_validate_json(raw)`, catching `pydantic.ValidationError`.",
+  "Repair = the same request with two more messages: `{\"role\": \"assistant\", \"content\": raw}` and a user turn listing each error (`err['loc']`, `err['msg']` from `e.errors()`). Validate the second reply; if it fails too, raise ExtractionError. Never loop.",
+]
+
+[[resources]]
+title = "Claude docs: Structured outputs"
+url = "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+note = "output_config.format, the JSON Schema subset, SDK schema transformation, and 'Invalid outputs'."
+
+[[resources]]
+title = "Claude docs: Stop reasons"
+url = "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
+note = "Why a refusal or max_tokens can break the schema guarantee."
+
+[[resources]]
+title = "Pydantic docs: Models"
+url = "https://docs.pydantic.dev/latest/concepts/models/"
+note = "model_validate_json and ValidationError.errors()."
+
+[predict]
+question = "Your schema says summary has maxLength 80 and you send it through transform_schema. Can a successful (end_turn) response still contain an 82-character summary?"
+choices = ["No: structured outputs guarantee the schema", "Yes: length and numeric limits aren't enforced by the grammar, only hinted in the description", "Only if you use strict tool use"]
+answer = 1
+why = "The grammar enforces types, required keys, enums and structure. maxLength/minimum/maximum are unsupported, so they become description hints. This exercise's fixture is a real 82-character reply."
+
+[followup]
+question = "Why exactly one repair attempt, and why feed back the validator's errors instead of just retrying?"
+answer = "A fresh retry samples the same distribution and often fails the same way; showing the model its output plus the precise errors targets the fix. Bounding it caps cost and latency (each retry is a full call) and turns persistent failures into a visible error/metric instead of an infinite loop."

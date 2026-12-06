@@ -116,5 +116,15 @@ Exercise shapes beyond "implement this":
 - **Writing tests:** the learner writes pytest tests in `exercise.py` against a provided module. `test_exercise.py`
   runs those tests against the correct implementation (must pass) and against planted mutants (each must fail).
 
+- **Code review:** the change under review is a read-only file (`pr.py` / `pr.ts`, plus the PR description in the
+  lesson). The learner writes findings in `exercise.py` / `exercise.ts` as `REVIEW = [Comment(line, severity, note)]`
+  pointing at lines of the PR file; the grader matches them against planted issues by line range and minimum severity
+  (all blockers required, most others, limited noise). The follow-up reveals the full issue list.
+- **SQL track** (kind `sql`): the learner edits `exercise.sql`, a set of named queries (`-- name: top_customers`),
+  graded by `test_exercise.py` against a seeded SQLite database (`seed.sql` or built in the test).
+- **Applied AI track:** code that calls Claude is graded offline against real, recorded API responses
+  (`replay.py` + `fixtures/*.json`, copied from `tracks/applied-ai/_shared/replay.py`). Tests marked `live` run only
+  with `GYM_LIVE=1` (real API, costs money, default model `claude-haiku-5-5`, override with `GYM_LIVE_MODEL`).
+
 `uv run gym validate [track]` checks that every stub fails, every reference solution passes, and every exercise
 has hints and resources. `uv run gym links [track]` checks every resource URL answers.

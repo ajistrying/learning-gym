@@ -1,0 +1,33 @@
+title = "Data cleaning: normalize, cast, dedupe, UNION"
+minutes = 30
+concepts = ["normalized keys (lower/trim)", "safe casting", "bad values to NULL", "dedupe keeping the latest row", "UNION vs UNION ALL", "INTERSECT"]
+hints = [
+  "Decide the rule for each column first, then write one CASE per column. Emails: `lower(trim(email))`. Source: same, then COALESCE to 'unknown'. Dates: `date(x)` parses ISO text (with ' ' or 'T') and returns NULL for anything else, so MM/DD/YYYY needs its own CASE branch built with substr and ||.",
+  "Never trust CAST on dirty text in SQLite: `CAST('n/a' AS INTEGER)` is 0, not an error. Check the shape first (`trim(seats) GLOB '[0-9]*'`), then cast via REAL so '12.0' becomes 12, and turn 0 / negative / junk into NULL.",
+  "Dedupe: keep a user row when NOT EXISTS another row with the same normalized email that is newer (`datetime(created_at)` greater, or equal with a larger user_id). For the counts, wrap each set operation in `(SELECT COUNT(*) FROM (... UNION ALL ...))` and `(... UNION ...)`, both as scalar subqueries in one SELECT.",
+]
+
+[[resources]]
+title = "SQLite: datatypes and type affinity"
+url = "https://www.sqlite.org/datatype3.html"
+note = "Why a TEXT column can hold anything, and how CAST converts (and silently gives 0)."
+
+[[resources]]
+title = "PostgreSQL: combining queries (UNION, INTERSECT, EXCEPT)"
+url = "https://www.postgresql.org/docs/current/queries-union.html"
+note = "Set operations, duplicate removal, and how ORDER BY applies to the whole result."
+
+[[resources]]
+title = "SQLite: date and time functions"
+url = "https://www.sqlite.org/lang_datefunc.html"
+note = "Which input formats date() accepts (and that it returns NULL for the rest)."
+
+[predict]
+question = "users has 103 non-NULL emails and raw_signups has 19. After lower(trim()), 97 distinct emails are in users and some signups repeat or match users. Which is true of `... UNION ALL ...` vs `... UNION ...` over those two lists?"
+choices = ["Both return 122 rows", "UNION ALL returns 122 rows, UNION fewer (it removes duplicates across AND within each side)", "UNION only removes rows duplicated across the two sides, not within one side", "UNION ALL removes duplicates within each side"]
+answer = 1
+why = "UNION ALL just appends (103 + 19 = 122). UNION is a set operation: it removes every duplicate row in the combined result, including duplicates within the same side. Here it gives 111."
+
+[followup]
+question = "Your dedupe keeps the newest row per email. A product manager says 'keep the oldest account instead, but carry over the newest last_login_at'. How does the query change, and what would you check before running a real DELETE based on it?"
+answer = "Flip the comparison to keep the oldest row (NOT EXISTS an older one), and get last_login_at as MAX(last_login_at) over the email group (a correlated subquery or a GROUP BY joined back). Before deleting, check the losing rows' foreign keys (tickets, events point at user_id) and re-point or merge them; run it as SELECT first, count the rows, and do the DELETE in a transaction."

@@ -1,0 +1,33 @@
+title = "Window functions: ranking and top-N per group"
+minutes = 20
+concepts = ["OVER / PARTITION BY", "ROW_NUMBER vs RANK vs DENSE_RANK", "top-N per group", "dedupe to latest row", "PARTITION BY vs GROUP BY", "named WINDOW clause"]
+hints = [
+  "A window function keeps every row and adds a column computed over a set of related rows. GROUP BY collapses rows; PARTITION BY doesn't. You can't filter on a window function in WHERE (it runs after WHERE), so compute it in a CTE and filter outside.",
+  "Latest-per-group and top-N-per-group are the same pattern: number the rows inside each partition in the order you care about, then keep rn = 1 (or rn <= 2). Put a unique tie-breaker at the end of the window's ORDER BY so the numbering is deterministic. For ties that should share a rank, RANK leaves gaps after a tie and DENSE_RANK doesn't.",
+  "For the share query, an empty window `SUM(amount_cents) OVER ()` is the total over every row the WHERE kept, repeated on each row; divide by it with 100.0 to avoid integer division. For top-2 by country, first sum payments per customer (join payments to invoices), then join customers and partition by COALESCE(country, 'unknown').",
+]
+
+[[resources]]
+title = "SQLite: Window functions"
+url = "https://www.sqlite.org/windowfunctions.html"
+note = "Section 2 for syntax, 3 for the built-in ranking functions, and the WINDOW clause."
+
+[[resources]]
+title = "PostgreSQL tutorial: Window functions"
+url = "https://www.postgresql.org/docs/current/tutorial-window.html"
+note = "The clearest short explanation of PARTITION BY vs GROUP BY, with the classic rank-within-department example."
+
+[[resources]]
+title = "Use The Index, Luke: Window functions for pagination"
+url = "https://use-the-index-luke.com/sql/partial-results/window-functions"
+note = "How ROW_NUMBER filtering performs, and when the database can stop early."
+
+[predict]
+question = "Scores in one partition, highest first: 90, 90, 80. What do RANK() and DENSE_RANK() give the 80?"
+choices = ["RANK 2, DENSE_RANK 2", "RANK 3, DENSE_RANK 2", "RANK 3, DENSE_RANK 3", "RANK 2, DENSE_RANK 3"]
+answer = 1
+why = "RANK counts how many rows come before (two 90s, so the 80 is 3rd). DENSE_RANK counts distinct values before (only 90, so it's 2nd). ROW_NUMBER would give 1, 2, 3 with an arbitrary order between the tied 90s unless you add a tie-breaker."
+
+[followup]
+question = "The interviewer asks for 'the top 3 customers per country' and two customers tie for 3rd. Which ranking function do you use, and what do you say?"
+answer = "Ask first: do ties both make the list (then RANK or DENSE_RANK <= 3, which may return 4 rows) or must it be exactly 3 (then ROW_NUMBER with an explicit, explainable tie-breaker such as earliest signup or lowest id)? Neither is 'correct' by default; the point is to make the choice visible instead of letting the database pick arbitrarily. In Postgres, `FETCH FIRST 3 ROWS WITH TIES` is the single-table version of the RANK semantics."

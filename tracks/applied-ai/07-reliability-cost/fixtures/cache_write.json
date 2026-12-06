@@ -1,0 +1,40 @@
+{
+  "id": "msg_011Chjo7nwV9NMpeorkLfwW7",
+  "container": null,
+  "content": [
+    {
+      "signature": "CAQSsQYKEAgUGAI4AUIIdGhpbmtpbmcSDNpTJarVocxXLmMGnxoMpWTv9TmWn+oNP/9HIjD/YEyONuZiI/FpYxP86x4mtsPQRidKwXnJKIBR/d5oZXkF3qoJ52+0ya1x+LinPl0qzgVOPECm+AXnFLxObsdXGrMtyQQmC7Cn1N6lemFuckON5JwBh5Y1ZKDUWONfyEu0y36SPZjfCiOQ+gKKwghgCcHdL4CEuk0ZjGz8iRXpf4+W+MmaqfavEM745ZE1Iua+u9vjWkAzl1N9+kU4Ikx3nkkOzZTqPyo5lH7JlFciI9E5XUDAhlVtVvGME4qhZlUgaVzR7wOKD3agqGNbQuJ226k6AHpI2FirtSnq+krQ+vRxTPxHVort6/KQUpa7KI/dFyfAfzop9TUH+HM+vGErXQnHJa9+ZeHMmqlGcdjyAEVvM35NmUmxpTTffZqM/uMzqb87aJTIetmbtL1cGD1ggJ31zYYbayIfGWc0+y6JtHAqmIM/QRUi2QkSsABmRjF7zqyUILz/Ophwy2CVoM8Rj2N/YaNSmJB1EvU9Gi5JtLnAwaYXgFVmn701l7TATgQC++XXUFiToASoDNrnHinYbjxJ8F4DVuroYphVGSHhwg1OMVVsumhgH6Y4/hoUSwVOwwGIL+7SFROniQUzXIBQpEwf1EOrUC/tWVIjRnwArstzNja9NhpT44/rhjTO4MlNcd3abp85gs5RwXJxVmaHWjC6hasg1C+QhlFNyraPV5kyUt+QHMNa2c+QVUX++0kE4FwocK7WlDZ3cUqsqI+w2k5l7KsGdpXmTlitJfv0pK4PTL8iL4uVU23bQevn7AiBsH1jdPZPcZ9DGUBk/bnEGA93MlHXu23juX357nBMtqPUiOieimBCPd9fNeQa+pZyIOQU+73wob0mjn4vin/YAqlLqDmmp7Q6POeDLVhRaPOlIVMjzKcN+DYYVf3YTEjHDBAbGrJGl+NbKmXn+JPaMmC635maYWK1mfUrfzZt4V163m0mjsLqZGTXDf0xmvlm5wR+Lugk6gswu2y7zrUyNN6ipVFlOdkL1rJGnUS7tFztWltHaqilFRxNoOEXji+gGAE=",
+      "thinking": "",
+      "type": "thinking"
+    },
+    {
+      "citations": null,
+      "text": "Boots worn on a trail don't qualify for a return, since used items are only accepted within 30 days if they're faulty. The only exception is footwear tried on indoors, so if the boots are defective, I can pass you to a human agent to help with a warranty claim.",
+      "type": "text"
+    }
+  ],
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2108
+    },
+    "cache_creation_input_tokens": 2108,
+    "cache_read_input_tokens": 0,
+    "inference_geo": "global",
+    "input_tokens": 23,
+    "output_tokens": 153,
+    "output_tokens_details": {
+      "thinking_tokens": 69
+    },
+    "server_tool_use": null,
+    "service_tier": "standard",
+    "speed": "standard"
+  }
+}

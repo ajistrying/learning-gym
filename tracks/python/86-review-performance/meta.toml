@@ -1,0 +1,33 @@
+title = "Code review: a performance PR"
+minutes = 20
+concepts = ["code review", "performance review", "algorithmic complexity", "caching", "database access patterns"]
+hints = [
+  "Write down the numbers from the description (400 req/s, 80M order lines, 2M products) and trace one cache miss of `related_products` with them. Both blockers are in that function, before the ranking.",
+  "Look for: a query with no WHERE; a loop inside a loop over the same big list; a module-level dict that is only ever added to; work inside a loop that doesn't depend on the loop variable; sorting everything to keep ten; one query per result; a big string built with +=.",
+  "Lines to stare at: `SELECT order_id, sku FROM order_lines`, the `for other_order, other_sku in lines` loop, `_related_cache`, `re.compile(...)` inside the loop in `hide_banned`, `sorted(...)[:limit]`, `_load_product` per SKU, and `out += ...` in `export_feed`.",
+]
+
+[[resources]]
+title = "Python wiki: TimeComplexity"
+url = "https://wiki.python.org/moin/TimeComplexity"
+note = "Cost of list/set/dict operations: the basis for 'this loop is O(n x m)' comments."
+
+[[resources]]
+title = "Python docs: re.compile"
+url = "https://docs.python.org/3/library/re.html#re.compile"
+note = "The note under re.compile on the pattern cache: why compiling in a loop is often cheap, and when it isn't."
+
+[[resources]]
+title = "Python docs: functools.lru_cache"
+url = "https://docs.python.org/3/library/functools.html#functools.lru_cache"
+note = "maxsize for bounded caches, and cache_info() to see hit rates."
+
+[predict]
+question = "`related_products` takes 4 ms against a dev DB with 3k order lines. Roughly how many inner-loop comparisons does one cache miss do in production for a SKU that appears in 50k orders?"
+choices = ["About 80 million", "About 50 thousand", "About 4 trillion (50k x 80M)", "About 3 thousand, the same as dev"]
+answer = 2
+why = "The inner loop scans every order line once per matching order: 50,000 x 80,000,000 = 4e12. That's the difference between O(n) and O(n x m) at real sizes; the dev timing hid it because both factors were tiny."
+
+[followup]
+question = "What were all 7 planted issues?"
+answer = "Blockers: `SELECT order_id, sku FROM order_lines` with no WHERE loads 80M rows per cache miss (26-27); the nested loop rescans every line per matching order, O(orders x lines) (29-33). Major: `_related_cache` is unbounded, never expires, and is keyed on client-controlled `limit` (17, 22-24, 37). Minors: the banned-word regex is rebuilt per product (48-52); sorting all counts to keep `limit` instead of most_common(limit) (35); one product query per result, an N+1 (36, 41-43); the feed is built as one big string with += and doesn't quote CSV fields (56-61). The real fix for the blockers is a JOIN + GROUP BY query with indexes, or precomputed co-purchase counts refreshed nightly."

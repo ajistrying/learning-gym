@@ -1,0 +1,38 @@
+title = "Your first Claude call, done right"
+minutes = 25
+concepts = ["Messages API anatomy", "content blocks", "stop_reason", "usage and cost", "dependency injection"]
+hints = [
+  "Build the kwargs dict yourself: `model`, `max_tokens`, `messages=[{\"role\": \"user\", \"content\": question}]`, and add `system` only when it is not None. Then `msg = client.messages.create(**kwargs)`.",
+  "Look at `msg.stop_reason` before touching `msg.content`: `refusal` -> Refused(msg.stop_details.category, guarding a None stop_details); `max_tokens` -> Truncated(partial text); anything other than `end_turn` / `stop_sequence` -> UnexpectedStop.",
+  "`text_of` must filter by `block.type == \"text\"` (the `thinking` fixture starts with a thinking block that has no `.text` you want). Cost: `(usage.input_tokens * in_price + usage.output_tokens * out_price) / 1_000_000`, prices from PRICES[model]; thinking tokens are already inside output_tokens.",
+]
+
+[[resources]]
+title = "Claude docs: Using the Messages API"
+url = "https://platform.claude.com/docs/en/build-with-claude/working-with-messages"
+note = "Request/response shape, roles, content blocks."
+
+[[resources]]
+title = "Claude docs: Stop reasons"
+url = "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
+note = "Every stop_reason value and what your code should do with each."
+
+[[resources]]
+title = "Claude docs: Pricing"
+url = "https://platform.claude.com/docs/en/about-claude/pricing"
+note = "Per-model input/output prices; check before hard-coding a price table."
+
+[[resources]]
+title = "anthropic-sdk-python on GitHub"
+url = "https://github.com/anthropics/anthropic-sdk-python"
+note = "The official SDK: client options, retries, timeouts, typed responses."
+
+[predict]
+question = "A call to claude-haiku-5-5 returns stop_reason='end_turn' and content=[ThinkingBlock, TextBlock]. What does `msg.content[0].text` give you?"
+choices = ["The answer text", "An AttributeError: a ThinkingBlock has no .text", "An empty string"]
+answer = 1
+why = "Content is a list of typed blocks and the first one isn't always text. Filter by block.type."
+
+[followup]
+question = "Your ask() computes cost from the model you requested. Name two ways that number can be wrong in production."
+answer = "Prompt caching (cache writes cost more, cache reads much less: usage.cache_creation_input_tokens / cache_read_input_tokens), long-context or batch/priority pricing tiers, server-tool fees (web search), and refusals billed differently. Price tables also go stale: load them from config, and reconcile against the Usage & Cost API."

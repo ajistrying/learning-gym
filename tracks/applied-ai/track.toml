@@ -1,0 +1,8 @@
+title = "Applied AI Engineering"
+blurb = "Build with Claude directly: prompts, structured output, tools, caching, cost, then retrieval and RAG from scratch."
+[[module]]
+title = "Claude API fundamentals"
+exercises = ["01","02","03","04","05","06","07","08"]
+[[module]]
+title = "Retrieval & RAG"
+exercises = ["09","10","11","12","13","14","15","16"]

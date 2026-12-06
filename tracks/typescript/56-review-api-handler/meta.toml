@@ -1,0 +1,32 @@
+title = "Code review: an AI-generated orders API"
+minutes = 30
+concepts = ["code review", "severity triage", "trust boundaries", "API error handling", "async correctness"]
+hints = [
+  "Start where data enters: `req.body` and `req.query`. Then follow every promise and every `catch`, then count the database calls in `listOrders`.",
+  "Look for: input used without validation, a query built by string interpolation, a promise nobody awaits, errors echoed to the client, status codes that lie, a query inside a loop, data written to logs, `any`, and dead code.",
+  "Blockers are around lines 30, 45 and 73. Then 49/83 (error body), 47/59 (status), 78 (loop), 31 (log), 88 (`any`), 98 (dead code).",
+]
+
+[[resources]]
+title = "Google eng-practices: How to do a code review"
+url = "https://google.github.io/eng-practices/review/reviewer/looking-for.html"
+note = "What to look for, in what order; the companion page on writing comments is linked from it."
+
+[[resources]]
+title = "OWASP: SQL Injection Prevention Cheat Sheet"
+url = "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"
+note = "Option 3 (allow-list input validation) is the fix for a dynamic ORDER BY column."
+
+[[resources]]
+title = "OWASP: Error Handling Cheat Sheet"
+url = "https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html"
+
+[predict]
+question = "An endpoint returns `res.status(200).json(...)` before `db.insert(row)` (not awaited) settles, and the insert fails. What does the client see?"
+choices = ["A 500, because the catch block runs", "A 200 with the new id, for an order that doesn't exist", "The request hangs until the insert settles"]
+answer = 1
+why = "The handler doesn't wait, so the response is already sent. The rejection happens later, outside the try, as an unhandled rejection (which by default crashes Node)."
+
+[followup]
+question = "What were all the planted issues?"
+answer = "Blockers: unvalidated `any` body (line 30), insert not awaited (45), SQL injection via `sort`/`page` (73). Major: stack/message leaked to clients (49, 83), wrong status codes: 200 for create and for not-found (47, 59), N+1 customer lookups (78). Minor: request body logged (31), `any` in toDto/Req/raw (88). Nit: commented-out code (98). Most of these are typical of AI-generated handlers: they compile, the happy path works, and the risk lives at the edges."

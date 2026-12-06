@@ -1,0 +1,32 @@
+title = "CASE, pivots, string and date functions"
+minutes = 25
+concepts = ["CASE WHEN", "conditional aggregation (pivot)", "lower / trim / substr / instr", "date() / strftime() / julianday()", "normalizing before grouping"]
+hints = [
+  "Normalize before you group: `lower(trim(priority))` turns 'High', ' high' and 'high' into one value; COALESCE the NULL into 'unset'. In SQLite you may GROUP BY and ORDER BY the output alias.",
+  "A pivot is one aggregate per output column: `SUM(CASE WHEN <normalized priority> = 'high' THEN 1 ELSE 0 END) AS n_high`, grouped by customer_id. Dates are TEXT: `strftime('%Y-%m', created_at)` gives the month, `julianday(a) - julianday(b)` gives a difference in days (a float).",
+  "Aging: days_overdue is `CAST(julianday('2025-07-01') - julianday(due_at) AS INTEGER)`; the bucket is a searched CASE whose WHEN branches are tested top to bottom (<= 0, <= 30, <= 60, else). Domain: `substr(email, instr(email, '@') + 1)`, then lower/trim. Hours: multiply a julianday difference by 24 and ROUND(..., 1); a NULL closed_at makes it NULL by itself.",
+]
+
+[[resources]]
+title = "SQLite: date and time functions"
+url = "https://www.sqlite.org/lang_datefunc.html"
+note = "date(), datetime(), julianday(), strftime() format codes and modifiers like '+1 month'."
+
+[[resources]]
+title = "SQLite: core functions"
+url = "https://www.sqlite.org/lang_corefunc.html"
+note = "lower, trim, substr, instr, replace, coalesce, iif, round."
+
+[[resources]]
+title = "PostgreSQL: conditional expressions (CASE, COALESCE, NULLIF)"
+url = "https://www.postgresql.org/docs/current/functions-conditional.html"
+
+[predict]
+question = "What does `SELECT CASE WHEN x > 10 THEN 'big' WHEN x > 50 THEN 'huge' ELSE 'small' END` return for x = 80, and for x = NULL?"
+choices = ["'huge' and NULL", "'big' and 'small'", "'big' and NULL", "'huge' and 'small'"]
+answer = 1
+why = "WHEN branches are tried in order and the first TRUE wins, so 80 stops at 'big'. For NULL every comparison is UNKNOWN, no branch is TRUE, so ELSE ('small') applies; without an ELSE the result would be NULL."
+
+[followup]
+question = "Postgres has `COUNT(*) FILTER (WHERE priority = 'high')`. Why is SUM(CASE WHEN ... THEN 1 ELSE 0 END) still worth knowing, and how does it differ from COUNT(CASE WHEN ... THEN 1 END)?"
+answer = "SUM(CASE ...) works in every database (SQLite only added FILTER in 3.30, MySQL has none), so it is the portable pivot. COUNT(CASE WHEN cond THEN 1 END) counts the non-NULL results, i.e. rows where cond is TRUE, so it is equivalent. The trap is SUM(CASE WHEN cond THEN 1 END) without ELSE 0: when no row matches it returns NULL instead of 0."

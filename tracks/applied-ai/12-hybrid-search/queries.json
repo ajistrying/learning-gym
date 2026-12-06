@@ -1,0 +1,162 @@
+[
+ {
+  "query": "how long does a refund take to reach the customer",
+  "relevant": {
+   "refund-a-payment": 2
+  }
+ },
+ {
+  "query": "E1042",
+  "relevant": {
+   "api-error-codes": 2,
+   "multi-currency": 1
+  }
+ },
+ {
+  "query": "what does Idempotency-Key do",
+  "relevant": {
+   "api-idempotency": 2,
+   "api-error-codes": 1
+  }
+ },
+ {
+  "query": "customer overpaid an invoice by check",
+  "relevant": {
+   "record-manual-payment": 2,
+   "credit-notes": 1
+  }
+ },
+ {
+  "query": "get money back after cancelling my Ledgerly plan",
+  "relevant": {
+   "cancel-subscription": 2,
+   "change-plan": 1
+  }
+ },
+ {
+  "query": "is my webhook request really from Ledgerly",
+  "relevant": {
+   "webhook-signatures": 2,
+   "webhooks-setup": 1
+  }
+ },
+ {
+  "query": "too many requests error from the API",
+  "relevant": {
+   "api-rate-limits": 2,
+   "api-error-codes": 1
+  }
+ },
+ {
+  "query": "lost phone cannot log in authenticator",
+  "relevant": {
+   "two-factor-authentication": 2,
+   "reset-password": 1
+  }
+ },
+ {
+  "query": "fix a mistake on an invoice that was already paid",
+  "relevant": {
+   "credit-notes": 2,
+   "edit-sent-invoice": 2,
+   "void-invoice": 1
+  }
+ },
+ {
+  "query": "bank pulled back a card payment",
+  "relevant": {
+   "disputes-chargebacks": 2,
+   "refund-a-payment": 1
+  }
+ },
+ {
+  "query": "when does money from card payments arrive in my bank account",
+  "relevant": {
+   "payouts-schedule": 2,
+   "processing-fees": 1
+  }
+ },
+ {
+  "query": "charge customers automatically every month",
+  "relevant": {
+   "recurring-invoices": 2,
+   "failed-card-payment": 1
+  }
+ },
+ {
+  "query": "invoice numbers start over each fiscal year",
+  "relevant": {
+   "invoice-numbering": 2
+  }
+ },
+ {
+  "query": "EU VAT for business customers",
+  "relevant": {
+   "sales-tax-setup": 2
+  }
+ },
+ {
+  "query": "who can send invoices on my team",
+  "relevant": {
+   "team-roles-permissions": 2
+  }
+ },
+ {
+  "query": "sync payments to my accounting software",
+  "relevant": {
+   "quickbooks-integration": 2,
+   "xero-integration": 2,
+   "export-data": 1
+  }
+ },
+ {
+  "query": "card declined insufficient funds",
+  "relevant": {
+   "failed-card-payment": 2
+  }
+ },
+ {
+  "query": "list all invoices page by page",
+  "relevant": {
+   "api-pagination": 2
+  }
+ },
+ {
+  "query": "refunded charges",
+  "relevant": {
+   "refund-a-payment": 2,
+   "credit-notes": 1
+  }
+ },
+ {
+  "query": "contesting chargebacks",
+  "relevant": {
+   "disputes-chargebacks": 2
+  }
+ },
+ {
+  "query": "cancelled subscriptions",
+  "relevant": {
+   "cancel-subscription": 2,
+   "change-plan": 1
+  }
+ },
+ {
+  "query": "overpayment",
+  "relevant": {
+   "record-manual-payment": 2
+  }
+ },
+ {
+  "query": "translated invoices",
+  "relevant": {
+   "invoice-pdf-language": 2
+  }
+ },
+ {
+  "query": "rotate leaked api keys",
+  "relevant": {
+   "api-authentication": 2
+  }
+ }
+]

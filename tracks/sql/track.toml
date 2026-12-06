@@ -1,0 +1,11 @@
+title = "SQL"
+blurb = "Query real-looking customer data: joins, aggregates, window functions, CTEs, and reading query plans (SQLite)."
+[[module]]
+title = "SQL foundations"
+exercises = ["01","02","03","04","05","06","07"]
+[[module]]
+title = "Analytics SQL"
+exercises = ["08","09","10","11","12"]
+[[module]]
+title = "Performance & modeling"
+exercises = ["13","14"]

@@ -1,0 +1,33 @@
+title = "Conversations and context limits"
+minutes = 30
+concepts = ["stateless API, client-held history", "count_tokens", "trimming policy", "transactional turns"]
+hints = [
+  "The API remembers nothing: every `send` appends the user turn to `self.messages` and passes the whole list as `messages`. Keep assistant turns as plain text (`{\"role\": \"assistant\", \"content\": reply}`). Add `system` only when it is not None.",
+  "`count_tokens()` is `self.client.messages.count_tokens(model=..., messages=self.messages, system=...)` -> `.input_tokens` (same kwargs as the real call minus `max_tokens`). `trim()` loops: while over budget, `del self.messages[:2]` (one user+assistant pair), but if only one message is left, raise ContextTooLong.",
+  "Make `send` transactional: append the user turn, then inside `try:` trim, call, and check `stop_reason == \"end_turn\"`; in `except Exception:` pop the user turn and re-raise. Only after success append the assistant turn and return the text.",
+]
+
+[[resources]]
+title = "Claude docs: Token counting"
+url = "https://platform.claude.com/docs/en/build-with-claude/token-counting"
+note = "The count_tokens endpoint: free, rate-limited, model-specific."
+
+[[resources]]
+title = "Claude docs: Context windows"
+url = "https://platform.claude.com/docs/en/build-with-claude/context-windows"
+note = "How input, output and thinking share the window."
+
+[[resources]]
+title = "Anthropic engineering: Effective context engineering for AI agents"
+url = "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+note = "Why less, better-chosen context beats more; compaction and memory strategies."
+
+[predict]
+question = "Your conversation history is [user, assistant, user, assistant, user]. You trim by deleting just the oldest message. What breaks?"
+choices = ["Nothing", "History now starts with an assistant turn and the pairing is off; drop whole user+assistant pairs", "Token counting stops working"]
+answer = 1
+why = "Messages must start with a user turn, and dropping half a pair leaves an answer without its question. Trim in pairs (or at turn boundaries when tools are involved)."
+
+[followup]
+question = "Dropping old turns loses facts the user said early (their name, constraints). What would you do instead in a real product?"
+answer = "Summarize old turns into a running summary (client-side, or the API's server-side compaction), pin critical facts in the system prompt or a memory store, retrieve old turns on demand, and keep the recent tail verbatim. Measure with an eval that asks about early facts."

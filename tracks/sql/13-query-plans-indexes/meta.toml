@@ -1,0 +1,38 @@
+title = "Reading query plans: indexes and sargable predicates"
+minutes = 25
+concepts = ["EXPLAIN QUERY PLAN", "SCAN vs SEARCH", "single and composite indexes", "covering indexes", "sargable predicates", "expression indexes", "avoiding sorts with index order"]
+hints = [
+  "Run `EXPLAIN QUERY PLAN <query>` on each one (sqlite3 CLI or Python). `SCAN t` reads the whole table; `SEARCH t USING INDEX ...` seeks into an index; `USE TEMP B-TREE FOR ORDER BY` is an extra sort. Your goal is SEARCH everywhere and no temp B-tree where the tests forbid it.",
+  "An index can only help when the column appears bare on one side of the comparison. strftime('%Y-%m', issued_at) = ... and lower(status) = ... hide the column: rewrite as a half-open range (issued_at >= :month_start AND issued_at < date(:month_start, '+1 month')) and as status = 'open' (the data is already lower case). A composite index serves equality columns first, then the column you ORDER BY.",
+  "Indexes to aim for: events(user_id); invoices(issued_at); invoices(customer_id, status, due_at) so the ORDER BY comes for free; payments(invoice_id, paid_at, amount_cents) so the query never touches the table (COVERING INDEX); and an expression index on users(lower(trim(email))) that matches the WHERE clause exactly.",
+]
+
+[[resources]]
+title = "SQLite: EXPLAIN QUERY PLAN"
+url = "https://www.sqlite.org/eqp.html"
+note = "How to read SCAN / SEARCH / COVERING INDEX / TEMP B-TREE lines."
+
+[[resources]]
+title = "SQLite: The query planner"
+url = "https://www.sqlite.org/queryplanner.html"
+note = "Pictures of how lookups, composite indexes, covering indexes and sorting by index work."
+
+[[resources]]
+title = "Use The Index, Luke: Obfuscated conditions"
+url = "https://use-the-index-luke.com/sql/where-clause/obfuscation"
+note = "Functions on columns, date ranges and other ways to make an index useless."
+
+[[resources]]
+title = "Use The Index, Luke: Concatenated keys"
+url = "https://use-the-index-luke.com/sql/where-clause/the-equals-operator/concatenated-keys"
+note = "Why column order in a composite index matters (leftmost prefix)."
+
+[predict]
+question = "There's an index on invoices(customer_id, status). Which query can NOT use it to seek?"
+choices = ["WHERE customer_id = 6", "WHERE customer_id = 6 AND status = 'open'", "WHERE status = 'open'", "WHERE customer_id = 6 AND status IN ('open', 'void')"]
+answer = 2
+why = "A composite index is sorted by customer_id first, then status within each customer. Without a condition on the leading column there's no contiguous range to seek to (SQLite can sometimes do a 'skip-scan' with ANALYZE stats, but don't count on it). Put equality columns used alone first."
+
+[followup]
+question = "You add five indexes and every read query is fast. What did that cost, and how would you decide which to keep in production?"
+answer = "Every INSERT/UPDATE/DELETE now maintains six B-trees instead of one, so write throughput drops and storage grows; the planner also has more choices to get wrong. Keep indexes that serve real, frequent queries (check the slow-query log or pg_stat_statements / pg_stat_user_indexes for idx_scan = 0), prefer one composite index that serves several queries over several single-column ones, and measure with EXPLAIN ANALYZE (Postgres) on production-sized data, since on tiny tables a full scan is often the right plan."

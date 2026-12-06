@@ -31,3 +31,6 @@ exercises = ["43","44","45","46","47"]
 [[module]]
 title = "Writing tests"
 exercises = ["48","49","50","51","52","53","54","55"]
+[[module]]
+title = "Code review"
+exercises = ["56","57","58","59"]

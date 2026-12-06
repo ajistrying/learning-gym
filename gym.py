@@ -23,11 +23,12 @@ load_dotenv(ROOT / ".env")  # ANTHROPIC_API_KEY for the tutor; real env vars win
 TRACKS = ROOT / "tracks"
 WORKSPACE = ROOT / "workspace"
 DB_PATH = ROOT / ".gym" / "progress.db"
-TRACK_ORDER = ["python", "typescript", "dsa", "langgraph"]
+TRACK_ORDER = ["python", "typescript", "applied-ai", "langgraph", "sql", "dsa"]
 INTERVALS = [1, 3, 7, 21, 60]  # days until the next cold re-solve, per successful solve
-HIDDEN = {"solution.py", "solution.ts", "meta.toml", "__pycache__",
+HIDDEN = {"solution.py", "solution.ts", "solution.sql", "meta.toml", "__pycache__",
           "mutants", "reference", "node_modules"}  # graders read these from the track (GYM_SRC); never in your workspace
-EDITABLE = {"pytest": "exercise.py", "ts": "exercise.ts"}
+EDITABLE = {"pytest": "exercise.py", "ts": "exercise.ts", "sql": "exercise.sql"}  # sql is graded by pytest
+KINDS = {"typescript": "ts", "sql": "sql"}  # every other track is plain pytest
 TSC = ROOT / "node_modules" / ".bin" / "tsc"
 
 app = typer.Typer(no_args_is_help=True, add_completion=False, help=__doc__)
@@ -52,7 +53,7 @@ def exercises(track: str | None = None) -> list[dict]:
                         key=lambda p, order=_module_order(t): (order.get(p.name.split("-")[0], len(order)), p.name)):
             meta = tomllib.loads((d / "meta.toml").read_text())
             out.append({"id": f"{t}/{d.name}", "track": t, "src": d, "meta": meta,
-                        "kind": "ts" if t == "typescript" else "pytest"})
+                        "kind": KINDS.get(t, "pytest")})
     return out
 
 
@@ -191,7 +192,7 @@ def current() -> dict:
 # ---------- commands ----------
 
 @app.command("list")
-def list_(track: str = typer.Argument(None, help="python | typescript | dsa | langgraph")):
+def list_(track: str = typer.Argument(None, help="python | typescript | applied-ai | langgraph | sql | dsa")):
     """List exercises and their status."""
     prog, today = progress(), dt.date.today().isoformat()
     t = Table("id", "title", "status", "next review")
@@ -218,7 +219,7 @@ def status():
 
 
 @app.command("next")
-def next_(track: str = typer.Argument(None, help="python | typescript | dsa | langgraph")):
+def next_(track: str = typer.Argument(None, help="python | typescript | applied-ai | langgraph | sql | dsa")):
     """Start the next thing: a due review first, else the first unsolved exercise."""
     prog, today = progress(), dt.date.today().isoformat()
     exs = exercises(track)
@@ -290,7 +291,7 @@ def check(ex_id: str = typer.Argument(None), quiet: bool = False) -> bool:
 def watch():
     """Re-run the check every time you save."""
     ex = current()
-    stamp = lambda: max(p.stat().st_mtime for p in ws(ex).rglob("*.[pt][ys]"))  # noqa: E731
+    stamp = lambda: max(p.stat().st_mtime for p in ws(ex).rglob("*") if p.suffix in {".py", ".ts", ".sql"})  # noqa: E731
     last = 0.0
     con.print(f"Watching {ws(ex)} (Ctrl-C to stop)")
     while True:
@@ -359,7 +360,7 @@ def validate(track: str = typer.Argument(None)):
 
 
 def validate_code(ex: dict) -> list[str]:
-    ext = "ts" if ex["kind"] == "ts" else "py"
+    ext = {"ts": "ts", "sql": "sql"}.get(ex["kind"], "py")
     sol, test = f"solution.{ext}", ("exercise.test.ts" if ext == "ts" else "test_exercise.py")
     problems = [f"missing {f}" for f in ["lesson.md", f"exercise.{ext}", sol, test] if not (ex["src"] / f).exists()]
     if problems:

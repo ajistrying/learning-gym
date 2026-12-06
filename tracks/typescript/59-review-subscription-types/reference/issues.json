@@ -1,0 +1,108 @@
+[
+  {
+    "area": "a status value that never matches",
+    "min": "blocker",
+    "ranges": [
+      [
+        69,
+        71
+      ],
+      [
+        81,
+        81
+      ]
+    ]
+  },
+  {
+    "area": "a change for the package's existing callers",
+    "min": "blocker",
+    "ranges": [
+      [
+        66,
+        67
+      ]
+    ]
+  },
+  {
+    "area": "the type of the status field",
+    "min": "major",
+    "ranges": [
+      [
+        16,
+        16
+      ]
+    ]
+  },
+  {
+    "area": "what the discount does to its argument",
+    "min": "major",
+    "ranges": [
+      [
+        43,
+        47
+      ]
+    ]
+  },
+  {
+    "area": "what the module exposes about its storage",
+    "min": "major",
+    "ranges": [
+      [
+        22,
+        26
+      ]
+    ]
+  },
+  {
+    "area": "call sites of create / cancel",
+    "min": "minor",
+    "ranges": [
+      [
+        28,
+        28
+      ],
+      [
+        67,
+        67
+      ]
+    ]
+  },
+  {
+    "area": "a function whose name hides what it does",
+    "min": "minor",
+    "ranges": [
+      [
+        79,
+        84
+      ]
+    ]
+  },
+  {
+    "area": "new money logic and its safety net",
+    "min": "minor",
+    "ranges": [
+      [
+        49,
+        56
+      ]
+    ]
+  },
+  {
+    "area": "naming and repeated constants",
+    "min": "nit",
+    "ranges": [
+      [
+        30,
+        30
+      ],
+      [
+        37,
+        37
+      ],
+      [
+        53,
+        54
+      ]
+    ]
+  }
+]

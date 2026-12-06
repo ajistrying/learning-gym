@@ -1,0 +1,75 @@
+{
+  "id": "msg_011Chjo7gCvm4o4Bi8Mpqhy7",
+  "container": null,
+  "content": [
+    {
+      "signature": "CAQSzgsKEAgUGAI4AUIIdGhpbmtpbmcSDJ/CQCI2d3L9HsAXDxoM8x89clQVcInkzl/XIjA/7UBBsceBwZUWjwCPrrGl+6FH5f7gDaI+DCl+xhGwgvLY3EwLsZEXixwQfW+I9xIq6woJsZev1H7OQd/7bvBTCaAahLILcun7Ex+bluoGrulkjs46gHB+E/aCQEwu5e1nqYUy291zyVaQKRs5Wz9zvOPIakmN66ByoDD70jME4kPVhUewoQpckake/wy6rfN7SEDv7A8dGvgWZr4rSIQt8OrTTBZ97ePkH/huRGZw7EQ72PSCq/vlQO1wEW9XF6UBqNReVQZAWMU8NZrxYOjR0Jq5HNO39HLMhVA/+DEb83cdi/kdp6d56ubZHosxm/O9L9UOqJTKggoorDVe2US6zP2thau+T2Aj+EyxMhBQJbdiLp+dfW7XSkVSxJefLVgVXGCzYHdHZfvGLO+BNlDFmyeoLXgnAX2+/yGUvlSuwN76C14saBTjncCPoIuuNJ9qaVV0tHtAMTOV7/qNJqVnlgNT3/SyzN+4mX5rIqoa9af45JTO/mjsmRK/cI/F6d+HLSOozKqJ7DMz2tODRwCJTQajRX8QiQzuws/tt3bjRvC7qjLlTCVPmXH/ol6GUjxM0jU+L9986mwFDu2aMvywALnHlqgU4HPerH2XUlcweWnWKFmU6q1cF0FykY3xQpVevnBoPWmzOvGUl4IEiT3MAr+so2NykIdOHmMoA9TYoAmhPO4bxzkX1B48U3jhulsU525g3mm7CPOjl4OOnr4YGT8X9L1uZGftNbP1hHOt4QtSeCFQ20g9xYnV0wP4jtlV9y3YTIlPBWYrWveGV3YM+LAmZcet9knfLGyG4bQ868ozGQONt8pxddP/ACSSZxBGa5B6FVNkDklzH3SHl/4GZDZ+RdcmfaEj9lp6Wm286ud9n0WWu5K0cOQ/LfMA4eywe8nsIR+ptrRLekF1iYtRTUj6wKKLtCVworodw3IXViMRhCQwsVM7pG7/XLyvpJCkn1MiSSoVS9HCshwZuISnNGWuw1ioIAB8llQFByEWtrD5hZVhT1K70lVNYgpYnnXx3PQ9Rp1Vsn+aUcv9rZgM8Ue/VBpAXJowYsxjv63vmkQj2crJlpCCLJf2wu8CSutcGI96imNc2NeKg4Wqtcn1xHWhafJVFuUmboXtTlTICbYhszaghVb+UUSkFfq+sEQ3wEL+DuyulbiNe5aB4msbE3D2AYmJzQBTzQBxspAd3q1eWFYVBnJ1jkavaCwzkSGEl+veHbvluTJrozz1q/dVhxjbCD2lHAsTnRjxatsYQdzgHI4UsLF+hY1ADr1ptD6tq6xYMf1hQUO3btSVCfOdPnP8HVICJlxzPPgx4VGU3OoCFueqQ1e3K8/YpdFohSaO+8P6KmmKxJXso2m/VZ0cUeDqht+yIznBDUSTRczoQCF6CEQTN5o+xumjLUIXs2g8cvVKDWO3hgWECgSOnMHXc1o8wi5s++s/SLWaijyiz+z5nll87m4mX/YoCWDWtrGXpQM4Vl72m+SZlRrUP25TZ7vzHWcPqcEYUxgCKApYVyYulaCFknTiDyrC/T+60z5G+PktgTSJZhTO+fMNnKjeeHE5FxmH1MfvfjQyB7cWDyy7YCZjhZ3jUYMmq8wMJjrrQ9OX4NSlbJrWk6RTfaumlOp98GMfX7YH79kfkCNm9jbjK10D44Trckg/o5VLSKrZcVAGkQjjZOjLEpX2+IAomMwZJYgbZTHm0LOniLDObNLI8m9RGY/Fr048Bmxuqv9MA4SC3LlbCaRlDELN/ukLOKh172J+NqzIUhE1DfuEaGKxJSuBOZ5Yj6mzwhyosqmUBfzddEfkn4jhiiT2fAiDUSdJw2Emmj1ss0De8mUZ/QMnknelQRtdqFYwPkmrVEQmGBreGpsG5DoYKVRxLghUtCKcp6HQvr6sW+rpiRAAhW9545I5y9DkeTtuDcSMGAE=",
+      "thinking": "",
+      "type": "thinking"
+    },
+    {
+      "citations": null,
+      "text": "Yes, but only on certain plans. If you're on a Business or Enterprise plan and pay annually, you can settle through a wire transfer after receiving an invoice, and you get 30 days to pay it ",
+      "type": "text"
+    },
+    {
+      "citations": [
+        {
+          "cited_text": "Kestrel accepts Visa, Mastercard and American Express on all paid plans. Business and Enterprise customers paying annually can also pay by bank transfer against an invoice, with 30-day payment terms. Kestrel does not accept PayPal or cryptocurrency.",
+          "end_block_index": 1,
+          "search_result_index": 0,
+          "source": "kb-09",
+          "start_block_index": 0,
+          "title": "Payment methods",
+          "type": "search_result_location"
+        }
+      ],
+      "text": "Business and Enterprise customers paying annually can also pay by bank transfer against an invoice, with 30-day payment terms.",
+      "type": "text"
+    },
+    {
+      "citations": null,
+      "text": "\n\nPayPal isn't supported. You can't use it, and cryptocurrency is also excluded ",
+      "type": "text"
+    },
+    {
+      "citations": [
+        {
+          "cited_text": "Kestrel accepts Visa, Mastercard and American Express on all paid plans. Business and Enterprise customers paying annually can also pay by bank transfer against an invoice, with 30-day payment terms. Kestrel does not accept PayPal or cryptocurrency.",
+          "end_block_index": 1,
+          "search_result_index": 0,
+          "source": "kb-09",
+          "start_block_index": 0,
+          "title": "Payment methods",
+          "type": "search_result_location"
+        }
+      ],
+      "text": "Kestrel does not accept PayPal or cryptocurrency.",
+      "type": "text"
+    }
+  ],
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "inference_geo": "global",
+    "input_tokens": 1019,
+    "output_tokens": 517,
+    "output_tokens_details": {
+      "thinking_tokens": 321
+    },
+    "server_tool_use": null,
+    "service_tier": "standard",
+    "speed": "standard"
+  }
+}

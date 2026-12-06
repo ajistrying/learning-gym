@@ -1,0 +1,43 @@
+title = "Dense retrieval: embeddings, brute force, and LSH"
+minutes = 40
+concepts = ["embeddings", "cosine similarity", "vector normalization", "exact (flat) k-NN", "approximate nearest neighbours", "random-projection LSH", "recall@k"]
+hints = [
+  "Normalize once at insert time and once per query; then cosine is just the dot product. FlatIndex.search scores every stored vector and sorts by (-score, id). recall_at_k is |set(approx) & set(exact)| / len(exact), with 1.0 when exact is empty.",
+  "LSH setup: with random.Random(seed), draw n_tables x n_bits hyperplanes, each a list of dim gaussians. A vector's key in table t is the n_bits sign bits of dot(plane, v) packed into an int (key = key << 1 | (dot >= 0)). Each table is a dict key -> list of positions.",
+  "LSHIndex.search: compute the query's key in every table, union the positions found in those buckets (a set), store its size in last_candidates, then score only those candidates with the exact dot product and rank them like FlatIndex. More tables raise recall; more bits shrink buckets.",
+]
+
+[[resources]]
+title = "Claude Docs: Embeddings"
+url = "https://platform.claude.com/docs/en/build-with-claude/embeddings"
+note = "Anthropic's guide: it points to Voyage AI models, the input_type query/document distinction, and dimensions."
+
+[[resources]]
+title = "Voyage AI: Text embedding models"
+url = "https://docs.voyageai.com/docs/embeddings"
+note = "Model list, context lengths, output_dimension (Matryoshka) and quantized output types."
+
+[[resources]]
+title = "Pinecone: Random projection for LSH"
+url = "https://www.pinecone.io/learn/series/faiss/locality-sensitive-hashing-random-projection/"
+note = "The hyperplane trick you implement here, with pictures."
+
+[[resources]]
+title = "Pinecone: Choosing a vector index (Flat, LSH, HNSW, IVF)"
+url = "https://www.pinecone.io/learn/series/faiss/vector-indexes/"
+note = "How the ANN families trade recall, speed and memory."
+
+[predict]
+question = "You store unnormalized embeddings and rank by raw dot product. One chunk is a very long, rambling document whose vector has a large norm. What happens?"
+choices = [
+  "Nothing: dot product and cosine always give the same ranking",
+  "The long chunk tends to rank high for many unrelated queries, because dot product grows with vector length",
+  "The long chunk can never be retrieved",
+  "The index raises an error for vectors with norm > 1",
+]
+answer = 1
+why = "Dot product = |a||b|cos. Without normalization a big-norm vector wins on magnitude, not direction. Normalize (most embedding APIs already return unit vectors) so dot product equals cosine."
+
+[followup]
+question = "Your LSH index has 95% recall@10 in tests but users complain that a few obviously relevant results are missing. What is happening, and how would you tune or replace it?"
+answer = "ANN trades recall for speed: 5% of true neighbours are missed, and those misses concentrate on queries near bucket boundaries or in sparse regions. Measure recall@k against brute force on real queries; raise n_tables or use multi-probe (also check buckets one bit-flip away); lower n_bits; or over-fetch (retrieve 50, rerank exactly). In production most teams use HNSW (graph-based, ~99% recall at low latency) or IVF with enough probes, via pgvector, FAISS, or a vector database; under ~100k vectors brute force is often simply fast enough."

@@ -23,8 +23,8 @@ PROMPTS = {
 
 def _context(ex: dict, ws: Path) -> tuple[str, str]:
     lesson = (ex["src"] / "lesson.md").read_text()
-    code = "\n\n".join(f"// {p.name}\n{p.read_text()}" for p in sorted(ws.glob("*.[pt][ys]"))
-                       if not (p.name.startswith("test_") or p.name.endswith(".test.ts")))
+    code = "\n\n".join(f"// {p.name}\n{p.read_text()}" for p in sorted(ws.glob("*")) if p.suffix in {".py", ".ts", ".sql"}
+                       and not (p.name.startswith("test_") or p.name.endswith(".test.ts")))
     return lesson, code
 
 
@@ -98,7 +98,7 @@ def chat(ex: dict, ws: Path, messages: list[dict], test_output: str):
     """Stream a mentor reply (text chunks) for a multi-turn conversation about one exercise."""
     import anthropic
     lesson, code = _context(ex, ws)
-    sol = next((p for p in (ex["src"] / "solution.py", ex["src"] / "solution.ts") if p.exists()), None)
+    sol = next((p for p in (ex["src"] / f"solution.{e}" for e in ("py", "ts", "sql")) if p.exists()), None)
     m = ex["meta"]
     stable = (f"# Exercise: {m['title']} ({ex['id']})\n\n## Lesson\n{lesson}\n\n"
               f"## Written hints the learner can reveal\n" + "\n".join(f"- {h}" for h in m.get("hints", [])) +

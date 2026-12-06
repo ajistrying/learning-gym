@@ -1,0 +1,61 @@
+{
+ "config": {
+  "name": "b",
+  "k": 1,
+  "max_tokens": 40,
+  "retriever": "bm25",
+  "model": "claude-haiku-5-5"
+ },
+ "runs": [
+  {
+   "case_id": "refund-monthly",
+   "retrieved_ids": [
+    "kb-11"
+   ],
+   "answer": "No, monthly plans are not refundable [kb-11]. Annual plans can be refunded in full within 14 days of purchase",
+   "stop_reason": "max_tokens",
+   "input_tokens": 298,
+   "output_tokens": 40
+  },
+  {
+   "case_id": "offline-mobile",
+   "retrieved_ids": [
+    "kb-38"
+   ],
+   "answer": "I don't know based on the provided documents.",
+   "stop_reason": "end_turn",
+   "input_tokens": 285,
+   "output_tokens": 14
+  },
+  {
+   "case_id": "admin-invoices",
+   "retrieved_ids": [
+    "kb-08"
+   ],
+   "answer": "No, an Admin cannot download invoices, because only Owners can download invoices [kb-08]. Invoices are emailed to",
+   "stop_reason": "max_tokens",
+   "input_tokens": 288,
+   "output_tokens": 40
+  },
+  {
+   "case_id": "failed-payment",
+   "retrieved_ids": [
+    "kb-10"
+   ],
+   "answer": "If a card payment fails, Kestrel retries it 3 times over 9 days and emails the billing contact after each attempt [k",
+   "stop_reason": "max_tokens",
+   "input_tokens": 288,
+   "output_tokens": 40
+  },
+  {
+   "case_id": "nonprofit-discount",
+   "retrieved_ids": [
+    "kb-18"
+   ],
+   "answer": "I don't know based on the provided documents.",
+   "stop_reason": "end_turn",
+   "input_tokens": 278,
+   "output_tokens": 14
+  }
+ ]
+}

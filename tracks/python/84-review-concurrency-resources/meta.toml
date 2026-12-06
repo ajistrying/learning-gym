@@ -1,0 +1,33 @@
+title = "Code review: concurrency and resources"
+minutes = 30
+concepts = ["code review", "threads and shared state", "race conditions", "resource management", "retries and backoff"]
+hints = [
+  "Make two lists: every attribute of Dispatcher that worker threads touch, and every resource that is opened or grows. Then reread the PR description's two promises (no duplicates, don't hammer a failing endpoint) and find the code that is supposed to keep each.",
+  "Look for: a check and a write with a slow call between them; `+=` on shared state outside the lock; a retry loop with no delay that also retries errors that will never succeed; `open()` without `with`; a queue with no maxsize; a dict that only ever grows; a whole file read into memory.",
+  "Lines to stare at: `if delivery.event_id in self._delivered` and where `_delivered` is written, `self._stats[...] += 1`, the `for attempt in range(10)` loop, `f = open(AUDIT_LOG, \"a\")`, `queue.Queue()`, `open(path).readlines()`, and the `_delivered` dict's lifetime.",
+]
+
+[[resources]]
+title = "AWS Builders' Library: Timeouts, retries, and backoff with jitter"
+url = "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
+note = "Why naive retries amplify outages, and what backoff with jitter does about it."
+
+[[resources]]
+title = "Python docs: threading (Lock objects)"
+url = "https://docs.python.org/3/library/threading.html#lock-objects"
+note = "Using a lock as a context manager; the GIL doesn't make your read-modify-write atomic."
+
+[[resources]]
+title = "Python docs: queue"
+url = "https://docs.python.org/3/library/queue.html"
+note = "maxsize, and how put() blocks (or raises with a timeout) when the queue is full."
+
+[predict]
+question = "16 threads each run `d['n'] += 1` 100,000 times on a shared dict with no lock (CPython with the GIL). Is d['n'] guaranteed to end at 1,600,000?"
+choices = ["Yes, the GIL makes it atomic", "Yes, dict operations are thread-safe", "No: += is a read, an add and a write, and a thread switch between them loses an update", "No, it raises RuntimeError"]
+answer = 2
+why = "Single dict get/set operations are atomic under the GIL, but `+=` is three steps (load, add, store), and the interpreter can switch threads between them. Whether you see lost updates depends on timing and version, which is exactly why it passes a short load test."
+
+[followup]
+question = "What were all 7 planted issues?"
+answer = "Blockers: check-then-act race on `_delivered` with the POST in between, so concurrent copies of one event are both sent (71-76); retry loop with no backoff that also retries 4xx, 16 workers at once (83-91). Majors: `_stats` incremented outside the lock (77, 80); `open(AUDIT_LOG)` never closed, shared by 16 threads (93-95); unbounded queue with no backpressure on submit (34, 46-47). Minors: replay_file reads the whole dump into memory and leaks the handle (49-54); `_delivered` grows forever (35). Done right: stats() takes the lock; stop() queues one sentinel per worker after the pending work."

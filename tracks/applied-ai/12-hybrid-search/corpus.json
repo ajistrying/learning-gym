@@ -1,0 +1,345 @@
+[
+ {
+  "id": "create-first-invoice",
+  "title": "Create your first invoice",
+  "category": "invoices",
+  "updated": "2026-03-02",
+  "body": "# Create your first invoice\n\nAn invoice is a request for payment that you send to a customer. In Ledgerly every invoice belongs to exactly one customer and one currency.\n\n## Before you start\n\nAdd the customer first under **Customers > New customer**. You need at least a name and a billing email. Tax IDs and addresses are optional but appear on the PDF if you add them.\n\n## Steps\n\n1. Open **Invoices** and click **New invoice**.\n2. Pick the customer. The currency defaults to the customer's currency.\n3. Add line items: a description, a quantity and a unit price.\n4. Set the due date. The default is 30 days after the issue date (net 30).\n5. Click **Save draft** to keep editing later, or **Send** to email it right away.\n\nDrafts are not numbered. Ledgerly assigns the invoice number when you send or finalize the invoice, so numbers never have gaps.\n"
+ },
+ {
+  "id": "invoice-numbering",
+  "title": "Invoice numbers and prefixes",
+  "category": "invoices",
+  "updated": "2026-01-18",
+  "body": "# Invoice numbers and prefixes\n\nInvoice numbers are sequential per workspace and are assigned when an invoice is finalized, never while it is a draft.\n\n## Custom prefixes\n\nGo to **Settings > Invoices > Numbering** to set a prefix such as `INV-2026-`. The counter continues from the last number; changing the prefix does not reset it.\n\n## Restarting the sequence\n\nSome countries require numbering to restart every fiscal year. Turn on **Reset yearly** and choose the month your fiscal year starts. Ledgerly then starts again at 1 with the new year in the prefix.\n\n## Why can't I edit a number?\n\nOnce a number is assigned it is part of your audit trail. To correct an invoice, void it and issue a new one, or issue a credit note.\n"
+ },
+ {
+  "id": "edit-sent-invoice",
+  "title": "Edit an invoice after sending it",
+  "category": "invoices",
+  "updated": "2026-02-11",
+  "body": "# Edit an invoice after sending it\n\nYou can edit a sent invoice as long as it has no payments recorded against it.\n\n## What you can change\n\nLine items, due date, notes and the customer's billing address can all be changed. The invoice number and the currency cannot.\n\nWhen you save, Ledgerly keeps the previous version in the invoice history and asks whether to email the updated PDF to the customer.\n\n## Invoices with payments\n\nIf any payment has been recorded, the invoice is locked. Issue a credit note for the difference instead, or refund the payment first and then edit.\n"
+ },
+ {
+  "id": "void-invoice",
+  "title": "Void or delete an invoice",
+  "category": "invoices",
+  "updated": "2026-02-11",
+  "body": "# Void or delete an invoice\n\n**Drafts** can be deleted. They were never numbered, so nothing is lost.\n\n**Sent invoices** cannot be deleted, only voided. Voiding keeps the number in your records, marks the invoice as void, and removes it from the customer's balance and from your receivables reports.\n\n## How to void\n\nOpen the invoice, click the **More** menu and choose **Void invoice**. You must enter a reason; it is stored in the audit log.\n\nA voided invoice cannot be reopened. If you voided by mistake, duplicate it and send the copy, which gets a new number.\n"
+ },
+ {
+  "id": "credit-notes",
+  "title": "Credit notes",
+  "category": "invoices",
+  "updated": "2026-04-05",
+  "body": "# Credit notes\n\nA credit note reduces what a customer owes without editing the original invoice. Use it for returns, discounts agreed after the fact, or billing mistakes on invoices that already have payments.\n\n## Issue a credit note\n\nOpen the invoice and choose **More > Issue credit note**. Select the lines and quantities to credit, or enter a custom amount. The credit note gets its own number from a separate `CN-` sequence.\n\n## Applying the credit\n\nA credit note can be applied to the same invoice, kept as customer credit for future invoices, or paid out as a refund to the customer's original payment method.\n"
+ },
+ {
+  "id": "recurring-invoices",
+  "title": "Recurring invoices",
+  "category": "invoices",
+  "updated": "2026-05-20",
+  "body": "# Recurring invoices\n\nRecurring invoices are generated automatically on a schedule, for example every month on the 1st. They are useful for retainers and fixed subscriptions you bill yourself.\n\n## Set up a schedule\n\nCreate an invoice as usual, then choose **Make recurring** instead of **Send**. Pick the frequency (weekly, monthly, quarterly, yearly), the start date and an optional end date or number of occurrences.\n\n## Auto-send and auto-charge\n\nWith **auto-send** on, each generated invoice is emailed immediately. With **auto-charge** on, Ledgerly also charges the customer's saved card on the issue date. Without auto-charge, generated invoices wait for the customer to pay.\n\n## Editing a schedule\n\nChanges to the template apply to future invoices only. Invoices already generated keep their original lines.\n"
+ },
+ {
+  "id": "invoice-templates",
+  "title": "Customize invoice templates and branding",
+  "category": "invoices",
+  "updated": "2026-01-30",
+  "body": "# Customize invoice templates and branding\n\nUnder **Settings > Branding** you can upload a logo, choose an accent color and pick one of three PDF layouts: Classic, Compact and Modern.\n\n## Custom fields\n\nAdd up to five custom fields, such as a purchase order number or project code. Fields can be shown on the PDF, on the customer portal, or both.\n\n## Footer and payment instructions\n\nThe footer is free text that appears on every invoice. Many customers use it for bank transfer instructions or legal text like a registered company number.\n\nLogos must be PNG or SVG, at most 1 MB. Large images are scaled down automatically.\n"
+ },
+ {
+  "id": "invoice-pdf-language",
+  "title": "Invoice language and localization",
+  "category": "invoices",
+  "updated": "2026-03-14",
+  "body": "# Invoice language and localization\n\nInvoices can be generated in 14 languages. The language is set per customer under **Customers > Edit > Language** and controls the PDF, the email, and the customer portal.\n\n## Dates and numbers\n\nDate and number formats follow the language: German invoices use `31.12.2026` and a comma as the decimal separator, US English uses `12/31/2026`.\n\n## Translating line items\n\nLedgerly does not translate your line item descriptions. If you sell in several languages, create products with a description per language and Ledgerly will pick the one that matches the customer.\n"
+ },
+ {
+  "id": "late-payment-reminders",
+  "title": "Automatic payment reminders",
+  "category": "invoices",
+  "updated": "2026-06-02",
+  "body": "# Automatic payment reminders\n\nReminders are emails sent to customers about unpaid invoices. Turn them on under **Settings > Reminders**.\n\n## Default schedule\n\nBy default Ledgerly sends a friendly reminder 3 days before the due date, a reminder on the due date, and overdue notices 7 and 14 days after it.\n\n## Customizing\n\nYou can add up to six reminder steps and edit the subject and body of each one. Use placeholders such as `{{invoice_number}}`, `{{amount_due}}` and `{{pay_link}}`.\n\n## Pausing reminders\n\nPause reminders for a single customer from their profile, for example while a dispute is being resolved. Paused customers still receive invoices.\n"
+ },
+ {
+  "id": "late-fees",
+  "title": "Late fees and interest",
+  "category": "invoices",
+  "updated": "2026-06-02",
+  "body": "# Late fees and interest\n\nLedgerly can add a late fee to overdue invoices automatically. Configure it under **Settings > Reminders > Late fees**.\n\n## Fee types\n\n- **Flat fee:** a fixed amount added once, for example 25 USD.\n- **Percentage:** a percentage of the outstanding balance, added once or every 30 days.\n\nThe fee is added as a separate line on the invoice and the customer is notified by email.\n\n## Legal limits\n\nMany jurisdictions cap late fees or require them to be stated in your contract. Ledgerly does not check local law; make sure your terms allow the fee before turning it on.\n"
+ },
+ {
+  "id": "partial-payments",
+  "title": "Partial payments and deposits",
+  "category": "payments",
+  "updated": "2026-02-25",
+  "body": "# Partial payments and deposits\n\nCustomers can pay part of an invoice. The invoice then shows as **Partially paid** with the remaining balance.\n\n## Allowing partial payments online\n\nBy default the online payment page asks for the full amount. Turn on **Allow partial payments** on the invoice to let the customer choose an amount. You can set a minimum, for example 20 percent.\n\n## Deposits\n\nTo request a deposit up front, add a deposit percentage when creating the invoice. The customer pays the deposit first and the rest by the due date. Each payment gets its own receipt.\n"
+ },
+ {
+  "id": "accepted-payment-methods",
+  "title": "Accepted payment methods",
+  "category": "payments",
+  "updated": "2026-04-28",
+  "body": "# Accepted payment methods\n\nWith Ledgerly Payments turned on, customers can pay invoices online by:\n\n- credit and debit card (Visa, Mastercard, American Express)\n- ACH bank debit (US accounts only)\n- SEPA Direct Debit (euro accounts in the SEPA zone)\n- Apple Pay and Google Pay on supported devices\n\n## Choosing methods per invoice\n\nEvery method is on by default. Untick methods on an invoice to hide them, for example to avoid card fees on large invoices and steer customers toward bank debit.\n\n## Offline payments\n\nCash, checks and wire transfers are not processed by Ledgerly, but you can record them manually so the invoice shows as paid.\n"
+ },
+ {
+  "id": "record-manual-payment",
+  "title": "Record a payment received outside Ledgerly",
+  "category": "payments",
+  "updated": "2026-01-09",
+  "body": "# Record a payment received outside Ledgerly\n\nWhen a customer pays by check, cash or bank wire, record the payment so your balances stay correct.\n\n## Steps\n\nOpen the invoice and click **Record payment**. Enter the amount, the date the money arrived, and the method. Add a reference such as the check number.\n\nRecording a payment does not move money. It only updates the invoice status and your reports.\n\n## Overpayments\n\nIf the amount is more than the balance, the extra is stored as customer credit and applied to their next invoice automatically.\n"
+ },
+ {
+  "id": "processing-fees",
+  "title": "Payment processing fees",
+  "category": "payments",
+  "updated": "2026-05-11",
+  "body": "# Payment processing fees\n\nLedgerly Payments charges a fee on each successful online payment. The fee is deducted before the payout reaches your bank.\n\n## Standard pricing\n\n- Cards: 2.9% + 0.30 USD per transaction\n- International cards: an extra 1.5%\n- ACH bank debit: 0.8%, capped at 5 USD\n- SEPA Direct Debit: 0.35 EUR per transaction\n\nThere is no monthly fee for Ledgerly Payments itself; your plan is billed separately.\n\n## Passing fees to customers\n\nIn some regions you can add a card surcharge so the customer covers the fee. Surcharges are not allowed everywhere; Ledgerly hides the option in countries where they are prohibited.\n"
+ },
+ {
+  "id": "payouts-schedule",
+  "title": "When will I get paid? Payout schedule",
+  "category": "payments",
+  "updated": "2026-05-11",
+  "body": "# When will I get paid? Payout schedule\n\nMoney from online payments is collected into your Ledgerly balance and paid out to your bank account automatically.\n\n## Timing\n\nCard payments are paid out 2 business days after the payment. ACH and SEPA debits take 4 to 5 business days because the bank can still reverse them.\n\n## First payout\n\nYour first payout is held for 7 days while we verify your account. After that the regular schedule applies.\n\n## Payout didn't arrive?\n\nCheck **Payments > Payouts** for the status. A payout marked **Failed** usually means the bank details are wrong; update them under **Settings > Bank account** and the payout is retried the next business day.\n"
+ },
+ {
+  "id": "refund-a-payment",
+  "title": "Refund a customer payment",
+  "category": "payments",
+  "updated": "2026-03-27",
+  "body": "# Refund a customer payment\n\nYou can refund an online payment fully or partially within 180 days.\n\n## Steps\n\nOpen the payment from the invoice or from **Payments**, click **Refund**, and enter the amount. Choose a reason; customers see it on the refund receipt.\n\n## How long does it take?\n\nCard refunds appear on the customer's statement in 5 to 10 business days. Bank debit refunds take up to 7 business days.\n\n## Fees on refunds\n\nThe original processing fee is not returned when you refund. The refunded amount is deducted from your next payout, or charged to your bank account if your balance is too low.\n\nRefunding a payment reopens the invoice balance. Void the invoice or issue a credit note if the customer should no longer owe anything.\n"
+ },
+ {
+  "id": "disputes-chargebacks",
+  "title": "Disputes and chargebacks",
+  "category": "payments",
+  "updated": "2026-04-15",
+  "body": "# Disputes and chargebacks\n\nA dispute (or chargeback) happens when a cardholder asks their bank to reverse a payment. The bank pulls the money back immediately and charges a 15 USD dispute fee.\n\n## Responding\n\nYou have 7 days to respond under **Payments > Disputes**. Upload evidence: the signed contract, the invoice, delivery confirmation, and any emails where the customer acknowledged the work.\n\n## Outcomes\n\nThe bank decides, usually within 60 to 75 days. If you win, the amount and the fee are returned. If you lose, the reversal is final.\n\n## Reducing disputes\n\nUse a recognizable statement descriptor (**Settings > Payments > Descriptor**) so customers recognize the charge on their card statement.\n"
+ },
+ {
+  "id": "failed-card-payment",
+  "title": "Why did a card payment fail?",
+  "category": "payments",
+  "updated": "2026-06-19",
+  "body": "# Why did a card payment fail?\n\nA failed payment shows a decline code on the payment details page.\n\n## Common decline codes\n\n- `insufficient_funds`: the card has no available balance. Ask the customer to try another card.\n- `expired_card`: the card's expiry date has passed.\n- `do_not_honor`: the bank declined without a reason. The customer should call their bank.\n- `authentication_required`: the bank wants 3D Secure; the customer must complete the check in the payment page.\n\n## Automatic retries\n\nFor auto-charged recurring invoices, Ledgerly retries a failed charge 3 times over 7 days (smart retries). The customer gets an email with a link to update their card after the first failure.\n"
+ },
+ {
+  "id": "multi-currency",
+  "title": "Invoice in multiple currencies",
+  "category": "payments",
+  "updated": "2026-03-08",
+  "body": "# Invoice in multiple currencies\n\nYou can invoice customers in more than 40 currencies. Each customer has a default currency, and each invoice is in exactly one currency.\n\n## Getting paid in another currency\n\nOnline payments are converted to your payout currency at the daily rate plus a 1% conversion fee. To avoid conversion, add a bank account in that currency under **Settings > Bank account**.\n\n## Reports\n\nReports show amounts in your base currency using the exchange rate on the invoice date. The original currency and amount stay on the invoice.\n"
+ },
+ {
+  "id": "sales-tax-setup",
+  "title": "Set up sales tax and VAT",
+  "category": "payments",
+  "updated": "2026-02-03",
+  "body": "# Set up sales tax and VAT\n\nGo to **Settings > Taxes** to create tax rates, for example `VAT 20%` or `CA sales tax 7.25%`.\n\n## Applying taxes\n\nTaxes are applied per line item. Set a default tax rate on a product so it is added automatically when you use that product on an invoice.\n\n## Tax-inclusive prices\n\nTurn on **Prices include tax** if your prices already contain tax (common for VAT in the EU and UK). Ledgerly then calculates the tax portion backwards from the total.\n\n## Reverse charge\n\nFor B2B sales within the EU, mark the customer as **reverse charge** and add their VAT ID. Ledgerly omits VAT and prints the required reverse-charge note on the invoice.\n"
+ },
+ {
+  "id": "plans-and-pricing",
+  "title": "Ledgerly plans and pricing",
+  "category": "billing",
+  "updated": "2026-07-01",
+  "body": "# Ledgerly plans and pricing\n\nLedgerly has three plans, billed monthly or yearly (yearly saves 2 months).\n\n- **Starter:** 12 USD per month. One user, up to 50 invoices a month.\n- **Growth:** 39 USD per month. Up to 10 users, unlimited invoices, recurring invoices and reminders.\n- **Scale:** 99 USD per month. Unlimited users, API access, SSO and audit log export.\n\nAll plans include the customer portal and online payments. Payment processing fees are separate from the plan price.\n\n## Free trial\n\nEvery new workspace starts with a 14-day trial of Growth. No card is required.\n"
+ },
+ {
+  "id": "change-plan",
+  "title": "Upgrade or downgrade your plan",
+  "category": "billing",
+  "updated": "2026-07-01",
+  "body": "# Upgrade or downgrade your plan\n\nChange plans under **Settings > Billing > Plan**. Only workspace owners can change the plan.\n\n## Upgrades\n\nUpgrades take effect immediately. You are charged a prorated amount for the rest of the current billing period.\n\n## Downgrades\n\nDowngrades take effect at the end of the current period, so you keep paid features until then. If you are over a limit of the lower plan, for example more users than it allows, you must remove users before the downgrade can be scheduled.\n"
+ },
+ {
+  "id": "cancel-subscription",
+  "title": "Cancel your Ledgerly subscription",
+  "category": "billing",
+  "updated": "2026-07-01",
+  "body": "# Cancel your Ledgerly subscription\n\nWorkspace owners can cancel under **Settings > Billing > Cancel subscription**.\n\n## What happens\n\nYour workspace stays active until the end of the period you already paid for. After that it becomes read-only for 90 days: you can view and export invoices but not send new ones. After 90 days the workspace and its data are deleted.\n\n## Recurring invoices and auto-charge\n\nCancelling stops all recurring invoice schedules at the end of the period. Customers are not notified automatically.\n\n## Refunds for Ledgerly fees\n\nMonthly plans are not refunded for partial months. Yearly plans cancelled within 30 days of purchase or renewal get a full refund of the subscription fee.\n"
+ },
+ {
+  "id": "billing-invoices-receipts",
+  "title": "Download your Ledgerly receipts",
+  "category": "billing",
+  "updated": "2026-05-29",
+  "body": "# Download your Ledgerly receipts\n\nLedgerly sends a receipt by email every time we charge your subscription. To download past receipts, go to **Settings > Billing > History**.\n\n## Adding your company details\n\nAdd your company name, address and VAT ID under **Settings > Billing > Billing details**. New receipts include them; past receipts can be regenerated with one click.\n\n## Billing email\n\nReceipts go to the billing email, which can differ from the owner's login email, for example `accounts@yourcompany.com`.\n"
+ },
+ {
+  "id": "update-card-on-file",
+  "title": "Update the card for your Ledgerly subscription",
+  "category": "billing",
+  "updated": "2026-05-29",
+  "body": "# Update the card for your Ledgerly subscription\n\nTo change the card Ledgerly charges for your plan, go to **Settings > Billing > Payment method** and click **Replace card**.\n\nThis is the card for your own Ledgerly subscription. To change a card your customer uses to pay you, the customer updates it in the customer portal.\n\n## Failed subscription payments\n\nIf your card is declined we retry for 10 days and email the owner each time. After 10 days the workspace becomes read-only until a working card is added.\n"
+ },
+ {
+  "id": "customer-portal",
+  "title": "The customer portal",
+  "category": "customers",
+  "updated": "2026-04-22",
+  "body": "# The customer portal\n\nEach customer gets a secure portal where they can view invoices, download PDFs, pay online and update saved payment methods.\n\n## Access\n\nCustomers open the portal from the link in any invoice email. The link logs them in with a one-time code sent to their email; there is no password.\n\n## What customers can change\n\nCustomers can update their billing address, add or remove cards, and turn auto-pay on or off. They cannot edit invoices.\n\nYou can hide the portal per customer if you only want them to receive PDFs.\n"
+ },
+ {
+  "id": "import-customers-csv",
+  "title": "Import customers from a CSV file",
+  "category": "customers",
+  "updated": "2026-01-12",
+  "body": "# Import customers from a CSV file\n\nMove your customer list into Ledgerly from a spreadsheet or another tool.\n\n## File format\n\nThe first row must be a header. Required columns are `name` and `email`. Optional columns: `currency`, `language`, `tax_id`, `address_line1`, `city`, `postal_code`, `country`.\n\n```csv\nname,email,currency,country\nAcme Studio,billing@acme.example,USD,US\nBrightside GmbH,rechnung@brightside.example,EUR,DE\n```\n\n## Import\n\nGo to **Customers > Import**, upload the file, and map columns if the names differ. Rows with errors are skipped and listed in a downloadable error report. Existing customers with the same email are updated, not duplicated.\n"
+ },
+ {
+  "id": "merge-duplicate-customers",
+  "title": "Merge duplicate customers",
+  "category": "customers",
+  "updated": "2026-03-19",
+  "body": "# Merge duplicate customers\n\nDuplicates happen when the same company is added twice, for example once by import and once by hand.\n\n## How to merge\n\nSelect both customers in the list and choose **Merge**. Pick which record to keep. Invoices, payments, credits and notes from the other record move to the one you keep.\n\nCustomers with different currencies cannot be merged, because an invoice must keep its currency. Merging cannot be undone.\n"
+ },
+ {
+  "id": "customer-statements",
+  "title": "Send a customer statement",
+  "category": "customers",
+  "updated": "2026-02-17",
+  "body": "# Send a customer statement\n\nA statement lists all invoices, payments and credits for one customer over a period, with the opening and closing balance.\n\n## Generate a statement\n\nOpen the customer and click **Statement**. Choose the period and whether to include only open items or all activity. Send it by email or download the PDF.\n\nStatements are useful for customers who pay several invoices with one bank transfer and want to reconcile them.\n"
+ },
+ {
+  "id": "expenses-receipts",
+  "title": "Track expenses and receipts",
+  "category": "reports",
+  "updated": "2026-05-06",
+  "body": "# Track expenses and receipts\n\nRecord business expenses to see profit, not only revenue.\n\n## Adding expenses\n\nGo to **Expenses > New expense** or forward a receipt to your workspace's receipt address. Ledgerly reads the vendor, date, amount and tax from the photo or PDF; check the values before saving.\n\n## Billable expenses\n\nMark an expense as **billable** and assign a customer. It then appears as a suggested line item the next time you invoice that customer, optionally with a markup percentage.\n"
+ },
+ {
+  "id": "reports-overview",
+  "title": "Reports overview",
+  "category": "reports",
+  "updated": "2026-06-12",
+  "body": "# Reports overview\n\nLedgerly includes these reports under **Reports**:\n\n- **Revenue:** invoiced and collected amounts by month.\n- **Accounts receivable aging:** unpaid balances grouped by days overdue (current, 1 to 30, 31 to 60, 61 to 90, over 90).\n- **Tax summary:** tax collected per rate, for filing returns.\n- **Profit and loss:** revenue minus recorded expenses.\n- **Customer revenue:** top customers by amount invoiced.\n\n## Exporting\n\nEvery report can be exported as CSV or PDF. Exports use your base currency.\n"
+ },
+ {
+  "id": "export-data",
+  "title": "Export all your data",
+  "category": "reports",
+  "updated": "2026-06-12",
+  "body": "# Export all your data\n\nOwners and admins can export everything under **Settings > Data > Export**. The export is a ZIP file containing CSV files for customers, invoices, line items, payments, credit notes and expenses, plus all invoice PDFs.\n\nLarge exports are prepared in the background and emailed as a download link that expires after 7 days.\n\n## Accounting software\n\nTo sync continuously instead of exporting, connect an accounting integration such as QuickBooks Online or Xero.\n"
+ },
+ {
+  "id": "quickbooks-integration",
+  "title": "Connect QuickBooks Online",
+  "category": "integrations",
+  "updated": "2026-04-09",
+  "body": "# Connect QuickBooks Online\n\nThe QuickBooks Online integration syncs invoices, payments and customers from Ledgerly to QuickBooks every 15 minutes.\n\n## Connect\n\nGo to **Settings > Integrations > QuickBooks** and click **Connect**. Sign in to QuickBooks and approve access.\n\n## Account mapping\n\nChoose the income account for invoice lines, the bank account for payouts, and the account for processing fees. Taxes are mapped to QuickBooks tax codes by name.\n\n## Sync errors\n\nThe most common error is a customer name that already exists in QuickBooks with a different currency. Rename one of them and click **Retry sync**.\n"
+ },
+ {
+  "id": "xero-integration",
+  "title": "Connect Xero",
+  "category": "integrations",
+  "updated": "2026-04-09",
+  "body": "# Connect Xero\n\nThe Xero integration sends invoices, payments and credit notes to Xero as they happen.\n\n## Connect\n\nGo to **Settings > Integrations > Xero**, click **Connect**, and choose the Xero organisation.\n\n## What syncs\n\nCustomers become Xero contacts, invoices become sales invoices, and Ledgerly payouts become bank deposits with the processing fees split out as a separate expense line.\n\nChanges in Xero do not sync back to Ledgerly. Make edits in Ledgerly and let them flow to Xero.\n"
+ },
+ {
+  "id": "slack-integration",
+  "title": "Payment notifications in Slack",
+  "category": "integrations",
+  "updated": "2026-02-20",
+  "body": "# Payment notifications in Slack\n\nGet a Slack message when an invoice is paid, overdue or disputed.\n\n## Setup\n\nGo to **Settings > Integrations > Slack**, click **Add to Slack**, and pick a channel. Choose which events to post: payments, overdue invoices, disputes, failed charges.\n\nMessages include the customer, amount and a link to the invoice. Only workspace admins can change the channel.\n"
+ },
+ {
+  "id": "zapier-integration",
+  "title": "Automate with Zapier",
+  "category": "integrations",
+  "updated": "2026-02-20",
+  "body": "# Automate with Zapier\n\nThe Zapier app connects Ledgerly to thousands of other tools without code.\n\n## Triggers\n\nNew customer, invoice sent, invoice paid, invoice overdue, payment failed.\n\n## Actions\n\nCreate customer, create draft invoice, send invoice, record payment.\n\nA common example: when a deal is marked won in your CRM, create a customer and a draft invoice in Ledgerly. Zapier uses an API key from **Settings > API keys**, so it requires the Scale plan.\n"
+ },
+ {
+  "id": "api-authentication",
+  "title": "API authentication and API keys",
+  "category": "developers",
+  "updated": "2026-08-03",
+  "body": "# API authentication and API keys\n\nThe Ledgerly REST API is available on the Scale plan. Every request is authenticated with a secret API key sent as a bearer token.\n\n## Create a key\n\nGo to **Settings > API keys > New key**. Give it a name and choose a scope: **read-only** or **read-write**. The key is shown once; store it in a secret manager.\n\n```bash\ncurl https://api.ledgerly.example/v1/invoices \\\n  -H \"Authorization: Bearer lk_live_...\"\n```\n\n## Test mode\n\nKeys starting with `lk_test_` work against test mode. Test mode has its own data and never moves real money.\n\n## Rotating keys\n\nCreate a new key, deploy it, then revoke the old one. Revoked keys stop working immediately.\n"
+ },
+ {
+  "id": "api-rate-limits",
+  "title": "API rate limits",
+  "category": "developers",
+  "updated": "2026-08-03",
+  "body": "# API rate limits\n\nThe API allows 100 requests per second per workspace in live mode and 25 in test mode.\n\n## When you hit the limit\n\nThe API returns HTTP `429 Too Many Requests` with a `Retry-After` header in seconds. Wait that long, then retry. Use exponential backoff with jitter if many workers share one key.\n\n```python\nimport time, random\n\ndef with_backoff(call, attempts=5):\n    for i in range(attempts):\n        resp = call()\n        if resp.status_code != 429:\n            return resp\n        time.sleep(float(resp.headers.get(\"Retry-After\", 1)) + random.random())\n    return resp\n```\n\nList endpoints return at most 100 items per page; use the `starting_after` cursor to page through results instead of making many small requests.\n"
+ },
+ {
+  "id": "api-pagination",
+  "title": "Paginating list endpoints",
+  "category": "developers",
+  "updated": "2026-08-03",
+  "body": "# Paginating list endpoints\n\nList endpoints such as `GET /v1/invoices` return results newest first in pages.\n\n## Parameters\n\n- `limit`: items per page, 1 to 100 (default 10).\n- `starting_after`: the ID of the last item on the previous page.\n\nThe response has `data` (the items) and `has_more`. Keep requesting with `starting_after` set to the last ID until `has_more` is false.\n\n```python\nparams = {\"limit\": 100}\nwhile True:\n    page = client.get(\"/v1/invoices\", params=params).json()\n    yield from page[\"data\"]\n    if not page[\"has_more\"]:\n        break\n    params[\"starting_after\"] = page[\"data\"][-1][\"id\"]\n```\n\nCursor pagination stays correct when new invoices are created while you page, unlike offset pagination.\n"
+ },
+ {
+  "id": "api-idempotency",
+  "title": "Idempotent requests",
+  "category": "developers",
+  "updated": "2026-08-10",
+  "body": "# Idempotent requests\n\nNetwork errors can leave you unsure whether a request succeeded. Send an `Idempotency-Key` header on POST requests so retries are safe.\n\n## How it works\n\nThe key is any unique string, such as a UUID you generate per operation. If Ledgerly sees the same key again within 24 hours, it returns the saved response of the first request instead of creating a second invoice or charging twice.\n\n```bash\ncurl -X POST https://api.ledgerly.example/v1/payments \\\n  -H \"Authorization: Bearer lk_live_...\" \\\n  -H \"Idempotency-Key: 6f1c2e0a-payment-1042\" \\\n  -d amount=5000 -d currency=usd -d invoice=inv_123\n```\n\nReusing a key with different parameters returns error `E1409 idempotency_key_reused`.\n"
+ },
+ {
+  "id": "webhooks-setup",
+  "title": "Set up webhooks",
+  "category": "developers",
+  "updated": "2026-08-10",
+  "body": "# Set up webhooks\n\nWebhooks notify your server when something happens in Ledgerly, for example `invoice.paid` or `payment.failed`.\n\n## Add an endpoint\n\nGo to **Settings > Webhooks > Add endpoint**, enter an HTTPS URL, and pick event types. Your endpoint must respond with a 2xx status within 10 seconds.\n\n## Retries\n\nIf your endpoint fails or times out, Ledgerly retries with exponential backoff for up to 3 days. Events can arrive more than once and out of order, so make your handler idempotent: store the event `id` and skip events you have already processed.\n\n## Event payload\n\nEach event has `id`, `type`, `created` and `data.object`, the full object at the time of the event.\n"
+ },
+ {
+  "id": "webhook-signatures",
+  "title": "Verify webhook signatures",
+  "category": "developers",
+  "updated": "2026-08-10",
+  "body": "# Verify webhook signatures\n\nEvery webhook request includes a `Ledgerly-Signature` header so you can check it came from Ledgerly and was not modified.\n\n## Verification\n\nThe header contains a timestamp `t` and a signature `v1`. Compute an HMAC-SHA256 of `t + \".\" + raw_body` with your endpoint's signing secret and compare it with `v1` using a constant-time comparison.\n\n```python\nimport hmac, hashlib\n\ndef verify(raw_body: bytes, header: str, secret: str) -> bool:\n    parts = dict(p.split(\"=\", 1) for p in header.split(\",\"))\n    signed = f\"{parts['t']}.\".encode() + raw_body\n    expected = hmac.new(secret.encode(), signed, hashlib.sha256).hexdigest()\n    return hmac.compare_digest(expected, parts[\"v1\"])\n```\n\nReject events whose timestamp is more than 5 minutes old to prevent replay attacks. Always verify against the raw request body, before any JSON parsing.\n"
+ },
+ {
+  "id": "api-error-codes",
+  "title": "API error codes",
+  "category": "developers",
+  "updated": "2026-08-17",
+  "body": "# API error codes\n\nErrors return a JSON body with `code`, `message` and `request_id`. Include the `request_id` when contacting support.\n\n## Common codes\n\n- `E1001 invalid_request`: a parameter is missing or malformed. The `param` field names it.\n- `E1042 customer_currency_mismatch`: the invoice currency differs from the customer's currency.\n- `E1103 invoice_locked`: the invoice has payments and cannot be edited.\n- `E1409 idempotency_key_reused`: the idempotency key was used with different parameters.\n- `E2001 authentication_failed`: the API key is missing, revoked, or for the wrong mode.\n- `E4290 rate_limited`: too many requests; see the `Retry-After` header.\n\n5xx errors are on our side and safe to retry with the same idempotency key.\n"
+ },
+ {
+  "id": "two-factor-authentication",
+  "title": "Two-factor authentication (2FA)",
+  "category": "security",
+  "updated": "2026-07-22",
+  "body": "# Two-factor authentication (2FA)\n\nTwo-factor authentication protects your login with a second step: a code from an authenticator app or a hardware security key.\n\n## Turn on 2FA\n\nGo to **Profile > Security > Two-factor authentication**, scan the QR code with an app such as 1Password or Google Authenticator, and enter the 6-digit code. Save the 10 backup codes somewhere safe.\n\n## Require 2FA for everyone\n\nOwners can require 2FA for all members under **Settings > Security**. Members without 2FA are asked to set it up at their next login.\n\n## Lost your phone?\n\nLog in with a backup code, then set up 2FA again. Without backup codes, ask a workspace owner to reset your 2FA.\n"
+ },
+ {
+  "id": "sso-saml",
+  "title": "Single sign-on (SAML SSO)",
+  "category": "security",
+  "updated": "2026-07-22",
+  "body": "# Single sign-on (SAML SSO)\n\nOn the Scale plan, members can log in through your identity provider, such as Okta, Microsoft Entra ID or Google Workspace.\n\n## Setup\n\nGo to **Settings > Security > SSO**, copy the ACS URL and entity ID into your identity provider, then paste the provider's metadata URL back into Ledgerly. Test with one account before enforcing.\n\n## Enforcing SSO\n\nWhen SSO is enforced, password login is disabled for everyone except owners, who keep a password as a break-glass fallback.\n\nUsers are created on first login (just-in-time provisioning) with the default role you choose.\n"
+ },
+ {
+  "id": "reset-password",
+  "title": "Reset your password",
+  "category": "security",
+  "updated": "2026-01-05",
+  "body": "# Reset your password\n\nOn the login page click **Forgot password** and enter your email. You will receive a reset link valid for 1 hour.\n\n## Didn't get the email?\n\nCheck your spam folder and that you used the email you signed up with. If your workspace enforces SSO, there is no Ledgerly password to reset; log in through your identity provider instead.\n\nAfter a reset, all your other sessions are logged out.\n"
+ },
+ {
+  "id": "team-roles-permissions",
+  "title": "Team members, roles and permissions",
+  "category": "team",
+  "updated": "2026-06-25",
+  "body": "# Team members, roles and permissions\n\nInvite teammates under **Settings > Team > Invite**. Each member has one role:\n\n- **Owner:** everything, including billing and deleting the workspace.\n- **Admin:** everything except billing and ownership.\n- **Accountant:** view everything, record payments, export reports; cannot send invoices.\n- **Staff:** create and send invoices for customers they are assigned to.\n\n## Changing roles\n\nOwners and admins can change roles at any time. A workspace can have several owners; the last owner cannot be removed or demoted.\n"
+ },
+ {
+  "id": "audit-log",
+  "title": "Audit log",
+  "category": "security",
+  "updated": "2026-06-25",
+  "body": "# Audit log\n\nThe audit log records who did what and when: logins, invoice edits, voids, refunds, role changes, API key creation and settings changes.\n\n## Viewing\n\nOwners and admins can open **Settings > Security > Audit log** and filter by member, action or date.\n\n## Retention and export\n\nEntries are kept for 1 year on Growth and 7 years on Scale. Scale workspaces can export the audit log as CSV or stream it to a SIEM through webhooks.\n"
+ },
+ {
+  "id": "delete-workspace",
+  "title": "Delete your workspace and data",
+  "category": "security",
+  "updated": "2026-07-15",
+  "body": "# Delete your workspace and data\n\nOwners can permanently delete a workspace under **Settings > Data > Delete workspace**.\n\n## Before you delete\n\nExport your data first. Deletion removes customers, invoices, payments and attachments and cannot be undone. Your subscription is cancelled at the same time.\n\n## Retention\n\nLedgerly keeps payment records required by financial regulations for up to 7 years in restricted storage, separate from the deleted workspace. Everything else is erased from backups within 30 days.\n"
+ }
+]

@@ -1,0 +1,35 @@
+{
+  "id": "msg_011Chjo7u7Jt7f4LwZHgSpgP",
+  "container": null,
+  "content": [
+    {
+      "citations": null,
+      "text": "I'm sorry, but I don't have a help-center article that covers a native Slack integration, so I can't give you verified steps for that setup without guessing. Rather than invent menu names or button labels, here's what I can confirm.\n\nKestrel supports webhooks [kb-26]. When a card, list, or board changes, Kestrel sends an HTTP POST to a URL you specify. Each delivery includes an X-Kestrel-Signature header, which is an HMAC-SHA256 signature you can use to verify the request came from Kestrel. If your endpoint is down, Kestrel retries failed deliveries with exponential backoff for up to 24 hours [kb-26].\n\nSlack accepts incoming webhooks at a URL it generates for a channel. A small relay between the two can translate Kestrel's payload into a Slack message:\n\n1. In Slack, create an incoming webhook for your target channel and copy its URL.\n2. Deploy a small endpoint (any server that accepts POST requests) that:\n   - Verifies the X-Kestrel-Signature header using your shared secret and HMAC-SHA256, and rejects mismatches.\n   - Reads the card/list/board change from the request body.\n   - Forwards a formatted message to",
+      "type": "text"
+    }
+  ],
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "max_tokens",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "inference_geo": "global",
+    "input_tokens": 218,
+    "output_tokens": 400,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "server_tool_use": null,
+    "service_tier": "standard",
+    "speed": "standard"
+  }
+}

@@ -1,0 +1,33 @@
+title = "Code review: design and maintainability"
+minutes = 25
+concepts = ["code review", "API compatibility", "layering", "duplication", "abstraction", "test coverage"]
+hints = [
+  "Start from the diff in the lesson: compare the old `quote` signature and docstring with the new one, and ask who calls it. Then read the new code as three files and ask, for each, what kind of work it does.",
+  "Look for: a changed parameter name and return unit on a public function; database code inside the pricing domain; a business rule written twice that already differs; a framework built for one rule; a 'get' that writes; a variable whose name lies about its unit; one test for new money logic.",
+  "Lines to stare at: the `def quote(...)` line and its `return`, `sqlite3.connect` and the SELECT inside `quote`, the discount and `quantize` in `invoice_total`, the `DiscountStrategy`/`StrategyRegistry` block, the INSERT in `get_customer`, `subtotal_cents`, and `test_wholesale_discount`.",
+]
+
+[[resources]]
+title = "Google Engineering Practices: What to look for in a code review"
+url = "https://google.github.io/eng-practices/review/reviewer/looking-for.html"
+note = "The design, complexity ('over-engineering') and tests sections."
+
+[[resources]]
+title = "Google Engineering Practices: The standard of code review"
+url = "https://google.github.io/eng-practices/review/reviewer/standard.html"
+note = "When to approve a change that improves the code even if it isn't perfect, and when not to."
+
+[[resources]]
+title = "Python docs: decimal (rounding modes)"
+url = "https://docs.python.org/3/library/decimal.html#rounding-modes"
+note = "Why quantize() without rounding= is ROUND_HALF_EVEN by default, and how that makes two totals disagree."
+
+[predict]
+question = "Decimal('0.125').quantize(Decimal('0.01')) with the default context gives?"
+choices = ["Decimal('0.13')", "Decimal('0.12')", "Decimal('0.125')", "InvalidOperation"]
+answer = 1
+why = "The default rounding is ROUND_HALF_EVEN (banker's rounding): ties go to the even digit, so 0.125 becomes 0.12, while ROUND_HALF_UP gives 0.13. Two copies of a tax rule with different rounding disagree by a cent on exactly these ties."
+
+[followup]
+question = "What were all 6 planted issues, and which would you insist on before merge?"
+answer = "Blocker: quote() renamed `items` to `lines` and changed its return from int cents to Decimal dollars, breaking public API v1 and the mobile app (65, 76). Majors: pricing now opens sqlite and queries per line, so the domain depends on storage (67-71); invoice_total duplicates the discount and tax rules and already rounds differently (83, 86-90); only one happy-path test for new money logic, no boundary, retail, rounding or quote-vs-invoice test (94-100). Minors: a strategy registry with **kwargs for a single rule (21-52); get_customer() inserts on a miss and `subtotal_cents` holds dollars (55-61, 69, 72). Insist on: the contract (blocker), one shared pricing function (the duplication is already a bug), and the missing tests. The abstraction and names are worth raising but could be a follow-up if the author pushes back."

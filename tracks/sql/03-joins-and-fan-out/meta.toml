@@ -1,0 +1,33 @@
+title = "Joins, anti-joins and the fan-out trap"
+minutes = 25
+concepts = ["INNER JOIN", "LEFT JOIN", "anti-join (LEFT JOIN ... IS NULL / NOT EXISTS)", "join fan-out / double counting", "aggregate before joining"]
+hints = [
+  "INNER JOIN keeps only matching pairs; LEFT JOIN keeps every left row and fills the right side with NULL when nothing matches. A ticket opened by phone has no user, so joining users with an inner join would drop it.",
+  "'Customers with no subscription' is an anti-join: LEFT JOIN subscriptions and keep rows where the subscription's primary key IS NULL, or use `WHERE NOT EXISTS (SELECT 1 FROM ... WHERE ... = outer.id)`.",
+  "Joining customers to invoices AND tickets gives (#invoices x #tickets) rows per customer, so SUM(amount) is multiplied. Aggregate each child table in its own subquery (one row per customer_id), then LEFT JOIN those to customers and COALESCE the NULLs to 0.",
+]
+
+[[resources]]
+title = "PostgreSQL tutorial: joins between tables"
+url = "https://www.postgresql.org/docs/current/tutorial-join.html"
+note = "Inner vs outer joins with small worked examples."
+
+[[resources]]
+title = "SQLite: SELECT (the FROM clause and joins)"
+url = "https://www.sqlite.org/lang_select.html"
+note = "How SQLite processes joins and LEFT JOIN."
+
+[[resources]]
+title = "Use The Index, Luke: the join operation"
+url = "https://use-the-index-luke.com/sql/join"
+note = "Optional depth: how databases actually execute joins (nested loops, hash, merge)."
+
+[predict]
+question = "Bluebird Clinics has 7 invoices totalling 194,400 cents and 5 support tickets. What does SUM(i.amount_cents) return for it in `customers LEFT JOIN invoices i ... LEFT JOIN support_tickets t ... GROUP BY customer_id`?"
+choices = ["194,400", "972,000 (5x)", "1,360,800 (7x)", "NULL"]
+answer = 1
+why = "Each of the 7 invoice rows is paired with each of the 5 tickets: 35 rows, and every invoice amount is counted 5 times. COUNT(t.ticket_id) is inflated too (35, not 5)."
+
+[followup]
+question = "COUNT(DISTINCT t.ticket_id) fixes the ticket count in the fan-out join. Why can't SUM(DISTINCT i.amount_cents) fix the revenue?"
+answer = "DISTINCT works on values, not rows: two different invoices with the same amount (every monthly invoice here) would collapse into one. The robust fix is to pre-aggregate each one-to-many table to one row per key before joining (or use correlated scalar subqueries)."

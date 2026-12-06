@@ -1,0 +1,39 @@
+# Answer key for pr.py. Line ranges are inclusive and only valid for the pr.py with this hash
+# (test_pr_file_is_unchanged guards it). Areas are what the learner sees on a miss: keep them vague.
+# lines = [first, last], or a list of spans when one issue shows up in several places.
+pr_sha256 = "880db5b4e63a7b7ab53d72e582290686afea53b26f82d3c926323779f3bbedb8"
+
+[[issue]]
+lines = [26, 27]
+severity = "blocker"
+area = "getting order data"
+
+[[issue]]
+lines = [29, 33]
+severity = "blocker"
+area = "counting co-purchases"
+
+[[issue]]
+lines = [[17, 17], [22, 24], [37, 37]]
+severity = "major"
+area = "remembering results"
+
+[[issue]]
+lines = [48, 52]
+severity = "minor"
+area = "filtering titles"
+
+[[issue]]
+lines = [35, 35]
+severity = "minor"
+area = "ranking"
+
+[[issue]]
+lines = [[36, 36], [41, 43]]
+severity = "minor"
+area = "loading product details"
+
+[[issue]]
+lines = [56, 61]
+severity = "minor"
+area = "the feed export"

@@ -1,0 +1,33 @@
+title = "Writing data safely: upsert, UPDATE, DELETE, transactions"
+minutes = 25
+concepts = ["INSERT ... ON CONFLICT (upsert)", "excluded.*", "INSERT ... SELECT", "UPDATE with a correlated subquery", "DELETE with NOT EXISTS", "BEGIN / COMMIT / ROLLBACK", "idempotent writes"]
+hints = [
+  "An upsert needs a UNIQUE or PRIMARY KEY to conflict on; account_flags' key is (customer_id, flag). `INSERT ... VALUES (...), (...) ON CONFLICT (customer_id, flag) DO UPDATE SET value = excluded.value, ...` where `excluded` is the row you tried to insert.",
+  "INSERT can take a SELECT instead of VALUES (one row per customer with 4+ tickets: GROUP BY / HAVING). For prices, `SET mrr_cents = (SELECT ... FROM plans p WHERE p.plan_id = subscriptions.plan_id)`, and restrict the WHERE to active subscriptions on plans whose price is not NULL, or Enterprise loses its negotiated price.",
+  "Orphans: delete events whose user_id is NULL OR for which NOT EXISTS a users row with that id. Seats: put both UPDATEs between `BEGIN;` and `COMMIT;`. If the second one violates the CHECK (seats >= 0), the client rolls back and the first one is undone too.",
+]
+
+[[resources]]
+title = "SQLite: UPSERT"
+url = "https://www.sqlite.org/lang_upsert.html"
+note = "ON CONFLICT DO UPDATE / DO NOTHING, `excluded`, and the INSERT ... SELECT parsing ambiguity."
+
+[[resources]]
+title = "SQLite: transactions"
+url = "https://www.sqlite.org/lang_transaction.html"
+note = "BEGIN / COMMIT / ROLLBACK, autocommit, and what happens when a statement fails mid-transaction."
+
+[[resources]]
+title = "PostgreSQL tutorial: transactions"
+url = "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+note = "The classic bank-transfer example, plus savepoints."
+
+[predict]
+question = "Subscription 3 has 3 seats and a CHECK (seats >= 0). Without BEGIN, you run `UPDATE ... seats + 5 WHERE id = 2; UPDATE ... seats - 5 WHERE id = 3;`. What is the state afterwards?"
+choices = ["Both unchanged: SQLite rolls the whole script back", "Subscription 2 gained 5 seats, subscription 3 is unchanged", "Subscription 3 is at -2 seats", "Both updated"]
+answer = 1
+why = "In autocommit mode each statement is its own transaction. The first UPDATE commits; the second fails its CHECK and is rolled back alone. Five seats were created out of nothing. BEGIN ... COMMIT makes the pair all-or-nothing."
+
+[followup]
+question = "Your price sync runs nightly. Why is it important that it's idempotent, and how would you make the upsert in enable_beta_reports skip the write (and keep updated_at) when the flag already has that value?"
+answer = "Jobs get retried after timeouts and partial failures; an idempotent write gives the same final state however often it runs, so retries are safe. For the upsert, add a WHERE to the DO UPDATE: `ON CONFLICT (customer_id, flag) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at WHERE account_flags.value IS NOT excluded.value`, so unchanged rows aren't touched."

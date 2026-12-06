@@ -1,0 +1,39 @@
+title = "Grounded generation: cite, validate, refuse"
+minutes = 40
+concepts = ["RAG prompt", "documents in XML tags", "inline citations", "citation validation", "abstention", "numeric grounding check", "search_result blocks", "native citations"]
+hints = [
+  "Keep the pieces pure: `format_context` and `build_request` only build data, `parse_answer` and `validate` only read text. `answer` is the one function that touches the client, and it just chains the others.",
+  "`CITATION.findall(text)` gives you the inside of each bracket, which may hold several ids; split each on commas. For `refused`, normalise the curly apostrophe (`\\u2019`) before comparing the lowercased start.",
+  "In `validate`, build `{id: text}` for the retrieved chunks. Per sentence (use the given `sentences`), the cited ids that exist give you the supporting text; compare `NUMBER.findall` on the sentence with citations removed (`CITATION.sub(\"\", s)`) against the numbers in that text, after stripping thousands commas.",
+  "The native version is one dict per chunk: `{\"type\": \"search_result\", \"source\": id, \"title\": ..., \"content\": [{\"type\": \"text\", \"text\": ...}], \"citations\": {\"enabled\": True}}`. Reading back: iterate `message.content`, keep `b.type == \"text\"`, and read `c.source` from `b.citations or []`.",
+]
+
+[[resources]]
+title = "Claude docs: Search results (native citations for RAG)"
+url = "https://platform.claude.com/docs/en/build-with-claude/search-results"
+note = "The search_result block, where it can appear, and the search_result_location citations it produces."
+
+[[resources]]
+title = "Claude docs: Reduce hallucinations"
+url = "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+note = "Allow 'I don't know', ground answers in quotes, verify with citations."
+
+[[resources]]
+title = "Claude docs: Long context prompting tips"
+url = "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/long-context-tips"
+note = "Put long documents first and the question last; wrap each document in XML tags with metadata."
+
+[[resources]]
+title = "Claude docs: Citations"
+url = "https://platform.claude.com/docs/en/build-with-claude/citations"
+note = "Document blocks with citations enabled: the other native option, for whole documents rather than chunks."
+
+[predict]
+question = "Your RAG prompt says 'cite only the ids you were given'. Retrieval returned only kb-12, whose text says 'follow the steps in kb-31'. What is the most likely failure if you skip citation validation?"
+choices = ["None: the instruction prevents it", "The answer cites kb-31, a document the model never saw, and the UI links to it as if it supported the claim", "The API returns a 400 because kb-31 is not in the request"]
+answer = 1
+why = "That is exactly the recorded `naive_crossref` response: the chunk's own text mentions kb-31, so the model cites it. Prompts reduce this; only a check against the retrieved ids catches it. The native search_result citations can't cite outside the request by construction."
+
+[followup]
+question = "Interview probe: your validator flags 8% of production answers. What do you do with flagged answers at request time, and how do you use them offline?"
+answer = "At request time pick a policy per issue: an unknown citation or unsupported number is a hard failure, so drop the citation, retry once with a stricter prompt, or fall back to a refusal plus links to the retrieved articles; an uncited sentence may just be a connective and can be shown. Log every flag with the question, retrieved ids and answer. Offline, sample the flagged ones, label whether it was a retrieval miss (answer not in the chunks) or a generation error (chunks had it, model drifted), and turn them into eval cases (stage 15). Track the flag rate as a production metric with an alert."

@@ -14,6 +14,8 @@ self.MonacoEnvironment = { getWorker: (_, label) => (label === "typescript" || l
 loader.config({ monaco })
 setupLanguages()
 
+const languageOf = (name: string) => (name.endsWith(".ts") ? "typescript" : name.endsWith(".sql") ? "sql" : "python")
+
 type Props = {
   exerciseId: string
   files: FileEntry[]
@@ -35,7 +37,7 @@ export function CodeEditor({ exerciseId, files, value, onChange, onRun, onSave }
   useEffect(() => {
     for (const f of files) {
       const uri = fileUri(exerciseId, f.name)
-      const lang = f.name.endsWith(".ts") ? "typescript" : "python"
+      const lang = languageOf(f.name)
       const m = monaco.editor.getModel(uri) ?? monaco.editor.createModel(f.editable ? value : f.content, lang, uri)
       if (!f.editable && m.getValue() !== f.content) m.setValue(f.content)
     }
@@ -75,7 +77,7 @@ export function CodeEditor({ exerciseId, files, value, onChange, onRun, onSave }
       <div className="min-h-0 flex-1">
         <Editor
           path={fileUri(exerciseId, file.name).toString()}
-          language={file.name.endsWith(".ts") ? "typescript" : "python"}
+          language={languageOf(file.name)}
           theme={dark ? "vs-dark" : "light"}
           value={file.editable ? value : file.content}
           onChange={(v) => file.editable && onChange(v ?? "")}

@@ -1,0 +1,33 @@
+title = "SELECT, filtering, sorting and NULL"
+minutes = 15
+concepts = ["SELECT / WHERE / ORDER BY / LIMIT", "NULL and three-valued logic", "IS NULL / IS NOT", "COALESCE", "deterministic ordering"]
+hints = [
+  "Every query here is `SELECT cols FROM one_table WHERE ... ORDER BY ... [LIMIT n]`. The traps are all about NULL: `= NULL` is never true, and `industry <> 'Software'` is UNKNOWN (so filtered out) when industry is NULL.",
+  "Test for missing values with `IS NULL`. For 'not Software, unknown included' either add `OR industry IS NULL` or use SQLite's null-safe `IS NOT`. Replace a NULL in the output with `COALESCE(role, 'member') AS role`.",
+  "For the newest users sort by the parsed timestamp, newest first, then by user_id to break ties: `ORDER BY datetime(created_at) DESC, user_id LIMIT 5`. `datetime()` makes '2025-06-28T09:00:00' and '2025-06-28 09:00:00' compare as equal times.",
+]
+
+[[resources]]
+title = "SQLite: NULL handling"
+url = "https://www.sqlite.org/nulls.html"
+note = "How NULL behaves in comparisons, DISTINCT, GROUP BY and aggregates, compared across databases."
+
+[[resources]]
+title = "Modern SQL: three-valued logic"
+url = "https://modern-sql.com/concept/three-valued-logic"
+note = "TRUE / FALSE / UNKNOWN truth tables, and why WHERE keeps only TRUE."
+
+[[resources]]
+title = "SQLite: SELECT"
+url = "https://www.sqlite.org/lang_select.html"
+note = "Reference for ORDER BY (NULLs sort first ascending) and LIMIT/OFFSET."
+
+[predict]
+question = "customers has 36 rows: 4 with industry 'Software' and 5 with industry NULL. How many rows does `SELECT * FROM customers WHERE industry <> 'Software'` return?"
+choices = ["32", "27", "36", "31"]
+answer = 1
+why = "NULL <> 'Software' is UNKNOWN, not TRUE, and WHERE keeps only TRUE rows. So the 5 NULL rows vanish: 36 - 4 - 5 = 27."
+
+[followup]
+question = "Why is `ORDER BY created_at DESC LIMIT 5` not enough, even when it happens to return the right rows today?"
+answer = "Rows with equal sort keys come back in an unspecified order, so ties at the LIMIT boundary can flip between runs, versions or after an index is added. Always add a unique tie-breaker (here user_id). Separately, sorting the raw text compares 'T' and ' ' separators as characters; datetime() normalizes them first."

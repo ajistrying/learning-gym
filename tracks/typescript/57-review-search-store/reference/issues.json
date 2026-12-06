@@ -1,0 +1,118 @@
+[
+  {
+    "area": "what the cache is keyed by",
+    "min": "blocker",
+    "ranges": [
+      [
+        18,
+        18
+      ],
+      [
+        35,
+        37
+      ],
+      [
+        55,
+        57
+      ],
+      [
+        65,
+        65
+      ]
+    ]
+  },
+  {
+    "area": "overlapping searches",
+    "min": "major",
+    "ranges": [
+      [
+        50,
+        51
+      ],
+      [
+        63,
+        67
+      ]
+    ]
+  },
+  {
+    "area": "subscribe / unsubscribe lifecycle",
+    "min": "major",
+    "ranges": [
+      [
+        40,
+        46
+      ]
+    ]
+  },
+  {
+    "area": "how big the cache can grow",
+    "min": "major",
+    "ranges": [
+      [
+        18,
+        18
+      ],
+      [
+        65,
+        65
+      ]
+    ]
+  },
+  {
+    "area": "the retry loop",
+    "min": "major",
+    "ranges": [
+      [
+        76,
+        84
+      ]
+    ]
+  },
+  {
+    "area": "day grouping in the dropdown",
+    "min": "minor",
+    "ranges": [
+      [
+        93,
+        99
+      ]
+    ]
+  },
+  {
+    "area": "how state reaches subscribers",
+    "min": "minor",
+    "ranges": [
+      [
+        31,
+        33
+      ],
+      [
+        51,
+        58
+      ],
+      [
+        66,
+        71
+      ],
+      [
+        88,
+        88
+      ]
+    ]
+  },
+  {
+    "area": "unnamed numbers",
+    "min": "nit",
+    "ranges": [
+      [
+        77,
+        77
+      ],
+      [
+        95,
+        95
+      ]
+    ]
+  }
+]

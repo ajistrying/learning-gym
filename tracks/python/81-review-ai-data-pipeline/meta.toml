@@ -1,0 +1,33 @@
+title = "Code review: an AI-generated data pipeline"
+minutes = 25
+concepts = ["code review", "reviewing AI-generated code", "severity calibration", "time zones", "error handling"]
+hints = [
+  "Read the PR description again and list its promises (UTC day, end inclusive, a one-day nightly run, ~40 ms per account call). Then trace `run_daily` for one day by hand. The two blockers are both on that main path, inside `rollup` and the helper it calls.",
+  "Look for: a range bound that disagrees with a docstring; state that outlives a single call; an `except` that hides failures; a datetime conversion that uses the host's zone; a service call inside a nested loop; a `.get()` whose None leaks into a typed field.",
+  "Lines to stare at: the `range(...)` that builds `days`, the signature of `_active_users`, the `except` in `parse_events`, `datetime.fromtimestamp(...)`, `accounts.get_account(...)` in the loop, `account.get(\"plan\")`, `date.today()` in `run_daily`, and the import block.",
+]
+
+[[resources]]
+title = "Google Engineering Practices: What to look for in a code review"
+url = "https://google.github.io/eng-practices/review/reviewer/looking-for.html"
+note = "Design, functionality, complexity, tests, naming: the checklist behind the passes in this lesson."
+
+[[resources]]
+title = "Google Engineering Practices: How to write code review comments"
+url = "https://google.github.io/eng-practices/review/reviewer/comments.html"
+note = "Tone, explaining why, and labelling severity (Nit:, Optional:)."
+
+[[resources]]
+title = "Python docs: datetime.fromtimestamp"
+url = "https://docs.python.org/3/library/datetime.html#datetime.datetime.fromtimestamp"
+note = "Without tz it returns the platform's local time: the whole timezone issue in one sentence."
+
+[predict]
+question = "`def count(xs, seen=set()): seen.update(xs); return len(seen)`. What do count([1, 2]) and then count([3]) return?"
+choices = ["2, then 1", "2, then 3", "TypeError: mutable default", "2, then 2"]
+answer = 1
+why = "The default set is created once, when `def` runs, and every call without `seen` mutates that same set, so the second call sees 1, 2 and 3."
+
+[followup]
+question = "What were all 8 planted issues, and what one test would have caught both blockers?"
+answer = "Blockers: `range((end - start).days)` drops the inclusive end, so the nightly one-day run returns nothing (line 71); `_active_users(seen=set())` accumulates users across every call (93). Majors: `except Exception: continue` silently drops rows (54); `datetime.fromtimestamp` buckets by the host's zone instead of UTC (68); `get_account` per (day, account) is an N+1 (80). Minors: `account.get(\"plan\")` lets None into a str field (85); `date.today()` is local, not UTC (102). Nit: unused `json` import (9). One test calling `run_daily` (or `rollup(d, d)`) for a single day with two accounts that have different users catches both blockers: the AI-written test used a 3-day range and one account, which is exactly the shape that hides them."

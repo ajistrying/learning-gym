@@ -1,0 +1,43 @@
+# Answer key for pr.py. Line ranges are inclusive and only valid for the pr.py with this hash
+# (test_pr_file_is_unchanged guards it). Areas are what the learner sees on a miss: keep them vague.
+pr_sha256 = "6e9857bc7af51c654c64fe207577f52554043ad0e70bd999b6f44f4bffdca7e5"
+
+[[issue]]
+lines = [[71, 71], [106, 106]]  # the bound, or the single-day call that exposes it
+severity = "blocker"
+area = "which days get rolled up"
+
+[[issue]]
+lines = [93, 97]
+severity = "blocker"
+area = "counting distinct users"
+
+[[issue]]
+lines = [54, 55]
+severity = "major"
+area = "parsing the export"
+
+[[issue]]
+lines = [68, 68]
+severity = "major"
+area = "which day an event belongs to"
+
+[[issue]]
+lines = [75, 80]
+severity = "major"
+area = "calls to the accounts service"
+
+[[issue]]
+lines = [85, 85]
+severity = "minor"
+area = "account metadata on each row"
+
+[[issue]]
+lines = [102, 102]
+severity = "minor"
+area = "the nightly job's default"
+
+[[issue]]
+lines = [9, 9]
+severity = "nit"
+area = "module header"

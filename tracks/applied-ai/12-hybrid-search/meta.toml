@@ -1,0 +1,43 @@
+title = "Hybrid search, reranking, and retrieval metrics"
+minutes = 45
+concepts = ["hybrid search", "Reciprocal Rank Fusion", "metadata filters", "MMR diversity", "LLM reranking", "recall@k", "MRR", "nDCG"]
+hints = [
+  "Start with the metrics; everything else is judged by them. reciprocal_rank is 1/position of the first relevant id (1-based), 0 if none. nDCG@k: DCG = sum over the first k results of (2**grade - 1) / log2(position + 1); divide by the DCG of the grades sorted best-first (0 if that is 0). evaluate treats grade > 0 as relevant.",
+  "rrf: for each ranking, enumerate(ranking, start=1) and add 1 / (k + rank) into a dict; sort by (-score, id). hybrid_search: [d for d, _ in r.search(query, depth)] per retriever, filter with matches(meta[d], where) when `where` is given, then rrf and take the first k ids.",
+  "mmr: keep `picked` and `left`; each round choose max over left of lambda*cos(q, d) - (1-lambda)*max(cos(d, p) for p in picked, default 0), so the first pick is the most relevant. llm_rerank: one messages.create with the query and every '<doc id=\"...\">text</doc>', asking for a JSON array of ids; join the text blocks (skip thinking), re.search the first [...] and json.loads it; keep known ids once, append missing ones in input order; fall back to the input order if nothing parses.",
+]
+
+[[resources]]
+title = "Cormack, Clarke, Buettcher: Reciprocal Rank Fusion (SIGIR 2009)"
+url = "https://plg.uwaterloo.ca/~gvcormac/cormacksigir09-rrf.pdf"
+note = "Two pages. Where k = 60 comes from, and why fusing ranks beats fusing scores."
+
+[[resources]]
+title = "Wikipedia: Discounted cumulative gain (nDCG)"
+url = "https://en.wikipedia.org/wiki/Discounted_cumulative_gain"
+note = "DCG, ideal DCG and the graded-relevance gain used here."
+
+[[resources]]
+title = "Pinecone: Rerankers and two-stage retrieval"
+url = "https://www.pinecone.io/learn/series/rag/rerankers/"
+note = "Why a slow, precise reranker on top of fast retrieval is the standard architecture."
+
+[[resources]]
+title = "Anthropic: Introducing Contextual Retrieval"
+url = "https://www.anthropic.com/news/contextual-retrieval"
+note = "Measured gains: contextual embeddings + contextual BM25 + reranking cut top-20 retrieval failures by 67%."
+
+[predict]
+question = "BM25 scores range from 0 to ~15; cosine similarities from -1 to 1. You fuse them with score = bm25 + cosine. What goes wrong?"
+choices = [
+  "Nothing: adding scores is the standard way to combine retrievers",
+  "BM25 dominates because its scale is larger, so the dense retriever barely affects the ranking",
+  "The dense retriever dominates because cosine is normalized",
+  "The sum is always negative",
+]
+answer = 1
+why = "Raw scores live on different, query-dependent scales. RRF ignores scores and uses only ranks, which is why it works out of the box; score fusion needs per-query normalization and tuned weights."
+
+[followup]
+question = "The LLM reranker improves MRR on your eval set, but p95 latency goes from 120 ms to 1.4 s and cost rises. How would you decide whether to ship it, and how could you keep most of the gain for less?"
+answer = "Decide on end-to-end metrics: does answer quality (exercise 15's evals) and user success improve enough for the latency budget? Cheaper variants: rerank fewer candidates (top 20 -> top 8), truncate passages, use a dedicated cross-encoder reranker (Voyage/Cohere rerank, or a local bge-reranker) which is ~10x faster than a generative model, rerank only when first-stage scores are ambiguous, cache by query, or run it in parallel with other work. Always compare against the no-rerank baseline on the same labeled queries."

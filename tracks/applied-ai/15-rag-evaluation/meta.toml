@@ -1,0 +1,39 @@
+title = "RAG evaluation: retrieval vs generation, judge, regression gate"
+minutes = 50
+concepts = ["eval set with gold ids and reference answers", "recall@k", "MRR", "deterministic checks", "LLM-as-judge", "faithfulness / groundedness", "answer correctness", "structured judge output", "judge calibration", "error buckets", "regression gate"]
+hints = [
+  "Score the two halves separately. Retrieval needs only ids: gold vs retrieved. Generation needs the answer: cheap checks first, then the judge. The bucket comes from combining them, and the gate compares two finished reports.",
+  "Unanswerable cases have no gold ids, so their retrieval scores are `None`, and the means must skip `None`. `deterministic_checks` uses the given `citations_in` and `is_refusal`; `refusal_matches` is `refused == (not case[\"gold_ids\"])`.",
+  "The judge request carries `output_config={\"format\": {\"type\": \"json_schema\", \"schema\": JUDGE_SCHEMA}}`; the reply's text block is then valid JSON, so `parse_verdict` is `json.loads` of the joined text. Build the context from `docs_by_id[i][\"text\"]` for each retrieved id, in order.",
+  "`bucket`: pass first (`verdict[\"faithful\"] and verdict[\"correct\"] and all(checks.values())`), then retrieval_miss when `case[\"gold_ids\"]` is non-empty and none of them is in `retrieved`, else generation_error. In `gate`, `newly_failing` keeps candidate order and only counts ids whose baseline bucket was \"pass\".",
+]
+
+[[resources]]
+title = "Ragas docs: available metrics"
+url = "https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/"
+note = "Context precision/recall, faithfulness, answer correctness: standard names for what you build here."
+
+[[resources]]
+title = "Ragas docs: Faithfulness"
+url = "https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/faithfulness/"
+note = "How faithfulness is defined (claims supported by the retrieved context) and computed."
+
+[[resources]]
+title = "Claude docs: Define success criteria and build evaluations"
+url = "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+note = "Code-graded vs model-graded evals and tips for reliable LLM graders."
+
+[[resources]]
+title = "Claude docs: Structured outputs"
+url = "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+note = "output_config.format with a JSON schema: why the judge's verdict always parses."
+
+[predict]
+question = "Config B (k=1, max_tokens=40) halves the tokens per query. Its judge faithfulness is 100%, same as config A. Should it ship?"
+choices = ["Yes: faithfulness didn't drop and it's half the cost", "No: faithfulness only says the answer didn't invent things; correctness, recall and the truncation check all dropped", "Can't tell without a bigger judge model"]
+answer = 1
+why = "A refusal and a cut-off answer are both perfectly faithful. Config B refuses the offline question because k=1 missed kb-33 (retrieval miss) and truncates three answers (generation errors). That's why you measure retrieval and generation separately and gate on several metrics plus newly failing cases."
+
+[followup]
+question = "Interview probe: the eval says 'generation_error' on 30% of cases after a model upgrade. How do you decide if it's the model, the prompt, or the judge?"
+answer = "Read the failing transcripts first. Re-run the old model on the same retrieved contexts (retrieval held fixed) to isolate the generator. Check the deterministic checks separately from the judge: if they also fail (truncation, invalid citations, refusal mismatches), it's real; if only the judge fails, spot-check its verdicts against human labels, since judges drift and the judge may be the thing that changed. Run several trials to separate a real drop from sampling noise. Then fix the cheapest layer (prompt, max_tokens) and keep the failing cases in the eval set."

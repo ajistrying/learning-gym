@@ -1,0 +1,33 @@
+title = "Subqueries, EXISTS and IN"
+minutes = 20
+concepts = ["scalar subquery", "IN (subquery)", "EXISTS / NOT EXISTS", "NOT IN with NULL", "correlated subquery", "greatest-per-group"]
+hints = [
+  "A subquery in parentheses can stand where a value goes (scalar: exactly one row, one column), where a list goes (`x IN (SELECT ...)`), or as a yes/no test (`EXISTS (SELECT 1 ...)`). Correlated means the inner query mentions a column of the outer row.",
+  "`NOT IN (SELECT opened_by_user_id ...)` returns nothing at all here, because that column contains NULLs: `x NOT IN (1, NULL)` is UNKNOWN for every x. Use `NOT EXISTS` with a correlated condition instead.",
+  "For 'each customer's latest subscription', keep a row when its started_at equals the MAX(started_at) of subscriptions with the same customer_id (a correlated scalar subquery in WHERE). For ticket counts, put a correlated `(SELECT COUNT(*) ...)` in the SELECT list: it returns 0, not NULL, when there are no tickets.",
+]
+
+[[resources]]
+title = "PostgreSQL: subquery expressions"
+url = "https://www.postgresql.org/docs/current/functions-subquery.html"
+note = "EXISTS, IN, NOT IN, ANY/ALL, including exactly how NULLs behave in each."
+
+[[resources]]
+title = "SQLite: expressions (subqueries, IN, EXISTS)"
+url = "https://www.sqlite.org/lang_expr.html"
+note = "See 'The IN and NOT IN operators' table and 'Subquery Expressions'."
+
+[[resources]]
+title = "Modern SQL: three-valued logic"
+url = "https://modern-sql.com/concept/three-valued-logic"
+note = "Why NOT IN with a NULL in the list can never be TRUE."
+
+[predict]
+question = "users has 105 rows; support_tickets.opened_by_user_id contains some NULLs. How many rows does `SELECT * FROM users WHERE user_id NOT IN (SELECT opened_by_user_id FROM support_tickets)` return?"
+choices = ["The users who never opened a ticket (65)", "0", "105", "An error"]
+answer = 1
+why = "`x NOT IN (a, b, NULL)` means `x <> a AND x <> b AND x <> NULL`; the last term is UNKNOWN, so the whole condition is never TRUE. NOT EXISTS (or filtering NULLs out of the subquery) gives the intended 65."
+
+[followup]
+question = "Your latest_subscription query uses `started_at = (SELECT MAX(started_at) ...)`. What breaks if a customer has two subscriptions starting the same day, and how would you make it return exactly one row?"
+answer = "Both rows match the max, so the customer appears twice. Add a deterministic tie-breaker: compare (started_at, subscription_id) as a pair with NOT EXISTS of a 'newer' row, or use ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY started_at DESC, subscription_id DESC) = 1 (window functions, next module)."

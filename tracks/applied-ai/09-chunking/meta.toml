@@ -1,0 +1,38 @@
+title = "Chunking: fixed windows vs document structure"
+minutes = 35
+concepts = ["chunking", "chunk overlap", "structure-aware splitting", "chunk metadata", "character offsets", "size distribution"]
+hints = [
+  "fixed_chunks is a while loop: emit text[start:min(start+size, len)], stop as soon as a chunk reaches the end, else start += size - overlap. Validate size/overlap first. For structure_chunks, first turn the document into a list of blocks (heading line, fenced code block, paragraph = consecutive non-blank lines), each with trimmed (start, end) offsets and its section path.",
+  "Walk lines with a running offset (`splitlines(keepends=True)`). A line starting with ``` opens a fence: consume lines until the closing ``` and treat the whole thing as one block, so '#' and blank lines inside code are ignored. A heading of level L drops every stacked heading with level >= L, then pushes itself; the section is the titles joined with ' > '.",
+  "Packing: keep a current [start, end, section]. A block joins it only if it is not a heading, has the same section, and block_end - current_start <= max_chars; otherwise flush and start a new one. A paragraph longer than max_chars is flushed into its own pieces: cut at the last whitespace in text[pos:pos+max_chars+1] (hard cut if none), trim, skip the whitespace, repeat. Percentile p: sorted_sizes[max(1, ceil(p/100*n)) - 1].",
+]
+
+[[resources]]
+title = "Pinecone: Chunking strategies for LLM applications"
+url = "https://www.pinecone.io/learn/chunking-strategies/"
+note = "Fixed-size vs content-aware chunking, and how chunk size trades precision against context."
+
+[[resources]]
+title = "Anthropic: Introducing Contextual Retrieval"
+url = "https://www.anthropic.com/news/contextual-retrieval"
+note = "Why chunks lose their context, and the fix (prepending document context) you build in a later exercise."
+
+[[resources]]
+title = "Claude Docs: Embeddings"
+url = "https://platform.claude.com/docs/en/build-with-claude/embeddings"
+note = "Context lengths of real embedding models, which put an upper bound on chunk size."
+
+[predict]
+question = "You chunk a help-center article with fixed 400-character windows and no overlap. A user asks a question whose answer is one sentence straddling characters 390-430. What happens at retrieval time?"
+choices = [
+  "Nothing bad: the embedding model sees the whole article anyway",
+  "The answer is split across two chunks, so neither chunk alone matches the question well",
+  "The chunker automatically moves the boundary to the end of the sentence",
+  "The second chunk inherits the first chunk's embedding",
+]
+answer = 1
+why = "Fixed windows are blind to sentences and sections. Half an answer in each chunk scores poorly in both; overlap or structure-aware boundaries are the fixes."
+
+[followup]
+question = "Your structure-aware chunker emits a chunk that is just '## Steps' (a heading whose following paragraph didn't fit). Why is that a problem, and what are two ways to fix it?"
+answer = "A bare heading has almost no content, so it pollutes results (it matches many queries weakly) and wastes an index slot. Fixes: always attach a heading to the next block even if that overflows a little, or drop heading-only chunks and instead carry the heading path in metadata and prepend it to each chunk's text before embedding (a 'contextual header'). Also consider merging tiny chunks into their neighbour."

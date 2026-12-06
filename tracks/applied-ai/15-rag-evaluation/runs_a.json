@@ -1,0 +1,71 @@
+{
+ "config": {
+  "name": "a",
+  "k": 3,
+  "max_tokens": 400,
+  "retriever": "bm25",
+  "model": "claude-haiku-5-5"
+ },
+ "runs": [
+  {
+   "case_id": "refund-monthly",
+   "retrieved_ids": [
+    "kb-11",
+    "kb-37",
+    "kb-20"
+   ],
+   "answer": "Monthly plans are not refundable. [kb-11]",
+   "stop_reason": "end_turn",
+   "input_tokens": 484,
+   "output_tokens": 20
+  },
+  {
+   "case_id": "offline-mobile",
+   "retrieved_ids": [
+    "kb-38",
+    "kb-33",
+    "kb-29"
+   ],
+   "answer": "Yes, Kestrel's mobile apps offer offline mode, which keeps the last 20 boards you opened available [kb-33]. Automations and workspace settings can only be edited on the web, not in the mobile apps [kb-33].",
+   "stop_reason": "end_turn",
+   "input_tokens": 494,
+   "output_tokens": 78
+  },
+  {
+   "case_id": "admin-invoices",
+   "retrieved_ids": [
+    "kb-08",
+    "kb-22",
+    "kb-02"
+   ],
+   "answer": "No, an Admin cannot download invoices, because Admins manage members, integrations and workspace settings but cannot see invoices [kb-02]. Only Owners can download invoices [kb-08].",
+   "stop_reason": "end_turn",
+   "input_tokens": 535,
+   "output_tokens": 64
+  },
+  {
+   "case_id": "failed-payment",
+   "retrieved_ids": [
+    "kb-10",
+    "kb-09",
+    "kb-19"
+   ],
+   "answer": "If a card payment fails, Kestrel retries it 3 times over 9 days and emails the billing contact after each attempt [kb-10]. If every retry fails, the workspace switches to read-only until the balance is paid [kb-10]. No data is deleted because of a failed payment [kb-10].",
+   "stop_reason": "end_turn",
+   "input_tokens": 510,
+   "output_tokens": 97
+  },
+  {
+   "case_id": "nonprofit-discount",
+   "retrieved_ids": [
+    "kb-18",
+    "kb-24",
+    "kb-09"
+   ],
+   "answer": "I don't know based on the provided documents.",
+   "stop_reason": "end_turn",
+   "input_tokens": 485,
+   "output_tokens": 14
+  }
+ ]
+}

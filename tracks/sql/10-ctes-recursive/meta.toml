@@ -1,0 +1,33 @@
+title = "CTEs and recursive CTEs: date spines, streaks, hierarchies"
+minutes = 30
+concepts = ["WITH (common table expressions)", "WITH RECURSIVE", "date spine / zero-filling", "gaps and islands", "hierarchy traversal", "UNION vs UNION ALL in recursion"]
+hints = [
+  "A recursive CTE has an anchor SELECT (the first rows) UNION ALL a recursive SELECT that reads the CTE itself and stops when its WHERE produces no rows. For a date spine the anchor is '2025-06-01' and the step is date(day, '+1 day') while day < '2025-06-30'. LEFT JOIN the counts onto the spine and COALESCE the NULLs to 0.",
+  "Gaps and islands: take one row per (customer, active day), number the days with ROW_NUMBER() within each customer, and compute julianday(day) - rn. Consecutive days share that value because both sides go up by 1; a gap changes it. GROUP BY customer and that value, HAVING COUNT(*) >= 3.",
+  "For the tree: anchor = the root customer with depth 0 and path = its name; recursive step = JOIN account_parents ON parent_customer_id = tree.customer_id, then JOIN customers for the name, depth + 1, path || ' > ' || name. For the rollup, collect the ids the same way, then LEFT JOIN subscriptions with status IN ('active', 'past_due') and SUM mrr_cents; count accounts with COUNT(DISTINCT ...).",
+]
+
+[[resources]]
+title = "SQLite: The WITH clause"
+url = "https://www.sqlite.org/lang_with.html"
+note = "Section 3 has recursive examples (counting, org charts, the Mandelbrot set) and explains how the queue is processed."
+
+[[resources]]
+title = "PostgreSQL docs: WITH queries"
+url = "https://www.postgresql.org/docs/current/queries-with.html"
+note = "Section 7.8.2: recursive queries, search order, and cycle detection (the CYCLE clause)."
+
+[[resources]]
+title = "Modern SQL: WITH"
+url = "https://modern-sql.com/feature/with"
+note = "Why CTEs are 'literate SQL', and which databases support what."
+
+[predict]
+question = "Your account hierarchy accidentally contains a cycle (A is parent of B, B is parent of A). What does a WITH RECURSIVE ... UNION ALL traversal that also builds a path string do?"
+choices = ["Returns A and B once each", "Runs forever (or until a limit)", "Raises a 'cycle detected' error"]
+answer = 1
+why = "UNION ALL never discards rows, and the growing path makes every row new anyway, so the recursion never runs out of work. UNION (without ALL) stops cycles only when the recursive rows are exact duplicates, i.e. no depth or path column. Guard with a depth limit, a 'path NOT LIKE' check, or Postgres's CYCLE clause."
+
+[followup]
+question = "Why does the gaps-and-islands trick (date minus ROW_NUMBER) need DISTINCT days first?"
+answer = "ROW_NUMBER increases by 1 per row. If a customer has two events on the same day, that day gets two row numbers, so 'date - rn' drops by one and the island splits in the wrong place. Deduplicate to one row per entity per day (SELECT DISTINCT customer_id, date(...)) before numbering, or use DENSE_RANK over the day, which gives equal days the same number."

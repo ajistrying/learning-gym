@@ -1,0 +1,38 @@
+title = "Message Batches: cost-aware pipelines"
+minutes = 35
+concepts = ["Message Batches API", "custom_id", "processing_status / request_counts", "polling", "results in any order", "succeeded / errored / expired / canceled", "retryable vs invalid", "50% batch pricing", "cost and latency report"]
+hints = [
+  "`build_requests`: each item is `{\"custom_id\": cid, \"params\": {...}}` where params are the same kwargs you'd give `messages.create` (model, max_tokens, system, messages). Keep a `seen` set and check `CUSTOM_ID.match(cid)`.",
+  "`run_batch`: `batch = client.messages.batches.create(requests=requests)`, then `while batch.processing_status != \"ended\":` sleep, count the poll, `batch = client.messages.batches.retrieve(batch.id)`; check the poll count before sleeping. Then `for item in client.messages.batches.results(batch.id):` and branch on `item.result.type`.",
+  "The invalid-request check is two levels deep: `item.result.error.error.type == \"invalid_request_error\"` (the outer `.error` is the error envelope whose type is \"error\"). Store `item.result.error.error.message` in `failed`; every other non-succeeded result goes to `retry`. `wall_seconds` is `(batch.ended_at - batch.created_at).total_seconds()`.",
+]
+
+[[resources]]
+title = "Claude docs: Batch processing"
+url = "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+note = "Limits, pricing, the request/result shapes, result types, and caching inside batches."
+
+[[resources]]
+title = "Claude docs: Rate limits (Message Batches section)"
+url = "https://platform.claude.com/docs/en/api/rate-limits#message-batches-api"
+note = "Batches have their own limits on HTTP requests and queued batch requests."
+
+[[resources]]
+title = "Claude docs: Pricing"
+url = "https://platform.claude.com/docs/en/about-claude/pricing"
+note = "Batch rates per model, and how they stack with prompt caching."
+
+[predict]
+question = "You submit 1,000 requests in a batch. Ten have a malformed messages array. When do you find out?"
+choices = [
+  "create() raises a 400 and nothing is submitted",
+  "create() succeeds; the ten come back as errored results (invalid_request_error) after the batch ends",
+  "The batch status becomes 'failed' and no results are available",
+  "Those ten are silently skipped and missing from the results",
+]
+answer = 1
+why = "Params inside a batch are validated asynchronously. The batch runs; the bad requests come back errored with invalid_request_error when processing ends, and aren't billed. That's why you test one request on the Messages API before submitting a large batch."
+
+[followup]
+question = "Your batch job crashed halfway through downloading results. How should the pipeline be built so a re-run is safe and cheap?"
+answer = "Persist the batch id right after create() and derive custom_ids from your own record ids. On restart, retrieve the same batch (results stay available for 29 days) instead of submitting a new one, upsert results keyed by custom_id so re-writing is harmless, and resubmit only the retryable failures (server errors, expired, canceled) as a new, smaller batch."

@@ -1,0 +1,33 @@
+title = "Schema design for an AI feature: conversations, feedback, evals"
+minutes = 40
+concepts = ["normalization", "foreign keys", "ON DELETE CASCADE", "CHECK constraints", "UNIQUE / composite keys", "indexes for access patterns", "PRAGMA foreign_keys"]
+hints = [
+  "Go table by table and ask two questions: what makes a row invalid (NOT NULL, CHECK, REFERENCES), and what makes two rows duplicates (PRIMARY KEY / UNIQUE)? Each bad row in the spec maps to exactly one of those.",
+  "A composite UNIQUE (conversation_id, seq) does double duty: it forbids duplicate positions and it is an index whose order matches `WHERE conversation_id = ? ORDER BY seq`. The same trick covers feedback lookups by message. Conversations by customer still need an explicit CREATE INDEX on (customer_id, created_at).",
+  "Queries: thumbs-down rate is feedback JOIN messages JOIN conversations, GROUP BY model, with SUM(rating = -1) and a 100.0 * ... / COUNT(*) rounded to 1 place. Regressions are a self-join of eval_results on case_id, one side filtered to each run's id. Unanswered = the message whose seq equals the conversation's MAX(seq) has role 'user'.",
+]
+
+[[resources]]
+title = "SQLite: Foreign key support"
+url = "https://www.sqlite.org/foreignkeys.html"
+note = "Section 2 (enabling with PRAGMA foreign_keys) and section 4.3 (ON DELETE actions)."
+
+[[resources]]
+title = "SQLite: CREATE TABLE (constraints)"
+url = "https://www.sqlite.org/lang_createtable.html"
+note = "CHECK, UNIQUE and NOT NULL semantics, and why INTEGER PRIMARY KEY is the rowid."
+
+[[resources]]
+title = "PostgreSQL docs: Constraints"
+url = "https://www.postgresql.org/docs/current/ddl-constraints.html"
+note = "The same ideas in Postgres, plus exclusion constraints and deferrable FKs."
+
+[predict]
+question = "You declare `conversation_id INTEGER REFERENCES conversations(id)` in SQLite and insert a message pointing at conversation 999, which doesn't exist. What happens on a fresh connection?"
+choices = ["IntegrityError: FOREIGN KEY constraint failed", "The insert succeeds silently", "SQLite creates conversation 999"]
+answer = 1
+why = "SQLite parses foreign keys but only enforces them when `PRAGMA foreign_keys = ON` is set on that connection. It is off by default for backwards compatibility. Postgres always enforces them."
+
+[followup]
+question = "Product now wants to store the full prompt sent to the model for each assistant message (often 20-100 KB) plus latency and cost. Where do you put it, and why?"
+answer = "Not as extra columns on messages if the transcript query is hot: wide TEXT/JSON blobs bloat the pages that the transcript scan reads. Put it in a 1:1 side table (e.g. completions(message_id PRIMARY KEY REFERENCES messages ON DELETE CASCADE, prompt, latency_ms, cost_usd, model_version)), or in object storage with a key in the table. Latency and cost are small and often aggregated, so they can live on that side table with an index if you report on them. Mention retention/PII: prompts may contain customer data, so a separate table also makes TTL deletes and access control easier."

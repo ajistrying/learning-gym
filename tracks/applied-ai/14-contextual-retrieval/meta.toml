@@ -1,0 +1,34 @@
+title = "Contextual retrieval and query rewriting"
+minutes = 45
+concepts = ["contextual retrieval", "chunk context generation", "prompt caching for the shared document", "cache usage fields", "recall@k and MRR", "query rewriting", "multi-query expansion", "reciprocal rank fusion"]
+hints = [
+  "Two independent halves. Indexing time: for each chunk, one call that sees the whole guide plus the chunk; prepend the reply to the chunk before indexing. Query time: one call that turns a follow-up into standalone queries; search each and fuse.",
+  "Caching is a prefix match, so the cached part must be byte-identical across the chunk calls: system prompt, then the document block carrying `cache_control`. Everything that varies (the chunk) goes after the breakpoint, in a second text block. The usage fields `cache_creation_input_tokens` and `cache_read_input_tokens` prove it worked.",
+  "`recall_at_k` is a sum of booleans over the labeled set divided by its length. For `mrr`, take the ranked ids from `index.search(query, k)` and add `1 / (ranked.index(gold) + 1)` when the gold id is there. `retrieval_gain` builds two `BM25Index`es and calls both helpers on each.",
+  "`re.findall(r\"<query>(.*?)</query>\", text, re.S)` pulls the queries out. `multi_query_search` is `rrf([[id for id, _ in index.search(q, 10)] for q in queries])[:k]`.",
+]
+
+[[resources]]
+title = "Anthropic: Introducing Contextual Retrieval"
+url = "https://www.anthropic.com/engineering/contextual-retrieval"
+note = "The technique, the context prompt, cost with prompt caching, and the measured drop in retrieval failures."
+
+[[resources]]
+title = "Claude docs: Prompt caching"
+url = "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+note = "Breakpoints, prefix matching, minimum cacheable length, TTL and the usage fields."
+
+[[resources]]
+title = "Claude docs: Embeddings"
+url = "https://platform.claude.com/docs/en/build-with-claude/embeddings"
+note = "The dense side of retrieval: contextual chunks are embedded the same way they are BM25-indexed."
+
+[predict]
+question = "You contextualize 400 chunks of one 30-page manual, one call per chunk with the manual cached. Which part of the bill does prompt caching shrink?"
+choices = ["Output tokens: the contexts get shorter", "Input tokens: the manual is written to the cache once and read at about a tenth of the price on the other calls", "Nothing: caching only helps chat conversations"]
+answer = 1
+why = "Each call re-sends the whole manual. With the manual as a cached prefix, call 1 pays a ~1.25x write and calls 2..400 pay ~0.1x for those tokens. Output is unchanged. In this exercise's fixtures 62% of all input tokens across the 12 calls came from the cache, and that share rises with more chunks per document."
+
+[followup]
+question = "Interview probe: contextual retrieval adds an LLM call per chunk at indexing time. When is it not worth it, and what do you do when a document changes?"
+answer = "Skip it when chunks already stand alone (FAQ entries, product records, short articles with titles in the text), when the corpus is tiny enough to fit in the prompt, or when cheaper fixes work: prepend the document title and section headings to every chunk, or use better chunk boundaries. It pays off for long documents whose chunks lose their subject, such as manuals, contracts and filings. On change, re-chunk the edited document and re-contextualize only its chunks (the context depends on the whole document, so all of that document's chunks, not just the edited one); key the stored contexts by a hash of (document text, chunk text, prompt version, model) so unchanged ones are reused and a prompt change triggers a planned backfill."

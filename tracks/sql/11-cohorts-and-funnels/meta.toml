@@ -1,0 +1,33 @@
+title = "Cohort retention and conversion funnels"
+minutes = 35
+concepts = ["cohort assignment", "retention at month N", "right-censoring (cohorts too young)", "pivot with CASE / FILTER", "funnels with time windows", "ordered event sequences"]
+hints = [
+  "Build it in layers with CTEs: (1) one row per customer with their cohort and first month, from paying subscriptions only (mrr_cents IS NOT NULL); (2) CROSS JOIN with the offsets (0), (3), (6), (12) using a VALUES CTE; (3) drop the (customer, offset) pairs whose target month is after 2025-06-01, since you can't observe them yet; (4) flag each remaining pair as active or not.",
+  "A customer is active in the month starting M when some paying subscription has started_at < M + 1 month and (ended_at IS NULL OR ended_at >= M). EXISTS (...) returns 0/1 in SQLite, so SUM it for retained and COUNT(*) for eligible. The matrix is the same numbers pivoted with MAX(CASE WHEN n = 3 THEN pct END) AS m3, which naturally leaves NULL where there's no data.",
+  "Funnel: per user, step1 = MIN(t) of 'login'; step2 = MIN(t) of a 'dashboard_viewed' with t >= step1.t AND t < step1.t + :window_days; step3 the same from step2 to 'report_created'. Use t = julianday(occurred_at) so the mixed 'T'/' ' timestamps compare as numbers, and JOIN users to drop anonymous and orphaned events. Count the rows of each step CTE.",
+]
+
+[[resources]]
+title = "SQLite: Date and time functions"
+url = "https://www.sqlite.org/lang_datefunc.html"
+note = "Modifiers like 'start of month' and '+3 months', and julianday() for arithmetic on timestamps."
+
+[[resources]]
+title = "Modern SQL: FILTER clause (pivoting)"
+url = "https://modern-sql.com/feature/filter"
+note = "COUNT(*) FILTER (WHERE ...) and the CASE-inside-aggregate fallback, which is how you pivot a cohort table."
+
+[[resources]]
+title = "SQLite: The WITH clause"
+url = "https://www.sqlite.org/lang_with.html"
+note = "CTEs, and VALUES as a small inline table."
+
+[predict]
+question = "A retention table shows the newest cohort with 0% retained at month 12. The cohort started 4 months ago. What's wrong?"
+choices = ["Nothing: they all churned", "The month-12 cell should be NULL / absent, not 0%: those customers can't be observed yet", "The cohort is too small to matter"]
+answer = 1
+why = "That's right-censoring. A customer who signed up 4 months ago hasn't had a month 12 yet, so counting them as 'not retained' drags the curve down. Only count (customer, offset) pairs whose target month is in the past, and leave the cell empty otherwise."
+
+[followup]
+question = "Product asks: 'what % of users who log in create a report?' You get 17/58 with no time window and 1/58 with 30-day windows between each step. Which do you report?"
+answer = "Neither number on its own. The unwindowed number counts users who created a report months later for unrelated reasons; the strict sequential, windowed one is a real activation funnel but sensitive to the window choice. Report the windowed funnel with the window stated ('within 30 days of first login'), show how it moves with 7/30/90 days, and note the small sample: with 58 users and two months of events, the confidence interval is wide. Ask what decision the number feeds before tuning the definition."

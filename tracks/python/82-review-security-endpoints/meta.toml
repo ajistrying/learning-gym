@@ -1,0 +1,38 @@
+title = "Code review: a security-sensitive PR"
+minutes = 25
+concepts = ["code review", "security review", "trust boundaries", "authorization", "OWASP"]
+hints = [
+  "List every value the client controls (params, headers, cookies) and follow each one to where it is used. Then compare each handler's docstring promise with the checks it actually makes.",
+  "Four sink classes: SQL text, a filesystem path, a deserializer, and a handler that checks authentication but not authorization. Then look at what leaves the system: two log lines, one error body, and one comparison of a secret.",
+  "Lines to stare at: the f-string query in `search_reports`, `EXPORT_DIR / str(user.org_id) / name`, `pickle.loads`, the body of `delete_report` (compare with `get_report`), the `headers=%s` log call, the rotation log line, the 404 body in `download_export`, and `== expected_key`.",
+]
+
+[[resources]]
+title = "OWASP Cheat Sheet: SQL Injection Prevention"
+url = "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"
+note = "Parameterized queries, and allow-listing for things that can't be parameters (like ORDER BY columns)."
+
+[[resources]]
+title = "OWASP Cheat Sheet: Deserialization"
+url = "https://cheatsheetseries.owasp.org/cheatsheets/Deserialization_Cheat_Sheet.html"
+note = "Why unpickling untrusted data is code execution; the Python section names pickle and yaml.load."
+
+[[resources]]
+title = "OWASP: Path Traversal"
+url = "https://owasp.org/www-community/attacks/Path_Traversal"
+note = "The ../ attack and the resolve-then-check defence."
+
+[[resources]]
+title = "OWASP Cheat Sheet: Logging"
+url = "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+note = "The 'data to exclude' list: session ids, access tokens, keys."
+
+[predict]
+question = "In Python, what is `Path('/srv/exports/12') / '/etc/passwd'`?"
+choices = ["Path('/srv/exports/12/etc/passwd')", "Path('/etc/passwd')", "ValueError: absolute path", "Path('/srv/exports/12//etc/passwd')"]
+answer = 1
+why = "Joining an absolute path discards everything to its left (same as os.path.join). So even without '../', a user-supplied absolute name escapes the base directory."
+
+[followup]
+question = "What were all 8 planted issues?"
+answer = "Blockers: SQL injection through `q` in the f-string query (55-58); path traversal via `name` in download_export, including absolute names (76-79); pickle.loads on a client cookie = remote code execution (86-93); delete_report checks login but not admin or org, so any user deletes any report (98-101). Majors: request headers (Authorization, Cookie) written to logs (54); the new API key written to logs (112-113). Minors: the 404 body leaks the server path and OS error (80-81); `==` on a secret instead of hmac.compare_digest (119). Done well and worth saying so: `sort` is allow-listed before it reaches ORDER BY, and get_report checks the org and returns 404 rather than 403, which doesn't confirm that other orgs' ids exist."

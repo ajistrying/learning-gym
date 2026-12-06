@@ -1,0 +1,38 @@
+title = "Lexical search: BM25 and an inverted index from scratch"
+minutes = 40
+concepts = ["inverted index", "postings list", "IDF", "BM25", "term-frequency saturation (k1)", "length normalization (b)", "TF-IDF cosine"]
+hints = [
+  "Build everything in __init__: tokenize each doc, record doc_len[doc_id], and for each distinct term add postings[term][doc_id] = count (collections.Counter does the counting). avgdl is the mean doc length; n_docs is len(docs).",
+  "Per (term, doc) contribution: idf(term) * tf * (k1 + 1) / (tf + k1 * (1 - b + b * doc_len / avgdl)), with idf = ln(1 + (N - n + 0.5) / (n + 0.5)) where n = number of docs containing the term. Use set(tokenize(query)) so a repeated query word counts once.",
+  "search must not loop over every document: for each query term, walk only postings[term].items() and add its contribution into a scores dict, then sort by (-score, doc_id) and slice k. TfIdf: idf = ln((1+N)/(1+df)) + 1, doc vector {term: tf*idf}, precompute each doc's norm; cosine = dot / (|q| * |d|), skipping query terms you have never seen.",
+]
+
+[[resources]]
+title = "Wikipedia: Okapi BM25"
+url = "https://en.wikipedia.org/wiki/Okapi_BM25"
+note = "The formula, the IDF variants, and what k1 and b control."
+
+[[resources]]
+title = "Wikipedia: tf-idf"
+url = "https://en.wikipedia.org/wiki/Tf%E2%80%93idf"
+note = "The weighting scheme BM25 grew out of, with worked examples."
+
+[[resources]]
+title = "Weaviate: Hybrid search explained"
+url = "https://weaviate.io/blog/hybrid-search-explained"
+note = "Where BM25 still beats embeddings in real systems (preview of exercise 12)."
+
+[predict]
+question = "Doc A mentions 'refund' 50 times in 300 words (keyword stuffing). Doc B mentions it 3 times in 60 words. Same corpus, default k1=1.2, b=0.75. What does BM25 do?"
+choices = [
+  "A scores about 17x higher than B because its term frequency is 17x higher",
+  "Both get exactly the same score because BM25 only checks presence",
+  "A's advantage is small: term frequency saturates (capped at idf*(k1+1)) and A is penalized for its length",
+  "B scores 0 because short documents are filtered out",
+]
+answer = 2
+why = "tf/(tf + k1*norm) flattens out fast, and b stretches the denominator for long docs. That is the whole point of BM25 over raw TF-IDF: diminishing returns for repetition."
+
+[followup]
+question = "A user searches 'customer paid too much' and BM25 never returns the article that explains overpayments. Why, and what are three fixes?"
+answer = "Vocabulary mismatch: the article says 'overpayments' and 'more than the balance', and BM25 only matches exact tokens ('paid' != 'payment', 'much' appears nowhere useful). Fixes: query expansion or synonyms ('paid too much' -> 'overpayment'), stemming or lemmatization so word variants match, boosting the title field, or (the big one) adding dense embeddings and fusing both rankings (exercises 11-12). Document expansion (have Claude generate likely questions per chunk) also works."

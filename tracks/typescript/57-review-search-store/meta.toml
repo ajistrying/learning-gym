@@ -1,0 +1,32 @@
+title = "Code review: a typeahead search store"
+minutes = 30
+concepts = ["code review", "async races", "resource lifecycles", "caching", "dates and time zones"]
+hints = [
+  "Ask what changes over time: the query on each keystroke, the account, the mounted widgets, the clock. For each, what does this code assume stays fixed?",
+  "Look for: a cache key that misses an input, responses that can arrive out of order, listeners added but never removed, a cache with no limit, retries with no delay, UTC dates shown as local days, state mutated in place, magic numbers.",
+  "The blocker is about the cache key (line 18 and its uses). Then 64 (ordering), 42 (listeners), 65 (cache size), 77 (retry), 98 (dates), 51 (mutation), 95 (constants).",
+]
+
+[[resources]]
+title = "Google eng-practices: Writing code review comments"
+url = "https://google.github.io/eng-practices/review/reviewer/comments.html"
+
+[[resources]]
+title = "MDN: AbortController"
+url = "https://developer.mozilla.org/en-US/docs/Web/API/AbortController"
+note = "One way to drop superseded requests: abort the old one when a new query starts."
+
+[[resources]]
+title = "MDN: Date"
+url = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date"
+note = "UTC vs local getters, and why `toISOString()` is always UTC."
+
+[predict]
+question = "The user types 'ab' then 'abc'. The 'ab' request takes 800ms, the 'abc' one 200ms. What does the dropdown end with?"
+choices = ["Results for 'abc'", "Results for 'ab'", "Whichever finished first"]
+answer = 1
+why = "Each response writes `hits` when it arrives, so the last one to arrive wins: 'ab' at 800ms overwrites 'abc'. Nothing checks that a response still matches the latest query."
+
+[followup]
+question = "What were all the planted issues?"
+answer = "Blocker: module-global cache keyed by query only, so results leak across accounts (18, 55, 65; switchAccount doesn't clear it). Major: stale responses overwrite newer ones (64), window listeners never removed on unsubscribe (42-43), unbounded cache (65), 5 immediate retries on any error (77). Minor: UTC dates grouped as local days (94-98), state mutated in place and the same object emitted (51 etc.). Nit: magic numbers (77, 95)."

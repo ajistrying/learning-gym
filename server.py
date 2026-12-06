@@ -67,7 +67,7 @@ def solution(ex_id: str):
     s = _status(ex["id"], gym.progress(), dt.date.today().isoformat())
     if not s["solved"] or s["review_due"]:
         raise HTTPException(403, "Solve it first (or finish the due review) to unlock the reference solution.")
-    name = "solution.ts" if ex["kind"] == "ts" else "solution.py"
+    name = "solution." + {"ts": "ts", "sql": "sql"}.get(ex["kind"], "py")
     return {"name": name, "content": (ex["src"] / name).read_text()}
 
 
@@ -78,7 +78,7 @@ async def exercise(ex_id: str):
     gym.set_state("current", ex["id"])
     editable = gym.EDITABLE[ex["kind"]]
     is_test = lambda p: p.name.startswith("test_") or p.name.endswith(".test.ts")  # noqa: E731
-    names = sorted((p for p in ws.glob("*.[pt][ys]")), key=lambda p: (p.name != editable, is_test(p), p.name))
+    names = sorted((p for p in ws.glob("*") if p.suffix in {".py", ".ts", ".sql"}), key=lambda p: (p.name != editable, is_test(p), p.name))
     files = [{"name": p.name, "content": p.read_text(), "editable": p.name == editable} for p in names]
     meta = ex["meta"]
     return {"id": ex["id"], "track": ex["track"], "kind": ex["kind"], "title": meta["title"],

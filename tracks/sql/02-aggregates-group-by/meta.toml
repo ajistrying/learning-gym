@@ -1,0 +1,33 @@
+title = "Aggregates, GROUP BY and HAVING"
+minutes = 20
+concepts = ["COUNT(*) vs COUNT(col)", "COUNT(DISTINCT)", "GROUP BY", "HAVING vs WHERE", "aggregates skip NULL", "NULL forms its own group"]
+hints = [
+  "`GROUP BY x` turns many rows into one row per distinct x; every other selected column must be an aggregate. `COUNT(*)` counts rows, `COUNT(col)` counts non-NULL values of col, `COUNT(DISTINCT col)` counts distinct non-NULL values.",
+  "Filter rows before grouping with WHERE, filter groups after grouping with HAVING (`HAVING COUNT(*) >= 4`). Refunds are negative payments, so a plain SUM already nets them out; rows with a NULL method form their own group.",
+  "For csat_summary there is no GROUP BY at all: the whole table is one group. AVG ignores NULLs; to see what happens if you wrongly treat 'not rated' as 0, average `COALESCE(csat, 0)`. Wrap both in ROUND(..., 2).",
+]
+
+[[resources]]
+title = "SQLite: aggregate functions"
+url = "https://www.sqlite.org/lang_aggfunc.html"
+note = "count(X) vs count(*), avg/sum/total, DISTINCT inside an aggregate."
+
+[[resources]]
+title = "PostgreSQL tutorial: aggregate functions"
+url = "https://www.postgresql.org/docs/current/tutorial-agg.html"
+note = "Short, clear explanation of WHERE vs HAVING with examples."
+
+[[resources]]
+title = "Modern SQL: the FILTER clause"
+url = "https://modern-sql.com/feature/filter"
+note = "Preview of conditional aggregates (exercise 05) and which databases support FILTER."
+
+[predict]
+question = "support_tickets has 62 rows; csat is filled in on 24 of them. What does `SELECT COUNT(csat), COUNT(*) FROM support_tickets` return?"
+choices = ["62, 62", "24, 62", "24, 24", "62, 24"]
+answer = 1
+why = "COUNT(col) skips NULLs, COUNT(*) counts rows. The same rule makes AVG(csat) the average of rated tickets only."
+
+[followup]
+question = "A stakeholder asks for 'average CSAT'. You get 3.08 with AVG(csat) and 1.19 with AVG(COALESCE(csat, 0)). Which do you report and what do you add?"
+answer = "AVG(csat), the average over rated tickets (3.08), because an unrated ticket is unknown, not a score of 0. Always report the response rate next to it (24 of 62 rated, 39%): a high average over a tiny, self-selected sample is weak evidence."

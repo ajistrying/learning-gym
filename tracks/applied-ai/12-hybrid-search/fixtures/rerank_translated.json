@@ -1,0 +1,40 @@
+{
+  "id": "msg_011Chjoazk9Eh1tGeHwpT9m8",
+  "container": null,
+  "content": [
+    {
+      "signature": "CAQS3goKEAgUGAI4AUIIdGhpbmtpbmcSDO6ppksqLIaExqaz6xoMARlw/zwOo8z4xrRGIjDLO4DlDip2ocIi+rva26SsYXvWns3jmNRTTrGdTYbl6hnh0uewmYRRreb/7EGhyYcq+wkHX4MC2tE78X8WwD42cdT9iyCKIOBLMMfUR+DJd0zOlQfv13tuXKmtH+gX95zDR9abh/DdiY/d+QtV3jCq7i81ck/GtFIJG20PkTLRIYrbQFgzEvqxm9uVcP38LXOPTIBgNrPBsZpIlFwFqL95BibEuBz87oWSR/BkQ48GvtwTFcHoK82Tye7RvAq3mf0hY/enBkgY4wbEb7lYSTeoW0P4KlEJptygbVA4vz8hVRriOy+81f9gItPf71VOR7T9qzpmVnnAxQ2578//cMjhkCqIlVaoin6l6PsmxURBQEKvsgmFwWDVrv1l1rS0uOhwK4u5YhqIL9F3HdC4vkzu9CcxvRDJMQ58Plr+kDRjkK343FtFlNs2Qt6yZRj2hwftstINz6T0eQ6mEq41z/zLNmo7eNIzfb1zPDhEG58sjdukkhwBHdMwDNuVx1hYRnhWQ8L2PeQbdd4/dCEAIpeQuhX4aQXY0H7Xox6GRkmxpiVrF5OHZFZFxST9AtO8xiRYG2zcov3NS3MfL5Ko6Nl2nvEVUGpF0MU7OpzbNcqEL3lZ4eq5Mx/FOdylYv1XNqVrjr9nDjPw0NF8ao6WWuGhVZLLU4lORcF2EvHQA7k8lCc54/QgyyIQTvbWUDbp5obIX+2ct75dP4k/vd2L2nuxl7i5csWV9mIiyJ4JeL51oPvgIBgwdXlEuuAaqomWhM3mMOaBriLEla+ThExAfyd0oLA5xMpEXx0JxTl2Zb1Ei85y0cLL/L6CUBn3GKWp91WQfIJ52bmHjm8l2AqEgsG1nw41lfLO9hplJo+I6/DRZuZj5JrXDon33t0mNFGFbvjQuPMFYbOEPbSweT7kR7BttSFv1t0mVwE18nIy8ukJnO1MC7/t0txGtwcq3LzvNX9mrcFrhpjxwe21K9PVHsAj6PSdwEvb8Vn0VoSlaZcL+XlB+fe5v5IZYeAb/PmOBVV/c5HE1JpIfBoDOmeHmGJWbdY/bJgIQTAVuvRCi6cq3scAFfiGUSAc9g7nG5s4OLIwB89CnpFUDCw99a2LZ7R6lx1Sw/sOwDnphZ8fzu6S93vwThcdfpBmiG4fFr5943A9jUdr/o7gpd5WsXK29/+w5MwXHz0ll3wUAYHussFcVR/lISl883JnBxzs8yGdmf/KkKEMmCOLLpWxhUabTIliE8yV0TxTPZeaoeDvAIGKGequGJyEUfKSfD7BYcS3peqI+OaMhqyEGXqMvQz9U4EFqdVocXCSn2EXzu9TJsAfWcexuHnbZFqUGOBriNn/H5PBqZY/FvCHOHhtSv0nRd2HTkWOo2QYlO12qVodYNC/KLEPAML2k2T63fFtpajiNzow6nnnG1k5ckMryh0aGSXdf2Xpi7d0QlexeNydSqz9CfFJXkd9C7h9q0ob71fQG/nt6lyTIUkC1t5alN/3sIVubeSrTBFJuiTQeEzNyeagXV+rMTmbCOtfAwgNTNJAgg/r6VoUOO9602TBq6Br9FvtJGPImqvAlHNmRaI32GXD2+kO11/Oa1+4O4y63GiVA/RHoPpBIdME/CUI/XgjCiIzD5X1J2QkkTolspzAvBNj0cAwUITfytfk7jMfSwJ7aSgp4U5vLDmp0xhiYVv5/18PmjfK8zsjY7Pml/o9TR2I1aVb6Fx6lCPZpa8oaVc7q1qym8Vf4+1o6bGOwV+68DSUrLfwz68QPde4sLZ7y0MYAQ==",
+      "thinking": "",
+      "type": "thinking"
+    },
+    {
+      "citations": null,
+      "text": "[\"invoice-pdf-language\", \"void-invoice\", \"recurring-invoices\", \"customer-statements\", \"plans-and-pricing\", \"xero-integration\", \"team-roles-permissions\", \"slack-integration\"]",
+      "type": "text"
+    }
+  ],
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "inference_geo": "global",
+    "input_tokens": 1549,
+    "output_tokens": 338,
+    "output_tokens_details": {
+      "thinking_tokens": 267
+    },
+    "server_tool_use": null,
+    "service_tier": "standard",
+    "speed": "standard"
+  }
+}
