@@ -1,0 +1,39 @@
+title = "Multi-agent topology: one task, three shapes"
+minutes = 45
+concepts = ["single agent vs multi-agent", "supervisor + specialists", "peer handoffs", "Command(graph=Command.PARENT)", "shared vs private state", "context isolation", "measuring LLM calls and hops", "subgraph state schemas"]
+hints = [
+  "Everything is built from the given `make_agent` (a ReAct subgraph). The three topologies differ only in (a) who decides what runs next and (b) which messages each agent can see. Write `build_single` and `run` first and get the single-agent test green; the call counter is a callback passed in the invoke config.",
+  "Supervisor: the specialist node is a wrapper, not the subgraph itself, so you choose what crosses the boundary: invoke the agent with `[state[\"messages\"][0]]` and return only `AIMessage(out[\"messages\"][-1].text, name=name)`. The supervisor is stage 15's router plus a `Route.answer` on FINISH; it returns `Command(goto=..., update={\"hops\": [\"supervisor\"]})`.",
+  "Handoffs: the handoff tool takes `state: Annotated[dict, InjectedState]` and `tool_call_id: Annotated[str, InjectedToolCallId]`, so the LLM sees no arguments. It returns `Command(goto=target, graph=Command.PARENT, update=...)`. The subgraph's in-flight messages (including the AIMessage that called the tool) only reach the parent through that update, so send `[*state[\"messages\"], ToolMessage(..., tool_call_id=tool_call_id)]`.",
+  "Peers are added as compiled subgraphs: `builder.add_node(name, make_agent(...), destinations=(other,))`, then `add_edge(START, entry)` and nothing else: handoffs and `END` are the routing. If hops come out doubled, a subgraph is returning a reducer key it received; `make_agent` deliberately uses plain `MessagesState` so `hops` stays in the parent.",
+]
+
+[[resources]]
+title = "LangChain docs: Multi-agent (patterns and when to use them)"
+url = "https://docs.langchain.com/oss/python/langchain/multi-agent"
+note = "Subagents vs handoffs vs router, with the context-isolation and cost argument for each."
+
+[[resources]]
+title = "LangChain docs: Handoffs"
+url = "https://docs.langchain.com/oss/python/langchain/multi-agent/handoffs"
+note = "The handoff tool returning Command(goto=..., graph=Command.PARENT) and why the tool call needs a ToolMessage."
+
+[[resources]]
+title = "Anthropic: How we built our multi-agent research system"
+url = "https://www.anthropic.com/research/multi-agent-research-system"
+note = "The real trade-off with numbers: big gains on breadth-first research, about 15x the tokens of a chat, and why coding tasks fit it less well."
+
+[[resources]]
+title = "Anthropic: Building effective agents (when and when not to use agents)"
+url = "https://www.anthropic.com/research/building-effective-agents#when-and-when-not-to-use-agents"
+note = "Start with the simplest thing that works; add agents only when they measurably help."
+
+[predict]
+question = "Same question, same scripted model. Rank the three topologies by number of LLM calls, fewest first."
+choices = ["supervisor < handoffs < single", "single < handoffs < supervisor", "handoffs < single < supervisor", "All the same: the work is the same"]
+answer = 1
+why = "The single agent calls both tools in parallel and answers: 2 calls. Handoffs add a turn for the transfer: 4. The supervisor pays for every routing decision on top of each specialist's own loop: 3 + 2 + 2 = 7. Coordination is not free."
+
+[followup]
+question = "Your single agent works but its prompt has grown to 40 tools and quality is dropping. What would you check before splitting it into a multi-agent system, and which topology would you pick?"
+answer = "First check if the problem is context, not topology: trim tool descriptions, load tools dynamically, or route to a tool subset with one cheap classification (a workflow, not agents). Split only if groups of tools need different context, permissions or models, or the subtasks can run in parallel. Then pick a supervisor (or agent-as-tool subagents) when one place must own the plan and the final answer and specialists should keep private scratchpads; pick handoffs when the user should keep talking to whichever specialist holds control (support triage, sales -> billing). Measure calls, latency and task success before and after."

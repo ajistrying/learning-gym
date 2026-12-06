@@ -1,0 +1,38 @@
+title = "Memory architecture: short-term vs long-term"
+minutes = 45
+concepts = ["checkpointer vs Store", "namespaces", "Runtime context", "memory extraction", "profile vs collection memory", "update not append", "TTL and forgetting", "user isolation"]
+hints = [
+  "Two kinds of memory, two mechanisms. The checkpointer already handles the thread, so you write nothing for it beyond compiling with it. Everything long-term goes through the store, always under `namespace(runtime.context.user_id)`. Write `remember` and `recall` as plain functions first; the tests check them without a graph.",
+  "A profile memory is keyed: `store.put(ns, fact.key, {...})` on an existing key overwrites it, which is your dedupe. `store.delete(ns, key)` forgets. `recall` loops over `store.search(ns, limit=100)`, checking `item.value[\"expires_at\"]` against `now`. Nodes get the store and context with a `runtime: Runtime[Context]` parameter (`runtime.store`, `runtime.context.user_id`, `runtime.context.now`).",
+  "`StateGraph(MessagesState, context_schema=Context)`, `compile(checkpointer=checkpointer, store=store)`. In `extract`: `last_user = next(m for m in reversed(state[\"messages\"]) if isinstance(m, HumanMessage))`, call the structured extractor with `[SystemMessage(f\"{EXTRACT_PROMPT}\\n\\nCurrent memories:\\n{render(recall(...))}\"), last_user]`, then `remember(store, user_id, result.facts, now)` and return `{}`.",
+]
+
+[[resources]]
+title = "LangGraph docs: Memory overview"
+url = "https://docs.langchain.com/oss/python/langgraph/memory"
+note = "Short-term vs long-term memory; semantic, episodic and procedural memory; profile vs collection; hot path vs background writing."
+
+[[resources]]
+title = "LangGraph docs: Add memory (access the store inside nodes)"
+url = "https://docs.langchain.com/oss/python/langgraph/add-memory#access-the-store-inside-nodes"
+note = "Compiling with a store, Runtime context for user_id, and namespaced put/search."
+
+[[resources]]
+title = "LangGraph docs: Persistence (memory store)"
+url = "https://docs.langchain.com/oss/python/langgraph/persistence#memory-store"
+note = "How the Store relates to checkpoints and threads, and semantic search."
+
+[[resources]]
+title = "Anthropic: Effective context engineering (structured note-taking)"
+url = "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+note = "Memory as persistent notes outside the context window, pulled back in when needed."
+
+[predict]
+question = "User A said \"I'm vegetarian\" in thread t1. Next week they open thread t2. With a checkpointer only (no store), what does the model know?"
+choices = ["That A is vegetarian: the checkpointer remembers per user", "Nothing about it: checkpoints are per thread, and t2 starts empty", "Everything from t1, because thread state is global"]
+answer = 1
+why = "A checkpointer scopes state to thread_id. Anything that must outlive a thread has to be written to a Store under a namespace you choose (here the user id) and recalled into the new thread."
+
+[followup]
+question = "An interviewer asks: \"Where does the user_id for the memory namespace come from, and why does it matter?\""
+answer = "From trusted runtime context set by the application after authentication (here `context=Context(user_id=...)`), never from the model's output, a tool argument the model fills in, or text in the conversation. If the model or user text can influence the namespace, a prompt injection can read or write another user's memories. Keep every store access behind one namespace(user_id) function, test isolation explicitly with two users, and treat memory contents as untrusted data: they can inform answers but must never grant permissions."

@@ -1,0 +1,38 @@
+title = "Observability and cost control: accounting, budgets, telemetry"
+minutes = 45
+concepts = ["usage_metadata", "per-node accounting via reducer", "cost from token prices", "run budget (tokens / $ / steps)", "graceful stop with partial answer", "get_stream_writer custom events", "injected clock", "run summary"]
+hints = [
+  "Each node reports only its own numbers under its own name, and a reducer adds them up; the budget is then a pure function of `state[\"usage\"]` that a conditional edge can call before the next model call.",
+  "`merge_usage`: copy `left` (`{n: dict(s) for n, s in left.items()}`), then for every node and key in `right` add to `cur.get(k, 0)`. In the agent node read `reply.usage_metadata or {}` and time with `start = clock()` ... `clock() - start`. Telemetry is `get_stream_writer()(dict)`: a no-op under `invoke`, an event under `stream_mode=\"custom\"`.",
+  "Wiring: `add_conditional_edges(\"agent\", after_agent, [\"tools\", END])` and `add_conditional_edges(\"tools\", after_tools, [\"finish\", \"agent\"])`, where `after_tools` returns `\"finish\"` when `over_budget(state[\"usage\"], budget)` is truthy. The tools node can call `ToolNode(tools).invoke(state)` and add its usage to the returned dict. `finish` collects `m.content` for every `ToolMessage` as the partial answer.",
+]
+
+[[resources]]
+title = "LangGraph docs: Streaming (custom data)"
+url = "https://docs.langchain.com/oss/python/langgraph/streaming"
+note = "`stream_mode=\"custom\"` and `get_stream_writer()` for emitting your own events from inside nodes; combining stream modes."
+
+[[resources]]
+title = "LangSmith docs: Observability concepts"
+url = "https://docs.langchain.com/langsmith/observability-concepts"
+note = "Runs, traces, metadata and tags: the production-grade version of the accounting built here."
+
+[[resources]]
+title = "Claude docs: Token counting"
+url = "https://platform.claude.com/docs/en/build-with-claude/token-counting"
+note = "Counting tokens before a call, to predict cost and enforce a strict budget instead of overshooting by one call."
+
+[[resources]]
+title = "Claude docs: Pricing"
+url = "https://platform.claude.com/docs/en/about-claude/pricing"
+note = "Per-model input/output prices and cache/batch modifiers that a real `cost_of` has to model."
+
+[predict]
+question = "Budget(max_tokens=250); every model call uses 120 tokens; the budget is checked on the edge after the tools node. How many model calls happen before the run stops?"
+choices = ["2 (240 tokens, the last call that fits)", "3 (the check only runs before the next call, so the third call pushes the total to 360)", "It never stops; budgets only apply to cost"]
+answer = 1
+why = "After 2 calls the total is 240 < 250, so the third call runs; after it, 360 >= 250 and the run goes to finish. A pre-call check can overshoot by up to one call; to make it strict, estimate the next call's tokens before making it."
+
+[followup]
+question = "Interview probe: which numbers do you put on the dashboard and alert on for an agent in production?"
+answer = "Per run: tokens and cost (p50/p95/max, not just mean, because agent cost is long-tailed), model calls and tool calls (steps), latency per node and end to end, and outcome (finished, budget-stopped, degraded, errored, escalated to a human). Rates: budget-stop rate, fallback-model rate, tool error and timeout rates, retry counts, approval wait time. Business: cost per successful task, per tenant/feature. Alert on changes (cost/run p95 doubles, budget-stop or fallback rate spikes, a tool's error rate climbs) rather than absolute values, and sample traces of the outliers for review and new eval cases."

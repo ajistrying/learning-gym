@@ -1,0 +1,33 @@
+title = "Workflow vs agent: the least agentic design"
+minutes = 35
+concepts = ["workflows vs agents", "augmented LLM", "routing", "prompt chaining", "programmatic gate", "LLM-call budget", "rule precedence"]
+hints = [
+  "Most of this is plain Python. Only one route (`answer`) needs judgement, so it's the only node that touches the model. Write `retrieve` and `route_ticket` first; the graph is then wiring.",
+  "`route_ticket` is an ordered chain of `if`s on `text.lower()`: escalation terms first (riskiest wins), then `\"password\"`, then `ORDER_ID.search(text)`, then `\"answer\" if retrieve(text) else \"escalate\"`. `retrieve` is a list comprehension over `FAQ_KEYWORDS.items()` that keeps `FAQ[topic]` when any keyword is in the text.",
+  "Graph: `StateGraph(Ticket)`, node `triage` returns `{\"route\": route_ticket(state[\"text\"])}`, then `add_conditional_edges(\"triage\", lambda s: s[\"route\"])` (route names are node names). Each route node returns `{\"reply\": ...}` and has an edge to END. In `answer`, join `retrieve(text)` into the human message with the ticket and call the model once.",
+]
+
+[[resources]]
+title = "Anthropic: Building effective agents"
+url = "https://www.anthropic.com/engineering/building-effective-agents"
+note = "Workflows vs agents, the augmented LLM, routing and prompt chaining, and the 'start simple' advice this stage is built on."
+
+[[resources]]
+title = "LangGraph docs: Workflows and agents (routing)"
+url = "https://docs.langchain.com/oss/python/langgraph/workflows-agents#routing"
+note = "The same patterns in LangGraph, including an LLM router you could swap in for the rules."
+
+[[resources]]
+title = "LangGraph docs: Workflows and agents (prompt chaining)"
+url = "https://docs.langchain.com/oss/python/langgraph/workflows-agents#prompt-chaining"
+note = "Chained steps with a gate function between them."
+
+[predict]
+question = "A ticket says: \"Refund order A100 or I'm calling my lawyer.\" With the precedence in this stage, what happens?"
+choices = ["order_status: the order id matches", "answer: 'refund' retrieves the returns policy and the LLM replies", "escalate: legal terms are checked first, and no LLM is called"]
+answer = 2
+why = "Rules run riskiest first. A legal threat goes to a human whatever else the ticket mentions, and the escalate path never touches the model."
+
+[followup]
+question = "An interviewer asks: \"Your rules will miss phrasings. Why not put an LLM classifier in front of everything?\" How do you answer?"
+answer = "You can, but put it behind the cheap deterministic checks, not in front of them. High-risk rules (legal, fraud) run first and can't be overridden by the model. Regex routes like order ids and password resets stay free and exact. The LLM classifier handles only the leftover long tail, returns structured output over a closed set of routes with an 'unknown' option, and is judged on a labelled ticket set. That adds at most one call to the unclear tickets instead of one to every ticket, and you can still state the LLM-call budget per route."

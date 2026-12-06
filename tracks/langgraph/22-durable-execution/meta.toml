@@ -1,0 +1,37 @@
+title = "Durable execution: idempotent side effects and crash recovery"
+minutes = 35
+concepts = ["at-least-once node execution", "re-run from the first line", "idempotency keys from durable state", "side effect in its own node", "check-then-act limits", "invoke(None, config) to resume", "durability exit/async/sync"]
+hints = [
+  "Draw the draft as a timeline: first run sends the email and pauses; the resume re-runs the node from the top. Every external call before the node *completes* happens again. Which ones can you move into a node that completes earlier?",
+  "Three nodes: `notify_approver` (returns `{\"notified\": True}`), `request_approval` (only the interrupt, then `Command(goto=\"charge\" if approved else END)`), `charge`. The key has to be the same on every re-run, so build it from `state[\"order_id\"]`, never `uuid4()`.",
+  "Wire `START -> notify_approver -> request_approval` and `charge -> END`. `request_approval` needs no outgoing edge since its Command routes it; keep the `Command[Literal[\"charge\", \"__end__\"]]` annotation. Set `DURABILITY = \"sync\"` so the approval is on disk before the charge request leaves.",
+]
+
+[[resources]]
+title = "LangGraph docs: Fault tolerance, idempotency keys"
+url = "https://docs.langchain.com/oss/python/langgraph/fault-tolerance#protect-side-effects-with-an-idempotency-key"
+note = "Why the key must come from durable state, and what to do when an acknowledgement is lost."
+
+[[resources]]
+title = "LangGraph docs: Interrupts, side effects before interrupt must be idempotent"
+url = "https://docs.langchain.com/oss/python/langgraph/interrupts#side-effects-called-before-interrupt-must-be-idempotent"
+
+[[resources]]
+title = "LangGraph docs: Checkpointers, durability modes"
+url = "https://docs.langchain.com/oss/python/langgraph/checkpointers#durability-modes"
+note = "exit / async / sync, and what the first durable checkpoint of a new thread is."
+
+[[resources]]
+title = "Stripe docs: Idempotent requests"
+url = "https://docs.stripe.com/api/idempotent_requests"
+note = "How a real provider implements the dedupe that FakePayments imitates."
+
+[predict]
+question = "A node sends an email, then calls `interrupt()`. The human resumes it. How many emails were sent?"
+choices = ["One: resuming continues after the interrupt() line", "Two: the node re-runs from its first line on resume", "Zero until the node completes"]
+answer = 1
+why = "No checkpoint exists mid-node, so resuming replays the node from the top. This time interrupt() returns the resume value instead of pausing, but the email before it has already gone out twice."
+
+[followup]
+question = "Why isn't 'sync' durability always the right choice?"
+answer = "Each step waits for a storage round-trip before the next starts, which adds latency to every super-step. For short or cheap-to-redo runs (a chat turn you can simply retry) 'async' or 'exit' is a better trade. Pay for 'sync' where re-running a step is expensive or has external effects that matter, like payments."

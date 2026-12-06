@@ -1,0 +1,38 @@
+title = "Input, output and private schemas"
+minutes = 25
+concepts = ["input_schema", "output_schema", "private state channels", "node input annotations", "channels", "public contract vs working state"]
+hints = [
+  "The nodes are plain functions; test them without the graph. `str.split()` with no argument collapses whitespace, and `\" \".join(...)` puts it back together.",
+  "The private `keywords` channel exists only if some node *reads* it through its input type. Annotate the parameter: `def compose(state: PrivateState)`. A return annotation doesn't register anything, and an unregistered key is dropped without an error.",
+  "`StateGraph(OverallState, input_schema=InputState, output_schema=OutputState)`, then the three `add_node` calls and four `add_edge` calls of a straight pipeline, and `compile()`. The input/output filtering happens for you.",
+]
+
+[[resources]]
+title = "LangGraph docs: Define input and output schemas"
+url = "https://docs.langchain.com/oss/python/langgraph/graph-api-state#define-input-and-output-schemas"
+note = "input_schema / output_schema on StateGraph, with a runnable example."
+
+[[resources]]
+title = "LangGraph docs: Pass private state between nodes"
+url = "https://docs.langchain.com/oss/python/langgraph/graph-api-state#pass-private-state-between-nodes"
+note = "Private channels declared through a node's input type; also read 'Private channels and streaming'."
+
+[[resources]]
+title = "LangGraph docs: Graph API, multiple schemas"
+url = "https://docs.langchain.com/oss/python/langgraph/graph-api#multiple-schemas"
+note = "The concept: the graph's channels are the union of all schemas it sees."
+
+[[resources]]
+title = "LangGraph source: StateGraph (graph/state.py)"
+url = "https://github.com/langchain-ai/langgraph/blob/main/libs/langgraph/langgraph/graph/state.py"
+note = "Search for `_add_schema` to see how every schema's keys become channels."
+
+[predict]
+question = "A node with no type annotations returns `{\"scratch\": 1}`, and no schema anywhere mentions `scratch`. What happens?"
+choices = ["LangGraph raises an InvalidUpdateError", "The key is added to the state dynamically", "The write is silently dropped; later nodes don't see `scratch`"]
+answer = 2
+why = "Channels are fixed at compile time from the schemas the builder saw. A key with no channel has nowhere to go, so it's ignored. That's why private channels need a node that declares them in its input type."
+
+[followup]
+question = "Why not just put every key in one big state and filter the result yourself?"
+answer = "Then callers can set internal keys (and do, by accident), your output leaks implementation details, and you can't rename scratch fields without breaking callers. Input/output schemas make the contract explicit and enforced, and they double as the interface when the graph is used as a subgraph."

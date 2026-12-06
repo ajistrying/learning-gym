@@ -1,0 +1,32 @@
+title = "Routing with Command, and deferred joins"
+minutes = 30
+concepts = ["Command(update=, goto=)", "Command[Literal[...]] return type", "destinations=", "Command vs conditional edges", "defer=True", "super-steps and fan-in"]
+hints = [
+  "Write `triage` as a plain function and check its return value: a `Command` with the same category in `update` and `goto`. The handler nodes and their `-> END` edges are a loop over the three names.",
+  "A Command-routing node needs no outgoing edges, but LangGraph can't read your `goto` strings. Either keep the `Command[Literal[...]]` return annotation or add `destinations=(\"billing\", \"tech\", \"human\")` to its `add_node` so `get_graph()` draws the real edges.",
+  "`build_audit`: two edges out of `START`, a chain on one side, both ends into `report`. Without help `report` fires once per branch, in different super-steps. `add_node(\"report\", report, defer=True)` makes it wait until nothing else is pending.",
+]
+
+[[resources]]
+title = "LangGraph docs: Combine control flow and state updates with Command"
+url = "https://docs.langchain.com/oss/python/langgraph/graph-api-send-command#combine-control-flow-and-state-updates-with-command"
+note = "Command(update=, goto=) and the Literal return annotation."
+
+[[resources]]
+title = "LangGraph docs: Graph API, Command (when to use it vs conditional edges)"
+url = "https://docs.langchain.com/oss/python/langgraph/graph-api#command"
+
+[[resources]]
+title = "LangGraph docs: Defer node execution"
+url = "https://docs.langchain.com/oss/python/langgraph/graph-api-control-flow#defer-node-execution"
+note = "The uneven-branch fan-in problem and defer=True."
+
+[predict]
+question = "Node `a` returns `Command(goto=\"x\")` and the builder also has `add_edge(\"a\", \"y\")`. What runs after `a`?"
+choices = ["Only x: goto overrides static edges", "Only y: static edges win", "Both x and y"]
+answer = 2
+why = "goto adds destinations; it doesn't cancel the static edges. That's why Command-routing nodes usually have no outgoing edges."
+
+[followup]
+question = "Why does a join node without defer run twice when its incoming branches have different lengths?"
+answer = "LangGraph runs in super-steps: a node is scheduled in the step after any of its triggering channels is updated. The short branch finishes in step 1 and triggers the join in step 2; the long branch finishes in step 2 and triggers it again in step 3. defer=True holds the node until no other tasks remain, turning it into a barrier."

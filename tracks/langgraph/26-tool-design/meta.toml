@@ -1,0 +1,38 @@
+title = "Tool design: schemas, errors, idempotency, least privilege"
+minutes = 50
+concepts = ["tool schemas and descriptions", "validation at the boundary", "structured error contract", "errors as observations", "idempotency keys", "least-privilege allowlists", "pagination and truncation"]
+hints = [
+  "Treat each tool like a public API whose only reader is a model. Every return value is a JSON envelope from `ok()` or `err()`: domain failures (not found, too much refunded, key conflict) are returned by the tool itself, while boundary failures (bad args, unknown tool, outage) are caught in `run_tool_call`. Nothing raises past the tools node.",
+  "Put constraints in the signature so pydantic enforces them and the schema advertises them: `limit: Annotated[int, Field(ge=1, le=MAX_PAGE, description=...)] = 5`, `idempotency_key: Annotated[str, Field(min_length=8, description=...)]`. `tool.invoke(args)` raises `pydantic.ValidationError`; build the message from `e.errors()` (each has `loc` and `msg`).",
+  "Idempotency: check `backend.refunds.get(idempotency_key)` before anything else. Same order and amount -> `ok(previous)`; different -> `IDEMPOTENCY_CONFLICT`. Least privilege: `tools = [t for t in make_tools(backend) if t.name in ROLES[role]]`, bind those, and in the tools node use `{t.name: t for t in tools}` so any other name gets `PERMISSION_DENIED`. Return `ToolMessage(content, tool_call_id=call[\"id\"], status=\"error\" if not ok else \"success\")`.",
+]
+
+[[resources]]
+title = "Anthropic: Writing effective tools for agents"
+url = "https://www.anthropic.com/engineering/writing-tools-for-agents"
+note = "Choosing and namespacing tools, token-efficient responses (pagination, truncation, response_format), actionable error messages, and evaluating tools."
+
+[[resources]]
+title = "Claude docs: Define tools (best practices for tool definitions)"
+url = "https://platform.claude.com/docs/en/agents-and-tools/tool-use/implement-tool-use#best-practices-for-tool-definitions"
+note = "Detailed descriptions, input_schema design and examples, from the provider side."
+
+[[resources]]
+title = "Claude docs: Handle tool calls (is_error)"
+url = "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls#handling-errors-with-is-error"
+note = "How tool errors go back to the model as results it can recover from."
+
+[[resources]]
+title = "Anthropic: Building effective agents (prompt-engineering your tools)"
+url = "https://www.anthropic.com/engineering/building-effective-agents"
+note = "Appendix 2: put as much effort into the agent-computer interface as into human interfaces."
+
+[predict]
+question = "A refund call times out after the backend applied it. The model retries with the same arguments and the same idempotency_key. What should the tool do?"
+choices = ["Refund again: the model asked twice", "Return the original refund record without moving money again", "Return IDEMPOTENCY_CONFLICT"]
+answer = 1
+why = "That's what the key is for. The first attempt stored its result under the key, so a retry with identical arguments replays that result. A conflict is only for the same key with different arguments."
+
+[followup]
+question = "The read-only agent has no refund tool bound, yet you still check the allowlist in the executor. Isn't that redundant?"
+answer = "No. Binding controls what the model is shown; the executor check controls what actually runs. A model can emit a call to any name: hallucinated, copied from an earlier conversation, or planted by a prompt injection in a document. Only the executor check is a security boundary. The binding is about clarity: fewer, relevant tools mean fewer wrong choices. Defence in depth: hide tools you don't want used, refuse calls you didn't allow, and require approval for the risky ones that are allowed."

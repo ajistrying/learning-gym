@@ -1,0 +1,38 @@
+title = "Reliability: retries, fallbacks, degradation, resume"
+minutes = 45
+concepts = ["transient vs permanent errors", "RetryPolicy(retry_on=...)", "node timeout (async only)", "with_fallbacks", "error_handler + NodeError", "graceful degradation", "resume from checkpoint", "idempotency keys"]
+hints = [
+  "Four separate mechanisms, one per failure: a retry policy on the tool node (only for errors that can succeed next time), a fallback runnable for the model, an error handler that reroutes to a degraded answer, and a deterministic key on the side effect so a crashed node can safely re-run.",
+  "`is_transient` is one `isinstance` against a tuple. `with_fallback` is a single LangChain Runnable method. The tool node must be `async def` because LangGraph only enforces timeouts on async nodes; register it with `add_node(\"retrieve\", retrieve, timeout=..., retry_policy=RetryPolicy(..., retry_on=is_transient), error_handler=degrade)`.",
+  "`degrade` returns `Command(update={\"docs\": [], \"degraded\": True}, goto=\"answer\")`; without `goto` the run would just stop. In `answer`, branch on `state.get(\"degraded\")` to pick the prompt and prefix `DEGRADED_NOTE`. In `deliver`, build the key from `state[\"request_id\"]`, never from uuid4 or a timestamp, so the re-run after the crash sends the same key.",
+]
+
+[[resources]]
+title = "LangGraph docs: Fault tolerance"
+url = "https://docs.langchain.com/oss/python/langgraph/fault-tolerance"
+note = "Retries, timeouts (async only), error_handler/NodeError, and 'Protect side effects with an idempotency key'. The core reference for this stage."
+
+[[resources]]
+title = "LangGraph docs: Persistence"
+url = "https://docs.langchain.com/oss/python/langgraph/persistence"
+note = "Checkpoints and threads: what is saved after each step, and how a run resumes from the last one."
+
+[[resources]]
+title = "Claude docs: API errors"
+url = "https://platform.claude.com/docs/en/api/errors"
+note = "Which provider errors are transient (429 rate_limit_error, 529 overloaded_error, 5xx) and which are not (400, 401, 403)."
+
+[[resources]]
+title = "Anthropic: Building effective agents"
+url = "https://www.anthropic.com/research/building-effective-agents"
+note = "On agents compounding errors and the need for guardrails, checkpoints and stopping conditions."
+
+[predict]
+question = "A graph has a checkpointer. Node `deliver` (3rd of 3) raises after the email provider accepted the send. You call `graph.invoke(None, config)` on the same thread. What runs?"
+choices = ["The whole graph again from START", "Only `deliver`, from its first line, so the email is sent again unless the call is idempotent", "Nothing: the provider accepted the email, so LangGraph marks deliver as done"]
+answer = 1
+why = "Completed nodes are checkpointed and skipped; the failed node never wrote its result, so it re-runs from the top. LangGraph cannot know an external call succeeded; an idempotency key derived from durable state is what prevents the duplicate."
+
+[followup]
+question = "Interview probe: how do you make \"send the email\" safe if the worker can die at any line? Why not generate the idempotency key with uuid4() inside the node?"
+answer = "Assume the effect may run more than once and make the repeat harmless. The node re-runs from its first line after a crash, and nothing it computed before the crash was checkpointed. A uuid4() generated inside the node is a new key on the re-run, so the provider sees two different requests and delivers twice. A key derived from durable state (or reserved in an earlier, checkpointed node) is identical on every attempt, which is what lets the provider deduplicate. If the provider has no idempotency support, write the intent to an outbox table in a checkpointed step and let a worker that dedups by key do the send; if the acknowledgement was lost, query status before re-sending."

@@ -1,0 +1,39 @@
+title = "Capstone design interview: a customer-support agent (leveled)"
+minutes = 90
+concepts = ["design doc first", "deterministic routing before agents", "tool scoping and authorization", "human approval via interrupt", "interrupt before side effects", "per-customer long-term memory (Store)", "thread vs long-term memory", "trajectory evals", "per-turn LLM budget", "graceful degradation"]
+hints = [
+  "Level 1: the graph is `START -> classify -> (faq | human | account) -> END`; a conditional edge on a `route` key in state does the routing. Only the faq node calls the model, with `FAQ[topic]` in the system prompt. Compile with an `InMemorySaver` from day one, because `thread_id` is in the signature and level 2 needs checkpoints to resume.",
+  "Level 2: `account -> agent <-> tools`. Make `customer_id` a tool argument annotated `InjectedToolArg` and fill it from state when you execute the call, so the model can't pick whose orders it reads. Write the tools node by hand (stage 07): collect the over-threshold `issue_refund` calls first, call `interrupt(...)` once *before* running anything (the node re-runs from the top on resume), then execute. `ask` returns needs_approval when the result has `\"__interrupt__\"`; `resume` invokes `Command(resume=approved)` on the same thread.",
+  "Level 3: a first node reads `(\"customers\", customer_id)` from `runtime.store` (`get` for a profile dict, `search` on `(..., \"issues\")` for past issues, sorted by a zero-padded key), puts a short summary string in state, then writes this turn's preferences and issue. Every system prompt appends that summary. Recall before you write, or the current question shows up as a 'past' issue.",
+  "Level 4: keep `llm_calls` and `tools_run` in state and reset them in the input of every `ask` (but not `resume`, which continues the same turn). Check the budget before each model call: the agent returns `BUDGET_TEXT` with status escalated (its last message is a ToolMessage, so appending an AIMessage keeps history valid), and the faq node returns the raw policy text. `run_eval` builds a fresh agent per case, resumes when `case.approve` is set, and `check_case` compares route, status, the exact `tools` list, `contains` and `max_llm_calls`.",
+]
+
+[[resources]]
+title = "LangGraph docs: Interrupts"
+url = "https://docs.langchain.com/oss/python/langgraph/interrupts"
+note = "Pause for approval, resume with Command(resume=...), and why code before interrupt() re-runs on resume."
+
+[[resources]]
+title = "LangChain docs: Memory overview"
+url = "https://docs.langchain.com/oss/python/concepts/memory"
+note = "Short-term (thread) vs long-term (Store) memory, namespaces, and semantic vs episodic memory."
+
+[[resources]]
+title = "LangChain docs: Handoffs"
+url = "https://docs.langchain.com/oss/python/langchain/multi-agent/handoffs"
+note = "Its worked example is a support agent; compare its state-machine design with your workflow + agent."
+
+[[resources]]
+title = "Anthropic: Building effective agents"
+url = "https://www.anthropic.com/research/building-effective-agents"
+note = "The appendix discusses customer support as a good fit for agents: conversation plus tools, with clear success criteria."
+
+[predict]
+question = "The refund node runs `issue_refund` for the small refund in a batch, then calls interrupt() to approve the big one. The supervisor approves. What happens to the small refund?"
+choices = ["Nothing: it already ran once", "It runs again: on resume the whole node re-executes from the top", "LangGraph skips completed tool calls automatically", "The resume fails with an error"]
+answer = 1
+why = "Resuming re-runs the interrupted node from its first line; only the interrupt() call returns the resume value instead of pausing. Any side effect before interrupt() happens twice. Put the interrupt first (or in its own node), or make the side effect idempotent."
+
+[followup]
+question = "Your support agent ships. A week later, the refund rate doubles. Walk through how your design lets you find out why, and what you'd change."
+answer = "Look at trajectories, not just answers: the eval set's trajectory checks (lookup before refund, approval above the threshold) run on a sample of production traces too; per-turn tools_run and llm_calls in traces show whether refunds skip lookup or approvals spiked. Check what changed (model version, prompt, threshold, a new FAQ entry routing more traffic to the agent). Fixes in order of strength: a deterministic rule in code (refund only after a successful lookup in the same turn, amount <= total), a lower approval threshold or rate-based approval, then prompt changes, each guarded by a new eval case built from a real failure."

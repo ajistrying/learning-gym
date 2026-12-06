@@ -1,0 +1,38 @@
+title = "Node reliability: retries, timeouts, error handlers, caching"
+minutes = 35
+concepts = ["RetryPolicy", "retry_on and default_retry_on", "jitter and backoff", "timeout (async nodes only)", "NodeTimeoutError", "error_handler with NodeError", "CachePolicy key_func", "InMemoryCache"]
+hints = [
+  "All four features are keyword arguments to `add_node` (plus `cache=` on `compile`). Nothing goes inside `fetch` itself: no try/except, no sleep loop.",
+  "Retry first, then handler: the handler only sees the error after `retry_on` says no or attempts run out. The handler's parameter must be literally `error: NodeError`. Because the failed node's edges don't fire, the handler has to `goto=\"summarize\"` itself.",
+  "`builder.add_node(\"fetch\", fetch, retry_policy=FETCH_RETRY, timeout=FETCH_TIMEOUT, error_handler=fetch_failed)`; `builder.add_node(\"summarize\", summarize, cache_policy=CachePolicy(key_func=lambda s: s[\"raw\"]))`; `builder.compile(cache=InMemoryCache())`.",
+]
+
+[[resources]]
+title = "LangGraph docs: Fault tolerance (retries, timeouts, error handling)"
+url = "https://docs.langchain.com/oss/python/langgraph/fault-tolerance#retries"
+note = "The whole page is worth reading: retry semantics, timeouts, NodeError, Command recovery, idempotency."
+
+[[resources]]
+title = "LangGraph docs: Error handling with NodeError"
+url = "https://docs.langchain.com/oss/python/langgraph/fault-tolerance#error-handling"
+note = "Handler signature, routing with Command, behaviour with interrupt()."
+
+[[resources]]
+title = "LangGraph docs: Graph API, node caching"
+url = "https://docs.langchain.com/oss/python/langgraph/graph-api#node-caching"
+note = "CachePolicy, key_func, ttl and the cache backend."
+
+[[resources]]
+title = "LangGraph source: default_retry_on"
+url = "https://github.com/langchain-ai/langgraph/blob/main/libs/langgraph/langgraph/_internal/_retry.py"
+note = "The exact list of exceptions that are not retried by default."
+
+[predict]
+question = "A node raises `ValueError` and has `retry_policy=RetryPolicy(max_attempts=5)` (default retry_on) plus an error_handler. How many attempts happen before the handler runs?"
+choices = ["5", "1", "0: ValueError skips straight to failing the run"]
+answer = 1
+why = "default_retry_on refuses ValueError (and TypeError, KeyError, RuntimeError, OSError...), so there are no retries. The error goes straight to the handler after the first attempt."
+
+[followup]
+question = "Why are timeouts only supported on async nodes, and why does NodeTimeoutError not subclass the built-in TimeoutError?"
+answer = "Python can't safely kill a thread running sync code, but it can cancel a coroutine at its next await. And the built-in TimeoutError is an OSError, which default_retry_on refuses to retry. A separate class keeps timeouts retryable by default."

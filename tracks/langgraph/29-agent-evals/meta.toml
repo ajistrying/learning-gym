@@ -1,0 +1,38 @@
+title = "Evals: golden set, trajectories, LLM judge, regressions"
+minutes = 45
+concepts = ["golden dataset", "outcome vs trajectory grading", "step budget", "LLM-as-judge with rubric", "structured scores", "aggregate metrics", "regression detection with tolerance", "harness robustness"]
+hints = [
+  "Treat the agent as a black box that leaves a trace: everything the graders need (final text, tool names in order, number of model calls) can be read from the returned messages. Grade each case three ways, then aggregate, then diff two aggregates.",
+  "In `run_agent`, filter `isinstance(m, AIMessage)`; the trajectory is a flat list over `m.tool_calls`. Wrap the invoke in `try/except Exception` so one bad case is recorded as a failure. The judge is stage 08's structured output: `judge_model.with_structured_output(Score).invoke([SystemMessage(RUBRIC), HumanMessage(prompt)])`.",
+  "In `evaluate`, booleans sum as ints, so `sum(r[\"passed\"] for r in results) / n` is the pass rate. In `compare`, build `{id: passed}` for the baseline and list candidate ids where the baseline passed and the candidate didn't; `regressed` is `delta < -tolerance` (strictly beyond the tolerance).",
+]
+
+[[resources]]
+title = "Anthropic: Demystifying evals for AI agents"
+url = "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+note = "Tasks, trials, transcripts and graders; code vs model vs human graders; pass@k vs pass^k for non-deterministic agents."
+
+[[resources]]
+title = "LangSmith docs: Evaluation concepts"
+url = "https://docs.langchain.com/langsmith/evaluation-concepts"
+note = "Datasets, evaluators, offline vs online evaluation, pairwise and regression testing."
+
+[[resources]]
+title = "LangSmith docs: Trajectory evaluations"
+url = "https://docs.langchain.com/langsmith/trajectory-evals"
+note = "Strict, unordered, subset and superset trajectory matching, and an LLM judge over trajectories."
+
+[[resources]]
+title = "Claude docs: Define success criteria and build evaluations"
+url = "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+note = "Writing test cases and choosing code-based, human or LLM-based grading; tips for reliable LLM graders."
+
+[predict]
+question = "v2 of your agent has the same pass rate as v1 (80%). What can you conclude?"
+choices = ["Nothing changed; ship it", "Possibly nothing, or v2 fixed some cases and broke others: compare per-case results", "v2 is worse because it's newer and untested"]
+answer = 1
+why = "An aggregate can hide swaps. That's why `compare` reports `newly_failing` ids alongside the delta: a case that used to pass and now fails is a regression even if another case improved."
+
+[followup]
+question = "Interview probe: how do you know your LLM judge is right, and what biases does it have?"
+answer = "Calibrate it against humans: have people label a sample (say 50-100 cases) with the same rubric and measure agreement with the judge (accuracy or Cohen's kappa) before trusting it, and re-check whenever the judge model or rubric changes. Reduce bias by design: a specific rubric with discrete scores, a reference answer, reasoning before the score, structured output, and a different model family from the one being judged. Known biases: favouring longer and more confident answers, self-preference for its own model's style, position bias in pairwise comparisons (swap order and average), and leniency. Use code graders wherever they suffice and keep the judge for what code can't check."

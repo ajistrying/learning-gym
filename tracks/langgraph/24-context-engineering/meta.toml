@@ -1,0 +1,38 @@
+title = "Context engineering: trim, summarize, pin"
+minutes = 45
+concepts = ["context rot", "token budget", "trim_messages", "tool-call/result pairing", "running summary", "RemoveMessage", "pinned facts", "compaction hysteresis"]
+hints = [
+  "Split the work into three pure pieces before touching the graph: render the system message (prompt + pins + summary), pick the window (a suffix of the messages), and decide whether to compact at all. The graph just calls them: compact first, then the agent, and compact again after every tool round.",
+  "`trim_messages(messages, max_tokens=keep_tokens, token_counter=count, strategy=\"last\", start_on=(\"human\", \"ai\"))` returns the newest messages that fit and never starts on a ToolMessage. Because it's a suffix, `dropped = messages[:len(messages) - len(kept)]`.",
+  "In `compact`: return `{}` when `count([system_message(summary, pinned), *messages]) <= max_tokens`. Otherwise call the summarizer with `[SystemMessage(SUMMARY_PROMPT), HumanMessage(f\"Current summary:\\n{summary}\\n\\nNew messages:\\n{get_buffer_string(dropped)}\")]` and return `{\"summary\": reply.text, \"messages\": [RemoveMessage(id=m.id) for m in dropped]}`. Edges: START -> compact -> agent, `add_conditional_edges(\"agent\", tools_condition)`, tools -> compact.",
+]
+
+[[resources]]
+title = "Anthropic: Effective context engineering for AI agents"
+url = "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+note = "Context rot, the attention budget, and compaction, note-taking and sub-agents for long-horizon tasks."
+
+[[resources]]
+title = "LangGraph docs: Memory (trim and summarize messages)"
+url = "https://docs.langchain.com/oss/python/langgraph/add-memory#summarize-messages"
+note = "trim_messages, RemoveMessage and a summarization node in LangGraph."
+
+[[resources]]
+title = "Claude docs: Context windows"
+url = "https://platform.claude.com/docs/en/build-with-claude/context-windows"
+note = "How tool use and extended thinking consume the window, and server-side context management."
+
+[[resources]]
+title = "Claude docs: Handle tool calls"
+url = "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+note = "Why a tool_result must follow its tool_use: the pairing you can't break when trimming."
+
+[predict]
+question = "The newest messages that fit the budget start with a ToolMessage (its AIMessage tool call is just outside the window). What should the window do?"
+choices = ["Keep it: the result is the most useful part", "Drop the leading ToolMessage(s) so the window starts on a human/AI message", "Rewrite it as a HumanMessage"]
+answer = 1
+why = "A tool result without its call is an invalid request for most providers. Drop the orphan (its content goes into the summary) and start on a human or AI message."
+
+[followup]
+question = "Your summarizer is called on every turn once the chat gets long. What's wrong and how do you fix it?"
+answer = "The trigger and the target are the same, so each new turn pushes the prompt back over the limit and triggers another compaction. Add hysteresis: trigger at max_tokens but cut down to a lower keep_tokens, so several turns fit before the next compaction. Also make sure the gap covers the system prompt, the summary and a typical turn, and consider running compaction in the background after the reply so its latency is off the user's path."

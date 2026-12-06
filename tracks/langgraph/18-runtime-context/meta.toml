@@ -1,0 +1,33 @@
+title = "Runtime context and dependency injection"
+minutes = 25
+concepts = ["context_schema", "Runtime[Context]", "invoke(..., context=)", "injection by parameter name", "state vs config vs context", "compile once, serve many"]
+hints = [
+  "Ask of each value: is it data the graph reasons about (state), or something the code needs to do the work (a dependency)? The question and answer are state. The model, user id and word limit are context.",
+  "Add a second parameter `runtime: Runtime[Context]` to the node; LangGraph looks for a parameter *named* `runtime` and passes the runtime. `ctx = runtime.context` gives your dataclass. Cut with `\" \".join(reply.text.split()[: ctx.max_words])`.",
+  "`StateGraph(State, context_schema=Context)`; compile with `checkpointer=checkpointer`. In `ask`: `graph.invoke({\"question\": q}, config, context=context)[\"answer\"]`, where `config` is `None` unless a thread id was given.",
+]
+
+[[resources]]
+title = "LangGraph docs: Graph API, runtime context"
+url = "https://docs.langchain.com/oss/python/langgraph/graph-api#runtime-context"
+note = "context_schema, passing context= to invoke, and reading it through Runtime."
+
+[[resources]]
+title = "LangGraph docs: Graph API, nodes"
+url = "https://docs.langchain.com/oss/python/langgraph/graph-api#nodes"
+note = "The parameters a node can ask for (state, config, runtime) and how they're injected."
+
+[[resources]]
+title = "LangGraph source: langgraph/runtime.py"
+url = "https://github.com/langchain-ai/langgraph/blob/main/libs/langgraph/langgraph/runtime.py"
+note = "The Runtime dataclass: context, store, stream_writer, execution_info, previous."
+
+[predict]
+question = "You compile one graph with `context_schema=Context` and call it twice with different `context=` values on the same thread (with a checkpointer). What does the second run's node see?"
+choices = ["The first run's context, restored from the checkpoint", "The second run's context; context is never checkpointed", "A merge of both contexts"]
+answer = 1
+why = "Context belongs to the run, not the thread. It's injected fresh on every call and never saved, which is exactly why you can swap the model or user settings between turns."
+
+[followup]
+question = "Why is the thread_id passed in config and not in context?"
+answer = "thread_id is LangGraph's own addressing: the checkpointer reads it from config['configurable'] to load and save the thread. Context is for your application's dependencies. Keeping them apart means your nodes never depend on persistence plumbing, and LangGraph never depends on your types."

@@ -35,12 +35,20 @@ con = Console()
 
 # ---------- content ----------
 
+def _module_order(track: str) -> dict[str, int]:
+    """Exercise number -> position in track.toml's modules, so `gym next` follows the same path as the UI."""
+    cfg = TRACKS / track / "track.toml"
+    nums = [n for m in tomllib.loads(cfg.read_text()).get("module", []) for n in m["exercises"]] if cfg.exists() else []
+    return {n: i for i, n in enumerate(nums)}
+
+
 def exercises(track: str | None = None) -> list[dict]:
     out = []
     for t in TRACK_ORDER:
         if track and t != track:
             continue
-        for d in sorted(p for p in (TRACKS / t).glob("*") if p.is_dir() and (p / "meta.toml").exists()):
+        for d in sorted((p for p in (TRACKS / t).glob("*") if p.is_dir() and (p / "meta.toml").exists()),
+                        key=lambda p, order=_module_order(t): (order.get(p.name.split("-")[0], len(order)), p.name)):
             meta = tomllib.loads((d / "meta.toml").read_text())
             out.append({"id": f"{t}/{d.name}", "track": t, "src": d, "meta": meta,
                         "kind": "ts" if t == "typescript" else "pytest"})

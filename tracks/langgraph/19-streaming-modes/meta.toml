@@ -1,0 +1,33 @@
+title = "Streaming: values, updates, custom, messages"
+minutes = 30
+concepts = ["stream_mode values/updates/custom/messages", "get_stream_writer", "multiple stream modes", "(mode, chunk) tuples", "token streaming via callbacks", "langgraph_node metadata"]
+hints = [
+  "Write `build_pipeline` first and print `list(graph.stream(inputs, stream_mode=m))` for each mode. Seeing the raw shapes (dicts, tuples, message chunks) makes the four helper functions one-liners.",
+  "In a node, `writer = get_stream_writer()` and then `writer({...})` inside the loop. In `summarize`, emit *after* `model.invoke`, because the test checks that ordering. With a list of modes every item is a `(mode, chunk)` tuple: dispatch on `mode` and remember the last `\"values\"` chunk.",
+  "`\"updates\"` items are `{node: update}`, so `[name for u in graph.stream(..., stream_mode=\"updates\") for name in u]`. `\"messages\"` items are `(chunk, metadata)`: keep `chunk.text` where `metadata[\"langgraph_node\"] == \"summarize\"`.",
+]
+
+[[resources]]
+title = "LangGraph docs: Streaming (stream modes)"
+url = "https://docs.langchain.com/oss/python/langgraph/streaming#stream-modes"
+note = "Every mode with examples; also see 'Multiple modes at once'."
+
+[[resources]]
+title = "LangGraph docs: Streaming custom data"
+url = "https://docs.langchain.com/oss/python/langgraph/streaming#custom-data"
+note = "get_stream_writer() inside nodes and tools."
+
+[[resources]]
+title = "LangGraph docs: Streaming LLM tokens"
+url = "https://docs.langchain.com/oss/python/langgraph/streaming#llm-tokens"
+note = "How `messages` mode picks up tokens from plain model.invoke() calls, and filtering by node."
+
+[predict]
+question = "A node calls `model.invoke(...)` (not `model.stream`). You run the graph with `stream_mode=\"messages\"` using a streaming-capable model. What do you get?"
+choices = ["Nothing: only model.stream() produces token events", "Token chunks as the model generates them, with metadata naming the node", "One event with the complete message after the node returns"]
+answer = 1
+why = "LangGraph attaches a callback handler to the run. Chat models report each generated chunk to callbacks even inside invoke(), so the handler can stream them out while invoke() still returns the full message to your node."
+
+[followup]
+question = "When would you pick 'updates' over 'values' for a UI, and what does 'custom' give you that neither does?"
+answer = "'values' resends the whole state every step: simple, but heavy when the state holds long message lists. 'updates' sends only deltas, so it's cheaper but the client has to merge them. Both fire only when a node finishes. 'custom' is the only way to report progress from *inside* a long-running node, before it returns."
